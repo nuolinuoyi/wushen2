@@ -4,6 +4,7 @@ this.name = "断流十三剑";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "十三剑连着一口气使完，中间不留缝。断的不是人，是人的念头。";
+this.upgrade = "bai_xian";
 
 this.attack_actions = [
     "$N把$W横在身前，脚下不丁不八，照着$n的$l递过去",

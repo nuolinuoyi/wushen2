@@ -4,6 +4,7 @@ this.name = "碎砂掌";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "掌落下去，砂要碎。碎砂不难，难在掌不疼。";
+this.upgrade = "kong_shou";
 
 this.attack_actions = [
     "$N上前半步，一掌推向$n的$l",

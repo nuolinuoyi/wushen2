@@ -4,6 +4,7 @@ this.name = "无声钉";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "出手没有声音。听见的时候，已经在身上了。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N抬手，几点东西扑向$n的$l",

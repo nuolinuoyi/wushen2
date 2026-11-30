@@ -67,8 +67,11 @@ bite:['$N低头一咬，牙齿扣住$n的$l','$N扑上去，一口咬在$n的$l'
 const PFM={
 sword:'一线',blade:'断口',staff:'定寒',club:'压顶',whip:'缠尾',unarmed:'空手夺',throwing:'落雨',dodge:'残影',parry:'不移',force:'沉星',bite:'吞影'
 };
+const NEXT={};
+for(const [b,id,name,g] of D){ NEXT[b+':'+g]=id; }
 let n=0;
 for(const [b,id,name,g,desc] of D){
+  const upId = NEXT[b+':'+(g+1)] || '';
   const d=p.join(ROOT,b); fs.mkdirSync(d,{recursive:true});
   const info=P[b];
   const gj=(COEF[g]);
@@ -99,6 +102,7 @@ this.name = "${name}";
 this.grade = ${g};
 this.type = SKILL_TYPES.SKILL;
 this.desc = "${desc}";
+this.upgrade = "${upId}";
 
 this.attack_actions = [
     "${ACT[b][0]}",

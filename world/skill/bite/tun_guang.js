@@ -4,6 +4,7 @@ this.name = "吞光";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "一口吞掉眼前的光。黑下来的一瞬，谁也看不清谁。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N低头一咬，牙齿扣住$n的$l",

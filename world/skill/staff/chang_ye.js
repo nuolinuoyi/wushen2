@@ -4,6 +4,7 @@ this.name = "长夜挑灯";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "夜里看不见，就照着灯芯那点光刺。刺的是光，中的人。";
+this.upgrade = "san_dian";
 
 this.attack_actions = [
     "$N把$W端平，直直戳向$n的$l",

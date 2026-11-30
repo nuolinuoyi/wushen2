@@ -4,6 +4,7 @@ this.name = "砂口刀法";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "墟口那些守门人用的刀。不讲究，只讲究快。";
+this.upgrade = "luo_ao_zhan";
 
 this.attack_actions = [
     "$N一刀从肩上落下来，砍向$n的$l",

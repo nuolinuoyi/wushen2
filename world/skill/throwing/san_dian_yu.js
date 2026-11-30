@@ -4,6 +4,7 @@ this.name = "三点雨";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "三枚一起走，落点像下雨。躲得过一滴，躲不过三滴。";
+this.upgrade = "wu_sheng";
 
 this.attack_actions = [
     "$N抬手，几点东西扑向$n的$l",

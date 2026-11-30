@@ -4,6 +4,7 @@ this.name = "白线";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "出手只剩一道白。看过的人都说像砂面上被风划开的一线。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N把$W横在身前，脚下不丁不八，照着$n的$l递过去",

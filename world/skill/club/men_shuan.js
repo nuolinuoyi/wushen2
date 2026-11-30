@@ -4,6 +4,7 @@ this.name = "门闩式";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "客栈的门闩，横过来就是一棍。挡得住人才叫闩。";
+this.upgrade = "chen_zhong";
 
 this.attack_actions = [
     "$N横过$W，压着风砸向$n的$l",

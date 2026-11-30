@@ -4,6 +4,7 @@ this.name = "一道痕";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "刀走完，人身上只留一道。多的没有。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N一刀从肩上落下来，砍向$n的$l",

@@ -4,6 +4,7 @@ this.name = "开门拳";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "第一拳不为打人，为把门推开。门开了，后面才好走。";
+this.upgrade = "sui_sha";
 
 this.attack_actions = [
     "$N上前半步，一掌推向$n的$l",

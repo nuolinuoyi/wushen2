@@ -4,6 +4,7 @@ this.name = "旧桩式";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "坳口那根半埋的木桩，就是当年练枪用的。戳它，别戳空。";
+this.upgrade = "chang_ye";
 
 this.attack_actions = [
     "$N把$W端平，直直戳向$n的$l",

@@ -4,6 +4,7 @@ this.name = "让手";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "把手让开，力就落空。让不是退。";
+this.upgrade = "bu_dong";
 
 this.attack_actions = [
     "$N抬手一引，把$n的劲卸到一边",

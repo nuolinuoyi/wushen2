@@ -4,6 +4,7 @@ this.name = "吐纳";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "吸三口，吐两口。多的那口，存着。";
+this.upgrade = "chang_xi";
 
 this.attack_actions = [
     "$N气息一沉，掌上裹着一层闷劲，压向$n的$l",

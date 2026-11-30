@@ -4,6 +4,7 @@ this.name = "卷尘";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "一卷，尘土跟着走。眼睛一迷，鞭就到了。";
+this.upgrade = "fu_xing";
 
 this.attack_actions = [
     "$N手腕一抖，$W抽在半空，末梢落在$n的$l",

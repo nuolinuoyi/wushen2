@@ -4,6 +4,7 @@ this.name = "压砂棍";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "棍子压下去，把砂压实。人也压实。";
+this.upgrade = "men_shuan";
 
 this.attack_actions = [
     "$N横过$W，压着风砸向$n的$l",

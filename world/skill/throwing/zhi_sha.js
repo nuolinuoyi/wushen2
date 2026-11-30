@@ -4,6 +4,7 @@ this.name = "掷砂";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "一把砂撒出去，先迷眼，再递东西。";
+this.upgrade = "san_dian_yu";
 
 this.attack_actions = [
     "$N抬手，几点东西扑向$n的$l",

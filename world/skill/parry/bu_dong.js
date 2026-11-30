@@ -4,6 +4,7 @@ this.name = "不动";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "不动如山。山不挡风，风自己绕。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N抬手一引，把$n的劲卸到一边",

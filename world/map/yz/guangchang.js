@@ -4,7 +4,8 @@ this.desc = "砂城的中心。地面是压实的砂，踩上去有细碎的响�
 this.exits = {
     west: "yz/wumiao",
     east: "yz/dajie",
-    south: "yz/kedian"
+    south: "yz/kedian",
+    north: "new/new3"
 };
 this.set_npc("city/laoshi");
 this.add_action("看灯", "看灯");

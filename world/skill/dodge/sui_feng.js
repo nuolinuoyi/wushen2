@@ -4,6 +4,7 @@ this.name = "随风";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "风往哪走，人往哪走。风停，人也停。";
+this.upgrade = "ying_bu_liu";
 
 this.attack_actions = [
     "$N脚下一错，人已经不在原处，$n打了个空",

@@ -4,6 +4,7 @@ this.name = "影不留";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "人走了，影子还留在原地。看影子的人，就慢了半拍。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N脚下一错，人已经不在原处，$n打了个空",

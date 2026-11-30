@@ -4,6 +4,7 @@ this.name = "空手";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "手上什么都没有。所以什么都能接。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N上前半步，一掌推向$n的$l",

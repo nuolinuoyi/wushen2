@@ -4,6 +4,7 @@ this.name = "抽风";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "鞭子抽的不是人，是风。风断了，人就慢了。";
+this.upgrade = "juan_chen";
 
 this.attack_actions = [
     "$N手腕一抖，$W抽在半空，末梢落在$n的$l",

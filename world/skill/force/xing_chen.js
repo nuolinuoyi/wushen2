@@ -4,6 +4,7 @@ this.name = "星沉";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "气沉下去，像星落进砂里。落得越深，起得越猛。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N气息一沉，掌上裹着一层闷劲，压向$n的$l",

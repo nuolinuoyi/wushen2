@@ -4,6 +4,7 @@ this.name = "缚星索";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "把鞭当绳使。缠住的不是手脚，是退路。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N手腕一抖，$W抽在半空，末梢落在$n的$l",

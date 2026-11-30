@@ -4,6 +4,7 @@ this.name = "踩砂";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "砂上走路不陷，靠的是脚底那点轻。";
+this.upgrade = "sui_feng";
 
 this.attack_actions = [
     "$N脚下一错，人已经不在原处，$n打了个空",

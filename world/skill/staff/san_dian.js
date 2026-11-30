@@ -4,6 +4,7 @@ this.name = "三点寒";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "三下，都在同一个地方。第一下试，第二下定，第三下收。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N把$W端平，直直戳向$n的$l",

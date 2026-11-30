@@ -4,6 +4,7 @@ this.name = "咬骨";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "咬住就不放。骨头比肉硬，也比肉记得久。";
+this.upgrade = "tun_guang";
 
 this.attack_actions = [
     "$N低头一咬，牙齿扣住$n的$l",

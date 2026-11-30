@@ -4,6 +4,7 @@ this.name = "长息";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "一口气走完一条长街。走到头，气还没尽。";
+this.upgrade = "xing_chen";
 
 this.attack_actions = [
     "$N气息一沉，掌上裹着一层闷劲，压向$n的$l",

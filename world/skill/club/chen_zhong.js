@@ -4,6 +4,7 @@ this.name = "沉钟";
 this.grade = 3;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "一棍落下去，声音像庙里的钟，闷，久。";
+this.upgrade = "";
 
 this.attack_actions = [
     "$N横过$W，压着风砸向$n的$l",

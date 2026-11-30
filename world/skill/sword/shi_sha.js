@@ -4,6 +4,7 @@ this.name = "拾砂式";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "三式都是从砂里拾东西来的：弯腰，伸手，拿住。练熟了，剑也这么走。";
+this.upgrade = "duan_liu";
 
 this.attack_actions = [
     "$N把$W横在身前，脚下不丁不八，照着$n的$l递过去",

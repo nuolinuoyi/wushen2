@@ -4,6 +4,7 @@ this.name = "落坳斩";
 this.grade = 2;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "一刀从肩劈到胯。旧庙的墙上有一道这样的痕，很深。";
+this.upgrade = "yi_dao_hen";
 
 this.attack_actions = [
     "$N一刀从肩上落下来，砍向$n的$l",

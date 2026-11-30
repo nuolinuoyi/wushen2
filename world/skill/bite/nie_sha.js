@@ -4,6 +4,7 @@ this.name = "啮砂";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "牙咬住砂，练的是不松口。";
+this.upgrade = "yao_gu";
 
 this.attack_actions = [
     "$N低头一咬，牙齿扣住$n的$l",

@@ -4,6 +4,7 @@ this.name = "半式";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "只学半式。半式够挡，全式太慢。";
+this.upgrade = "rang_shou";
 
 this.attack_actions = [
     "$N抬手一引，把$n的劲卸到一边",
