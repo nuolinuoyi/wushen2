@@ -1,8 +1,23 @@
 ﻿this.inherits(COMMAND);
 this.command = "enable";
-this.regex = /^(\w+?)\s+(.+?)$/;
+this.regex = /^([^\s]+)\s+([^\s]+)$/;
 this.allow_fight = false;
 this.enter = function (me, base, skill, no_sent) {
+    var resolve = function (name) {
+        if (!me.skills) return name;
+        if (me.skills[name]) return name;
+        for (var id in me.skills) {
+            var b = SKILL.get(id);
+            if (b && b.name === name) return id;
+        }
+        for (var id2 in me.skills) {
+            var b2 = SKILL.get(id2);
+            if (b2 && b2.name && b2.name.indexOf(name) >= 0) return id2;
+        }
+        return name;
+    };
+    base = resolve(base);
+    if (skill && skill !== "none") skill = resolve(skill);
     if (!me.skills) return me.notify("你还不会任何技能。");
     var baseskill = me.skills[base];
     if (!baseskill) return me.notify("你还不会这个基本技能。");

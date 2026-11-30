@@ -5,4 +5,5 @@ this.exits = {
     north: "yz/guangchang"
 };
 this.set_npc("city/dianzhu");
+this.set_obj(["book/book#chang_xi", 1], ["book/zhushu", 1]);
 this.add_action("睡一觉", "睡");

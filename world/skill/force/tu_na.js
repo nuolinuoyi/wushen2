@@ -1,0 +1,32 @@
+this.inherits(SKILL);
+this.id = "tu_na";
+this.name = "吐纳";
+this.grade = 1;
+this.type = SKILL_TYPES.SKILL;
+this.desc = "吸三口，吐两口。多的那口，存着。";
+
+this.attack_actions = [
+    "$N气息一沉，掌上裹着一层闷劲，压向$n的$l",
+    "$N吐出一口长气，气随掌走，撞向$n的$l"
+];
+this.can_enables = ["force"];
+this.learn_condition = {
+    max_mp: 30,
+    skill: {
+        force: 1
+    }
+};
+this.query_prop = function (lv) {
+    return { max_mp: lv * 0.4 };
+};
+this.query_enable_prop = function (lv) {
+    return {
+        force: {
+            max_mp: lv * 0.8,
+            gj: lv * 0.3
+        }
+    };
+};
+
+// 这一录没有独立绝招，靠熟。
+
