@@ -1,34 +1,25 @@
-﻿this.inherits(SKILL);
+this.inherits(SKILL);
 this.id = "blade";
-this.name = "基本刀法";
-this.type = SKILL_TYPES.BASE;
+this.name = "刀枢";
 this.grade = 0;
-this.desc = "刀法类武功的基础功法，坚持锻炼会使你的技巧熟练，增加自身的命中";
+this.type = SKILL_TYPES.BASE;
+this.desc = "十一武枢之一。刀不讲究留手，一刀下去，砂面上会留一道沟。";
 this.attack_actions = [
-    "$N用$W往$n的$l刺去", "$N用$W往$n的$l砍去", "$N挥动$W,斩向$n的$l"
+    "$N抬$W，从$n的$l一路压下去",
+    "$N侧身让开半步，$W反手抹向$n的$l",
+    "$N把$W抡圆了，风声先到，刀后到"
 ];
 this.set_default(this.id);
-
 this.set_pfm("zhan", {
-    name: "斩击",
+    name: "斩",
     distime: 5000,
     mp: 5,
+    weapon_type: WEAPON_TYPE.BLADE,
     use: function (me, target, lv) {
-        var msg = "<hic>$N看$n露出破绽，挥动$W斩向$n的$l</hic>";
-        var gj = 10 + lv;
-        me.do_attack({
-            target:  target,
-            gj:me.gj + gj,
-            mz: me.mz,
-            attack_msg:msg
-        });
+        me.send_room("<hir>$N双手举$W过顶，落下时砂面被劈开一道白线</hir>", target);
+        me.do_attack({ target: target, gj: me.gj * 1.2, mz: me.mz });
         me.end_attack(target);
     },
-    query_desc: function (me, lv) {
-        var gj = 10 + lv;
-        return "强力的一击，对敌人造成基本攻击附加" + gj + "的伤害。";
-    }
+    query_desc: function () { return "一击，伤害提高两成，命中不变。"; }
 });
-this.query_prop = function (lv) {
-    return { mz: lv };
-}
+this.query_prop = function (lv) { return { gj: parseInt(lv / 2) }; }

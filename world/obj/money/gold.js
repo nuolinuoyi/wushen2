@@ -1,8 +1,8 @@
-﻿this.inherits(MONEY);
+this.inherits(OBJ);
 this.set({
-    name: "黄金",
-    desc: "金子，人见人爱的金子",
-    unit: "两",
-    value: 10000
+    unit: "枚",
+    name: "砂金",
+    desc: "砂城通用的钱。一小片，薄得能透过光。",
+    grade: 1,
+    value: 100
 });
-

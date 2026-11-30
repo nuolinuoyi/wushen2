@@ -1,36 +1,26 @@
-﻿this.inherits(SKILL);
+this.inherits(SKILL);
 this.id = "sword";
-this.name = "基本剑法";
+this.name = "剑枢";
 this.grade = 0;
 this.type = SKILL_TYPES.BASE;
+this.desc = "十一武枢之一。剑走的是线，不是力。练到深处，出手只剩一道白。";
 this.attack_actions = [
-"$N用$W往$n的$l刺去", "$N用$W往$n的$l砍去", "$N挥动$W,斩向$n的$l"
+    "$N用$W照着$n的$l划过去，线很直",
+    "$N手腕一沉，$W在$n的$l上停了一瞬，才往下走",
+    "$N退半步，$W斜斜地递出去，像在量$n的$l"
 ];
 this.set_default(this.id);
-this.desc = "剑法类技能的基础功法，磨练你的技巧，坚持锻炼会增加你自身的命中";
 this.set_pfm("lian", {
-    name: "连击",
-    distime: 5,
+    name: "连刺",
+    distime: 5000,
     mp: 5,
     weapon_type: WEAPON_TYPE.SWORD,
     use: function (me, target, lv) {
-        var msg = "<hig>$N加快速度，手中的$W快速向$n刺去</hig>";
-        me.send_room(msg, target);
-        me.do_attack({
-            target: target,
-            gj: me.gj,
-            mz: me.mz
-        });
-        me.do_attack({
-            target: target,
-            gj: me.gj,
-            mz: me.mz
-        });
+        me.send_room("<hig>$N把$W压低，连着送出去两下</hig>", target);
+        me.do_attack({ target: target, gj: me.gj, mz: me.mz });
+        me.do_attack({ target: target, gj: me.gj, mz: me.mz });
         me.end_attack(target);
-    }, query_desc: function (me, lv) {
-        return "快速对敌人攻击两次";
-    }
+    },
+    query_desc: function () { return "对同一目标连刺两次，各自结算。"; }
 });
-this.query_prop = function (lv) {
-    return { mz: lv };
-}
+this.query_prop = function (lv) { return { mz: lv }; }

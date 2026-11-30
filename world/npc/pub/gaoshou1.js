@@ -1,21 +1,16 @@
-﻿this.inherits(NPC);
+this.inherits(NPC);
 this.set({
-    name: "武林高手",
-    desc: "他是一个武林高手，但是没人知道他的名字",
+    name: "无名者",
+    desc: "一个还没有留下名字的人。榜单上的位置空着，等谁来填。",
+    title: "未录入",
     gender: 1,
     age: 25,
-    per: this.random(20) + 10,
-    mp: 400,
-    max_mp: 400,
-    hp: 400,
-    max_hp: 400,
-
+    per: 20,
+    score: 10,
+    family: FAMILIES.NONE,
+    level: 1,
+    max_mp: 500,
+    max_hp: 1500,
+    prop: { gj: 200, fy: 80, mz: 150 }
 });
-this.set_objects(["eq/lv0/cloth",1,1]);
-this.skill_map(
-    ["force", 100],
-    ["dodge", 100],
-    ["parry", 100],
-    ["sword", 100],
-    ["blade", 100],
-    ["unarmed", 100]);
+this.skill_map(["sword", 100], ["dodge", 100], ["parry", 100], ["force", 100]);

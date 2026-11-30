@@ -12,8 +12,7 @@ DATA.get_exp = function (me) {
 
 
 
-const FAMS_TATAS = ['WUDANG', 'HUASHAN', 'SHAOLIN',
-    'EMEI', 'GAIBANG', 'XIAOYAO', 'SHASHOU', 'NONE'];
+const FAMS_TATAS = ['NONE', 'SHASHOU'];
 DATA.on_save = function (str) {
     str.push(',tops:', STATS.saveTops(STATS.TOPS));
 

@@ -1,13 +1,13 @@
-﻿this.inherits(SKILL);
-this.type = SKILL_TYPES.BASE;
+this.inherits(SKILL);
 this.id = "bite";
-this.name = "野兽扑咬";
+this.name = "噬咬枢";
 this.grade = 0;
-this.desc = "动物类技能";
-this.family = FAMILIES.MONSTER;
+this.type = SKILL_TYPES.BASE;
+this.desc = "十一武枢之一。垠兽的东西。人练这个，先得学会不把自己当人。";
 this.attack_actions = [
-    "$N张嘴朝$n的$l咬去", "$N抬起前爪往$n的$l一抓", "$N往$n的$l狠狠的扑了过去",
-    "$N跳起来用前抓往$n的$l抓去", "$N猛的扑向$n的$l"
+    "$N扑上去，牙咬在$n的$l上",
+    "$N喉咙里发出低响，撕向$n的$l",
+    "$N不闪不避，用牙换了一记"
 ];
-this.query_prop = lv => ({ gj: parseInt(lv / 5), mz: parseInt(lv / 5) });
 this.set_default(this.id);
+this.query_prop = function (lv) { return { gj: parseInt(lv / 5), mz: parseInt(lv / 5) }; }

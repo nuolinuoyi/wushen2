@@ -1,15 +1,13 @@
-﻿
 this.inherits(SKILL);
 this.id = "dodge";
-this.name = "基本轻功";
+this.name = "身法枢";
 this.grade = 0;
-this.desc = "轻功的基础功法，坚持锻炼会身轻如燕。每10级增加1点后天身法";
 this.type = SKILL_TYPES.BASE;
-this.dodge_actions = ["但是和$p$l偏了几寸。",
-        "但是被$p机灵地躲开了。",
-        "但是$n身子一侧，闪了开去。",
-        "但是被$p及时避开。",
-        "但是$n已有准备，不慌不忙的躲开。"];
-
+this.desc = "十一武枢之一。不是跑得快，是让别人打空。砂地上没有脚印，就是练成了。";
+this.dodge_actions = [
+    "$N脚下一软，整个人往侧边滑开",
+    "$N几乎不动，只把肩让开半寸",
+    "$N后仰，$n的手从面前擦过去"
+];
 this.set_default(this.id);
-this.query_prop = lv => ({ dex: parseInt(lv / 10) });
+this.query_prop = function (lv) { return { dex: parseInt(lv / 10) }; }

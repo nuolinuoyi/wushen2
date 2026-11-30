@@ -1,40 +1,33 @@
 this.inherits(FAMILY);
 
 this.id = "NONE";
-this.name = "无门无派";
-this.top_name = "武馆大弟子";
-this.top_family = "道门";
+this.name = "散人";
+this.gender = 0;
+this.top_name = "拾武人头领";
+this.top_family = "无";
+this.can_battle = false;
+
 this.call = function (player, isbad) {
     var age = player.query_age();
     if (player.gender == 2) {
-        if (age < 18) return isbad ? "小贱人" : "小姑娘";
-        else if (age < 50) return isbad ? "贱人" : "姑娘";
-        else return isbad ? "死老太婆" : "婆婆";
-    } else {
-        if (age < 20) return isbad ? "小王八蛋" : "小兄弟";
-        else if (age < 50) return isbad ? "臭贼" : "壮士";
-        else return isbad ? "老匹夫" : "老爷子";
+        if (age < 18) return isbad ? "小丫头" : "小妹妹";
+        return isbad ? "那女人" : "姑娘";
     }
+    if (age < 20) return isbad ? "小子" : "小兄弟";
+    return isbad ? "那家伙" : "朋友";
 }
+
 this.call_me = function (player, isbad) {
-    var age = player.query_age();
-    if (player.gender == 2) {
-        if (age < 30) return isbad ? "本姑娘" : "小女子";
-        else return isbad ? "老娘" : "妾身";
-    } else {
-        if (age < 50) return isbad ? "大爷我" : "在下";
-        else return isbad ? "老子" : "老头子";
-    }
+    return isbad ? "我" : "在下";
 }
 
+this.set_titles("拾武人", "拾武人", "拾武人", "拾武人", "拾武人", "拾武人", "拾武人");
 
-
-
-const TITLES = ['打杂', '弟子', '教习', '护法', '长老', '供奉'];
+const TITLES = ['杂役', '学徒', '掌灯', '执事', '管事', '供奉'];
 
 this.query_task_title = function (me) {
     let level = me.query_temp('sm_level', 0);
-    return "武馆" + TITLES[level];
+    return "砂城" + TITLES[level];
 }
 
 this.query_job_title = function (level) {

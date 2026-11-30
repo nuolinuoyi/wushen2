@@ -1,35 +1,24 @@
-﻿this.inherits(SKILL);
+this.inherits(SKILL);
 this.id = "unarmed";
-this.name = "基本拳脚";
-this.type = SKILL_TYPES.BASE;
+this.name = "拳枢";
 this.grade = 0;
-this.desc = "拳脚类武功的基础功法，坚持锻炼必成大器。每10级会增加1点后天臂力";
+this.type = SKILL_TYPES.BASE;
+this.desc = "十一武枢之一。没有兵器的人，只剩下手。手够硬，就够了。";
 this.attack_actions = [
-"$N挥拳攻击$n的$l", "$N往$n的$l一抓", "$N往$n的$l狠狠地踢了一脚",
-"$N提起拳头往$n的$l捶去", "$N对准$n的$l用力挥出一拳"
+    "$N握拳，照着$n的$l砸下去",
+    "$N侧肘撞向$n的$l，骨头先响了一声",
+    "$N贴身，用手背抽在$n的$l上"
 ];
 this.set_default(this.id);
-
 this.set_pfm("zhong", {
     name: "重击",
     distime: 5000,
     mp: 5,
-    release_time:0,
-    use: function(me, target, lv) {
-        var msg = "<hig>$N看准时机，双拳蓄力对准$n的$l用力砸去</hig>";
-        var gj = 10 + lv; 
-        me.do_attack({
-            target: target,
-            gj: me.gj + gj,
-            mz: me.mz,
-            attack_msg:msg,
-            no_weapon:true
-        });
+    use: function (me, target, lv) {
+        me.send_room("<hiy>$N把全身的力压进一拳，砸在$n身上</hiy>", target);
+        me.do_attack({ target: target, gj: me.gj * 1.3, mz: me.mz });
         me.end_attack(target);
     },
-    query_desc: function (me, lv) {
-        var gj = 10 + lv;
-        return "强力的一击，对敌人造成基本攻击附加" + gj + "的伤害。";
-    }
+    query_desc: function () { return "蓄力一击，伤害提高三成。"; }
 });
-this.query_prop = lv => ({ str: parseInt(lv / 10) });
+this.query_prop = function (lv) { return { str: parseInt(lv / 10) }; }

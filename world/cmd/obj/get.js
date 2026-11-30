@@ -1,6 +1,6 @@
 ﻿this.inherits(COMMAND);
 this.command = "get";
-this.regex = /^(?:(\d+)\s)?(\w+)(?:\s+from\s(\w+))?$/;
+this.regex = /^(?:(\d+)\s)?([^\s]+)(?:\s+from\s([^\s]+))?$/;
 this.enter = function (player, count, objid, from) {
     if (!objid) return player.notify("你要捡什么东西？");
     var parent = player.environment;

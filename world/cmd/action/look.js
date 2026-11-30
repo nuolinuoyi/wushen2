@@ -2,7 +2,7 @@
 this.command = "look,l";
 this.allow_busy = true;
 this.allow_state = true;
-this.regex = /^(\w+?)?(?:\sof\s(\w+))?$/;
+this.regex = /^([^\s]*)?(?:\sof\s([^\s]+))?$/;
 //只能看房间里的物品
 this.enter = function (player, objid, from) {
     if (!objid) {

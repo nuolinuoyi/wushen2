@@ -367,19 +367,9 @@ this.get_area = function (id) {
 }
 
 const AREAS = {
-    yz: 0, wudang: 1, shaolin: 2, huashan: 3, emei: 4,
-    xiaoyao: 5, gaibang: 6, shashou: 7, xiangyang: 8, wudao: 9
 };
 const FBS = {
-    "lw": 0, "cuifu": 1, "lmw": 2, "lcy": 3,
-    "by": 4, "zhuang": 5, "ao": 6, "tdh": 7
+    "xu_01": 0
 }
 const JDS = {
-    heiying: 0,
-
-    // gmp: 4,
-    // gumen: 5,
-    // gzc: 6,
-    // gysd: 7,
-    // yzjd: 8
 };

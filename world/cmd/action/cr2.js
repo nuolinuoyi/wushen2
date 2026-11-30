@@ -28,8 +28,7 @@ this.enter = function (me, index, diff) {
 
 }
 const DIFFS = ["普通", "困难", "组队"];
-const FAMS_TATAS = ['WUDANG', 'HUASHAN', 'SHAOLIN',
-    'EMEI', 'GAIBANG', 'XIAOYAO', 'SHASHOU', 'NONE'];
+const FAMS_TATAS = ['NONE', 'SHASHOU'];
 
 this.set_fb_first = function (me) {
 

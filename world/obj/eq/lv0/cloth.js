@@ -1,11 +1,10 @@
-﻿this.inherits(EQUIPMENT);
+this.inherits(EQUIPMENT);
 this.set({
     unit: "件",
-    name: "布衣",
-    desc: "杨记出产的布衣，结实耐用",
-    value: 1000,
+    name: "砂布衣",
+    desc: "一件用砂线织成的短衣，粗，但耐磨。",
+    grade: 0,
     eq_type: EQUIP_TYPE.CLOTH,
+    value: 100,
+    prop: { fy: 6, max_hp: 30 }
 });
-this.prop = {
-    fy: 1
-};
