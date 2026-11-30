@@ -6,6 +6,9 @@ this.type = SKILL_TYPES.SKILL;
 this.desc = "风往哪走，人往哪走。风停，人也停。";
 this.upgrade = "ying_bu_liu";
 
+// 与十二阶尺度 S(i)=1.75^i 同底：每 500 录阶升一档
+const CURVE = function (lv) { return Math.pow(1.75, lv / 500); };
+
 this.attack_actions = [
     "$N脚下一错，人已经不在原处，$n打了个空",
     "$N顺着风让开半步，$n的力落了空"
@@ -18,16 +21,15 @@ this.learn_condition = {
     }
 };
 this.query_prop = function (lv) {
-    return { ds: lv * 0.7 };
+    return { ds: CURVE(lv) * 0.575 };
 };
 this.query_enable_prop = function (lv) {
     return {
         dodge: {
-            ds: lv * 1.4,
-            mz: lv * 0.3
+            ds: CURVE(lv) * 1.150,
+            mz: CURVE(lv) * 0.632
         }
     };
 };
-
 // 这一录没有独立绝招，靠熟。
 

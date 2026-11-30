@@ -6,6 +6,9 @@ this.type = SKILL_TYPES.SKILL;
 this.desc = "把手让开，力就落空。让不是退。";
 this.upgrade = "bu_dong";
 
+// 与十二阶尺度 S(i)=1.75^i 同底：每 500 录阶升一档
+const CURVE = function (lv) { return Math.pow(1.75, lv / 500); };
+
 this.attack_actions = [
     "$N抬手一引，把$n的劲卸到一边",
     "$N架子不动，$n这一下撞在$W上，滑开了"
@@ -18,16 +21,15 @@ this.learn_condition = {
     }
 };
 this.query_prop = function (lv) {
-    return { zj: lv * 0.7 };
+    return { zj: CURVE(lv) * 0.575 };
 };
 this.query_enable_prop = function (lv) {
     return {
         parry: {
-            zj: lv * 1.4,
-            fy: lv * 0.3
+            zj: CURVE(lv) * 1.150,
+            fy: CURVE(lv) * 0.632
         }
     };
 };
-
 // 这一录没有独立绝招，靠熟。
 

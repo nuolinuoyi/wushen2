@@ -53,8 +53,14 @@ function fb_saodang(me, path, isdiff, count) {
     }
     if (!next_room.is_fb()) return me.notify(fb.name + "不是副本区域!");
 
-    if (!fb.is_unlock(me))
+    var lk = fb.query_lock && fb.query_lock(me);
+    if (lk) {
+        if (lk.kind === 'lv')
+            return me.notify("<wht>【" + fb.name + "】</wht>要最高一枢到 <hic>" + lk.need + "</hic> 级才进得去，你目前是 " + lk.now + " 级。");
+        if (lk.kind === 'order')
+            return me.notify("<wht>【" + fb.name + "】</wht>还没开。先把前面的墟走完。");
         return me.notify("副本" + fb.name + "还没解锁!");
+    }
 
     if (me.is_full(-10)) return me.notify("你身上东西太多了!");
     var area = next_room.parent;
@@ -202,8 +208,14 @@ function fb_start(me, path) {
     if (!next_room.is_copy() || !next_room.is_fb())
         return me.notify(fb.name + "不是副本区域!");
 
-    if (!fb.is_unlock(me))
+    var lk = fb.query_lock && fb.query_lock(me);
+    if (lk) {
+        if (lk.kind === 'lv')
+            return me.notify("<wht>【" + fb.name + "】</wht>要最高一枢到 <hic>" + lk.need + "</hic> 级才进得去，你目前是 " + lk.now + " 级。");
+        if (lk.kind === 'order')
+            return me.notify("<wht>【" + fb.name + "】</wht>还没开。先把前面的墟走完。");
         return me.notify("副本" + fb.name + "还没解锁!");
+    }
 
 
 

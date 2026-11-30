@@ -6,6 +6,9 @@ this.type = SKILL_TYPES.SKILL;
 this.desc = "砂上走路不陷，靠的是脚底那点轻。";
 this.upgrade = "sui_feng";
 
+// 与十二阶尺度 S(i)=1.75^i 同底：每 500 录阶升一档
+const CURVE = function (lv) { return Math.pow(1.75, lv / 500); };
+
 this.attack_actions = [
     "$N脚下一错，人已经不在原处，$n打了个空",
     "$N顺着风让开半步，$n的力落了空"
@@ -18,16 +21,15 @@ this.learn_condition = {
     }
 };
 this.query_prop = function (lv) {
-    return { ds: lv * 0.4 };
+    return { ds: CURVE(lv) * 0.425 };
 };
 this.query_enable_prop = function (lv) {
     return {
         dodge: {
-            ds: lv * 0.8,
-            mz: lv * 0.3
+            ds: CURVE(lv) * 0.850,
+            mz: CURVE(lv) * 0.468
         }
     };
 };
-
 // 这一录没有独立绝招，靠熟。
 
