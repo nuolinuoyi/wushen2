@@ -4,7 +4,7 @@ this.name = "钻洞";
 this.grade = 0;
 this.type = SKILL_TYPES.SKILL;
 this.desc = "洞比人窄。钻得进去，就没人追得上。";
-this.upgrade = "yao_sheng";
+this.upgrade = "yao_sheng_shu";
 
 // 与十二阶尺度 S(i)=1.75^i 同底：每 500 录阶升一档
 const CURVE = function (lv) { return Math.pow(1.75, lv / 500); };

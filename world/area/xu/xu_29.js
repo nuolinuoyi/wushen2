@@ -27,4 +27,4 @@ this.map = [
     { n: "账房", id: "xu/xu_29/r8", p: [0, -8], exits: ["s","n"] },
     { n: "仓底", id: "xu/xu_29/r9", p: [0, -9], exits: ["s"] }
 ];
-this.drops = ["book/book#an_ban_jing", "eq/t7/jian", "eq/t7/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#mi_an_shang", "eq/t7/jian", "eq/t7/cloth", "res/bone", "money/gold"];

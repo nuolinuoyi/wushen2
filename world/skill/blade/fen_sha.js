@@ -1,23 +1,23 @@
 this.inherits(SKILL);
-this.id = "yao_sheng";
-this.name = "咬绳";
+this.id = "fen_sha";
+this.name = "分砂";
 this.grade = 1;
 this.type = SKILL_TYPES.SKILL;
-this.desc = "绳子一咬就断。断在半空，上面的人就掉下来。";
-this.upgrade = "ken_mu";
+this.desc = "两堆砂分开，界线就是刀走过的路。";
+this.upgrade = "qu_shui";
 
 // 与十二阶尺度 S(i)=1.75^i 同底：每 500 录阶升一档
 const CURVE = function (lv) { return Math.pow(1.75, lv / 500); };
 
 this.attack_actions = [
-    "$N低头一咬，牙齿扣住$n的$l",
-    "$N扑上去，一口咬在$n的$l"
+    "$N一刀从肩上落下来，砍向$n的$l",
+    "$N压腕，$W贴着砂面削过去，抹向$n的$l"
 ];
-this.can_enables = ["bite"];
+this.can_enables = ["blade"];
 this.learn_condition = {
     max_mp: 30,
     skill: {
-        bite: 1
+        blade: 1
     }
 };
 this.query_prop = function (lv) {
@@ -25,7 +25,7 @@ this.query_prop = function (lv) {
 };
 this.query_enable_prop = function (lv) {
     return {
-        bite: {
+        blade: {
             gj: CURVE(lv) * 0.850,
             mz: CURVE(lv) * 0.468
         }

@@ -26,4 +26,4 @@ this.map = [
     { n: "梯顶", id: "xu/xu_32/r7", p: [0, -7], exits: ["s","n"] },
     { n: "崖底", id: "xu/xu_32/r8", p: [0, -8], exits: ["s"] }
 ];
-this.drops = ["book/book#feng_jin", "eq/t7/jian", "eq/t7/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#ta_nei_wu_sheng", "eq/t7/jian", "eq/t7/cloth", "res/bone", "money/gold"];

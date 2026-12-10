@@ -28,4 +28,4 @@ this.map = [
     { n: "关道", id: "xu/xu_37/r9", p: [0, -9], exits: ["s","n"] },
     { n: "关门", id: "xu/xu_37/r10", p: [0, -10], exits: ["s"] }
 ];
-this.drops = ["book/book#shui_mian_ping", "eq/t9/jian", "eq/t9/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#mi_chuan_zhang", "eq/t9/jian", "eq/t9/cloth", "res/bone", "money/gold"];

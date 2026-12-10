@@ -157,6 +157,14 @@ for (const grp of GROUPS) {
     INDEX[grp.base].push({ men: grp.men || '主脉', items: items.map(x => x.id) });
 }
 
+// 先把上一版生成的录删掉，否则改了 id 之后旧文件会留在盘上，撞 id 撞 upgrade
+for (const dir of fs.readdirSync(ROOT)) {
+    if (dir === 'base') continue; // base 是十一个武枢，不动
+    const full = p.join(ROOT, dir);
+    if (!fs.statSync(full).isDirectory()) continue;
+    for (const f of fs.readdirSync(full)) if (f.endsWith('.js')) fs.unlinkSync(p.join(full, f));
+}
+
 let n = 0;
 for (const grp of GROUPS) for (const it of grp.items) {
     const { b, id, name, g, desc } = it;

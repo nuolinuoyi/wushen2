@@ -44,6 +44,63 @@
         "huan_zhen",
         "guan_men_yi_jian"
       ]
+    },
+    {
+      "men": "砂漏",
+      "items": [
+        "lou_sha_shi",
+        "ting_lou",
+        "ban_lou",
+        "fan_lou",
+        "lou_jin",
+        "lou_kong"
+      ]
+    },
+    {
+      "men": "断崖",
+      "items": [
+        "ya_kou_shi",
+        "tie_ya",
+        "luo_shi_jian",
+        "duan_ya_zhan",
+        "ya_di",
+        "ya_jin"
+      ]
+    },
+    {
+      "men": "无声巷",
+      "items": [
+        "wu_deng_shi",
+        "ping_xi_jian",
+        "jian_ying",
+        "chu_qiao_wu_sheng",
+        "wu_zi_jian",
+        "sheng_jin"
+      ]
+    },
+    {
+      "men": "秘传·砂鸣",
+      "items": [
+        "mi_sha_ming"
+      ]
+    },
+    {
+      "men": "秘传·一线不还",
+      "items": [
+        "mi_yi_xian"
+      ]
+    },
+    {
+      "men": "秘传·塔顶静",
+      "items": [
+        "mi_ta_ding"
+      ]
+    },
+    {
+      "men": "秘传·九垠",
+      "items": [
+        "mi_jiu_yin"
+      ]
     }
   ],
   "blade": [
@@ -91,6 +148,57 @@
         "guan_men_dao",
         "dao_gui_qiao"
       ]
+    },
+    {
+      "men": "砂场",
+      "items": [
+        "kai_sha",
+        "fen_sha",
+        "qu_shui",
+        "pu_sha",
+        "chen_sha",
+        "sha_jing"
+      ]
+    },
+    {
+      "men": "断锁",
+      "items": [
+        "kan_suo",
+        "qiao_suo",
+        "la_suo",
+        "chan_suo",
+        "suo_jin",
+        "suo_kong"
+      ]
+    },
+    {
+      "men": "刑刀",
+      "items": [
+        "nei_dao",
+        "ya_jie",
+        "zhan_shou",
+        "shou_dao_li",
+        "xing_bi",
+        "dao_leng"
+      ]
+    },
+    {
+      "men": "秘传·不见血",
+      "items": [
+        "mi_bu_jian_xue"
+      ]
+    },
+    {
+      "men": "秘传·门后",
+      "items": [
+        "mi_men_hou"
+      ]
+    },
+    {
+      "men": "秘传·案上冷",
+      "items": [
+        "mi_an_shang"
+      ]
     }
   ],
   "staff": [
@@ -136,6 +244,57 @@
         "wu_guang_ci",
         "ba_gan",
         "sheng_xian_si"
+      ]
+    },
+    {
+      "men": "砂井",
+      "items": [
+        "tan_jing",
+        "xia_jing",
+        "cheng_jing",
+        "la_jing",
+        "jing_di",
+        "jing_kong"
+      ]
+    },
+    {
+      "men": "扶梯",
+      "items": [
+        "fu_ti",
+        "ding_ti",
+        "huan_ti",
+        "duan_ti",
+        "luo_ti",
+        "ti_jin"
+      ]
+    },
+    {
+      "men": "暗枪",
+      "items": [
+        "an_qiang",
+        "mo_qiang",
+        "yi_qiang_tan",
+        "ting_qiang",
+        "shou_qiang",
+        "qiang_jin"
+      ]
+    },
+    {
+      "men": "秘传·穿帐",
+      "items": [
+        "mi_chuan_zhang"
+      ]
+    },
+    {
+      "men": "秘传·定海",
+      "items": [
+        "mi_ding_hai"
+      ]
+    },
+    {
+      "men": "秘传·无风起",
+      "items": [
+        "mi_wu_feng_qi"
       ]
     }
   ],
@@ -183,6 +342,57 @@
         "shou_gun",
         "jun_fa"
       ]
+    },
+    {
+      "men": "砂桩",
+      "items": [
+        "da_zhuang",
+        "li_zhuang",
+        "ba_zhuang",
+        "zhen_zhuang",
+        "zhuang_jin",
+        "zhuang_kong"
+      ]
+    },
+    {
+      "men": "撬棍",
+      "items": [
+        "qiao_shi",
+        "qiao_zhuan",
+        "qiao_men_gun",
+        "qiao_lou",
+        "qiao_kong",
+        "qiao_jin"
+      ]
+    },
+    {
+      "men": "军闩",
+      "items": [
+        "shuan_men",
+        "heng_shuan",
+        "luo_shuan",
+        "duan_shuan",
+        "shuan_jin",
+        "shuan_kong"
+      ]
+    },
+    {
+      "men": "秘传·镇关",
+      "items": [
+        "mi_zhen_guan"
+      ]
+    },
+    {
+      "men": "秘传·三十一棍",
+      "items": [
+        "mi_san_shiyi"
+      ]
+    },
+    {
+      "men": "秘传·落闩",
+      "items": [
+        "mi_luo_shuan"
+      ]
     }
   ],
   "whip": [
@@ -228,6 +438,57 @@
         "jin_yi_cun",
         "duan_si",
         "si_jin"
+      ]
+    },
+    {
+      "men": "扫砂",
+      "items": [
+        "sao_sha",
+        "juan_sha",
+        "sao_jie",
+        "sao_kong",
+        "sao_jin",
+        "sao_ding"
+      ]
+    },
+    {
+      "men": "垂索",
+      "items": [
+        "chui_suo",
+        "jiang_suo",
+        "sheng_suo",
+        "duan_suo_suo",
+        "suo_jin_t",
+        "suo_kong_t"
+      ]
+    },
+    {
+      "men": "绞盘",
+      "items": [
+        "jiao_pan",
+        "rao_pan",
+        "fang_pan",
+        "sha_pan",
+        "pan_jin",
+        "pan_kong"
+      ]
+    },
+    {
+      "men": "秘传·收不尽",
+      "items": [
+        "mi_shou_bu_jin"
+      ]
+    },
+    {
+      "men": "秘传·缠星",
+      "items": [
+        "mi_chan_xing"
+      ]
+    },
+    {
+      "men": "秘传·空绳",
+      "items": [
+        "mi_kong_sheng"
       ]
     }
   ],
@@ -276,6 +537,57 @@
         "bao_shuai",
         "shou_quan"
       ]
+    },
+    {
+      "men": "砂拳",
+      "items": [
+        "sha_quan",
+        "di_quan",
+        "mai_quan",
+        "chen_quan",
+        "quan_jin",
+        "quan_kong"
+      ]
+    },
+    {
+      "men": "推石",
+      "items": [
+        "tui_shi",
+        "gun_shi",
+        "ding_shi",
+        "luo_shi_t",
+        "shi_jin",
+        "shi_kong"
+      ]
+    },
+    {
+      "men": "擒拿",
+      "items": [
+        "qin_na",
+        "suo_hou",
+        "fan_zhou",
+        "ya_bi",
+        "qin_jin",
+        "qin_song"
+      ]
+    },
+    {
+      "men": "秘传·空手夺刃",
+      "items": [
+        "mi_duo_ren"
+      ]
+    },
+    {
+      "men": "秘传·一寸",
+      "items": [
+        "mi_yi_cun"
+      ]
+    },
+    {
+      "men": "秘传·山不动",
+      "items": [
+        "mi_shan_bu_dong"
+      ]
     }
   ],
   "throwing": [
@@ -321,6 +633,57 @@
         "ka_xian",
         "huan_xia",
         "xian_duan"
+      ]
+    },
+    {
+      "men": "撒砾",
+      "items": [
+        "sa_li",
+        "mi_yan",
+        "da_mian",
+        "lian_sa",
+        "li_jin",
+        "li_kong"
+      ]
+    },
+    {
+      "men": "吊钩",
+      "items": [
+        "pao_gou",
+        "gou_zhu",
+        "la_gou",
+        "duan_gou",
+        "gou_jin",
+        "gou_kong"
+      ]
+    },
+    {
+      "men": "飞石",
+      "items": [
+        "fei_shi",
+        "shi_dan",
+        "lian_dan",
+        "dan_jin",
+        "dan_kong",
+        "dan_zhi"
+      ]
+    },
+    {
+      "men": "秘传·无声雨",
+      "items": [
+        "mi_wu_sheng_yu"
+      ]
+    },
+    {
+      "men": "秘传·最后一颗",
+      "items": [
+        "mi_zui_hou"
+      ]
+    },
+    {
+      "men": "秘传·回手",
+      "items": [
+        "mi_hui_shou"
       ]
     }
   ],
@@ -368,6 +731,57 @@
         "zhan_ding",
         "zhen_bu_luan"
       ]
+    },
+    {
+      "men": "滑砂",
+      "items": [
+        "hua_sha",
+        "liu_sha",
+        "chen_sha_t",
+        "sha_po",
+        "sha_jin_t",
+        "sha_ding"
+      ]
+    },
+    {
+      "men": "吊绳",
+      "items": [
+        "dang_sheng",
+        "yao_sheng",
+        "luo_sheng",
+        "sheng_jin_sheng",
+        "sheng_kong",
+        "sheng_ding"
+      ]
+    },
+    {
+      "men": "换位",
+      "items": [
+        "huan_wei",
+        "cuo_wei",
+        "bu_wei",
+        "gui_wei_jun",
+        "wei_jin",
+        "wei_kong"
+      ]
+    },
+    {
+      "men": "秘传·不留影",
+      "items": [
+        "mi_bu_liu_ying"
+      ]
+    },
+    {
+      "men": "秘传·半步",
+      "items": [
+        "mi_ban_bu"
+      ]
+    },
+    {
+      "men": "秘传·风止",
+      "items": [
+        "mi_feng_zhi"
+      ]
     }
   ],
   "parry": [
@@ -413,6 +827,57 @@
         "ying_jie",
         "song_shou",
         "wu_sheng_dang"
+      ]
+    },
+    {
+      "men": "垒墙",
+      "items": [
+        "lei_qiang",
+        "tie_qiang",
+        "dui_qiang",
+        "qiang_jin_qiang",
+        "qiang_kong",
+        "qiang_dao"
+      ]
+    },
+    {
+      "men": "挡石",
+      "items": [
+        "dang_shi",
+        "jie_shi",
+        "xie_shi",
+        "shi_jin_t",
+        "shi_kong_t",
+        "shi_luo"
+      ]
+    },
+    {
+      "men": "挡箭",
+      "items": [
+        "dang_jian",
+        "jie_jian",
+        "xie_jian",
+        "jian_jin",
+        "jian_kong",
+        "jian_yu"
+      ]
+    },
+    {
+      "men": "秘传·不落",
+      "items": [
+        "mi_bu_luo"
+      ]
+    },
+    {
+      "men": "秘传·反手",
+      "items": [
+        "mi_fan_shou"
+      ]
+    },
+    {
+      "men": "秘传·墙后",
+      "items": [
+        "mi_qiang_hou"
       ]
     }
   ],
@@ -461,6 +926,63 @@
         "po_bing",
         "ta_li_jing"
       ]
+    },
+    {
+      "men": "风口",
+      "items": [
+        "feng_kou_xi",
+        "xi_feng",
+        "tu_feng",
+        "feng_jin_t",
+        "feng_kong",
+        "feng_ding"
+      ]
+    },
+    {
+      "men": "阴潮",
+      "items": [
+        "yin_chao",
+        "chao_qi",
+        "leng_chao",
+        "chao_jin",
+        "chao_kong",
+        "chao_tui"
+      ]
+    },
+    {
+      "men": "军号",
+      "items": [
+        "jun_hao",
+        "chang_hao",
+        "duan_hao",
+        "hao_jin",
+        "hao_kong",
+        "hao_ding"
+      ]
+    },
+    {
+      "men": "秘传·长夜一口",
+      "items": [
+        "mi_chang_ye"
+      ]
+    },
+    {
+      "men": "秘传·断而不散",
+      "items": [
+        "mi_duan_er_bu_san"
+      ]
+    },
+    {
+      "men": "秘传·冷到极处",
+      "items": [
+        "mi_leng_dao_ji"
+      ]
+    },
+    {
+      "men": "秘传·无声息",
+      "items": [
+        "mi_wu_sheng_xi"
+      ]
     }
   ],
   "bite": [
@@ -490,7 +1012,7 @@
       "men": "塔鼠",
       "items": [
         "zuan_dong",
-        "yao_sheng",
+        "yao_sheng_shu",
         "ken_mu",
         "qun_qi",
         "yao_duan",
@@ -506,6 +1028,57 @@
         "xue_wei",
         "song_chi",
         "wu_sheng_yao"
+      ]
+    },
+    {
+      "men": "砂虫",
+      "items": [
+        "sha_chong",
+        "zuan_sha",
+        "ken_sha",
+        "qun_sha",
+        "chong_jin",
+        "chong_kong"
+      ]
+    },
+    {
+      "men": "蝙蝠",
+      "items": [
+        "bian_fu",
+        "gua_bi",
+        "pu_ye",
+        "yao_jing",
+        "fu_jin",
+        "fu_kong"
+      ]
+    },
+    {
+      "men": "猎犬",
+      "items": [
+        "lie_quan",
+        "pu_quan",
+        "yao_tui",
+        "tuo_quan",
+        "quan_jin_lie",
+        "quan_kong_lie"
+      ]
+    },
+    {
+      "men": "秘传·不松",
+      "items": [
+        "mi_bu_song"
+      ]
+    },
+    {
+      "men": "秘传·血热",
+      "items": [
+        "mi_xue_re"
+      ]
+    },
+    {
+      "men": "秘传·暗里一口",
+      "items": [
+        "mi_an_li"
       ]
     }
   ]
