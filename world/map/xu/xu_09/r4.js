@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "空渡桥下·第5层";
-this.desc = "空渡桥下，第5层。光从上面漏下来，落在地上是一条一条的。";
+this.name = "石梯";
+this.desc = "风从对岸过来，带着一股凉，凉得不合季节。";
 this.exits = { south: "xu/xu_09/r3", north: "xu/xu_09/r5" };
 this.set_npc("xu/xu_09/m1");

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "王座影",
-    desc: "守在无声王座最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它的手一直攥着，没松开过。它守在无声王座最深的地方，不喊，也不退。",
     title: "无声王座·守",
     gender: 0,
     age: 75,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 7283,
-    max_hp: 309530,
-    prop: { gj: 2094, fy: 419, mz: 1152, ds: 1152 }
+    max_mp: 4794,
+    max_hp: 191747,
+    prop: { gj: 1378, fy: 276, mz: 758, ds: 758 }
 });
 this.skill_map(["unarmed", 120], ["dodge", 120], ["parry", 120]);
 this.set_objects(["eq/t9/cloth", 1, 1]);

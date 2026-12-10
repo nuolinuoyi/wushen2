@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "灰塔无光层·第2层";
-this.desc = "灰塔无光层，第2层。脚下的砂是湿的，踩下去有一个不响的坑。";
+this.name = "石阶";
+this.desc = "角落里堆着蒲团，坐过的痕迹还在，人没了。";
 this.exits = { south: "xu/xu_36/r0", north: "xu/xu_36/r2" };
 this.set_npc("xu/xu_36/m1");

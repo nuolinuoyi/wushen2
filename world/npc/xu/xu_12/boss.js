@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "鸦母",
-    desc: "守在铁鸦巢最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它比这里的东西都老，动一下，砂就落一层。它守在铁鸦巢最深的地方，不喊，也不退。",
     title: "铁鸦巢·守",
     gender: 0,
     age: 40,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 192,
-    max_hp: 8146,
-    prop: { gj: 55, fy: 11, mz: 30, ds: 30 }
+    max_mp: 142,
+    max_hp: 5670,
+    prop: { gj: 41, fy: 8, mz: 22, ds: 22 }
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
 this.set_objects(["eq/t2/cloth", 1, 1]);

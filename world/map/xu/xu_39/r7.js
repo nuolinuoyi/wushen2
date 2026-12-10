@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "落雁绝壁·第8层";
-this.desc = "落雁绝壁，第8层。脚下的砂是湿的，踩下去有一个不响的坑。";
+this.name = "石梯";
+this.desc = "砂里有半只手露在外面，抓着一截断绳。";
 this.exits = { south: "xu/xu_39/r6", north: "xu/xu_39/r8" };
 this.set_npc("xu/xu_39/m1");

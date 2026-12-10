@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "矾楼天台·第3层";
-this.desc = "矾楼天台，第3层。墙只剩半人高，剩下的部分埋在砂里。";
+this.name = "梯口";
+this.desc = "梯子窄，木头包了铁，扶手被摸得发亮。";
 this.exits = { south: "xu/xu_24/r1", north: "xu/xu_24/r3" };
 this.set_npc("xu/xu_24/m2");

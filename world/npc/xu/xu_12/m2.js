@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "伏在暗处的东西",
-    desc: "铁鸦巢里常见的东西。它一直在动，像被风推着。",
+    name: "座下影",
+    desc: "铁鸦巢的王座前一带常见的东西。它的动作很熟，像在这儿待了很久，早就练顺了。",
     title: "铁鸦巢",
     gender: 0,
     age: 12,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 120,
-    max_hp: 3354,
-    prop: { gj: 51, fy: 10, mz: 28, ds: 28 }
+    max_mp: 89,
+    max_hp: 2303,
+    prop: { gj: 38, fy: 8, mz: 21, ds: 21 }
 });
 this.skill_map(["unarmed", 30], ["dodge", 30], ["parry", 30]);
 this.drop_list = ["res/bone", "money/gold"];

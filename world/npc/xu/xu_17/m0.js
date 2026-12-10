@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "矾楼金库里常见的东西。它一直在动，像被风推着。",
+    name: "守库人",
+    desc: "矾楼金库的廊道一带常见的东西。它不喊，也不退，就站在那儿等你先动。",
     title: "矾楼金库",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 234,
-    max_hp: 4689,
-    prop: { gj: 94, fy: 19, mz: 52, ds: 52 }
+    max_mp: 164,
+    max_hp: 2949,
+    prop: { gj: 66, fy: 13, mz: 36, ds: 36 }
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
 this.drop_list = ["res/bone", "money/gold"];

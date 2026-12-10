@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "断桥里常见的东西。它一直在动，像被风推着。",
+    name: "拾荒人",
+    desc: "断桥的瓦堆一带常见的东西。它看你的时候不眨眼，也不躲。",
     title: "断桥",
     gender: 0,
     age: 10,
@@ -12,8 +12,8 @@ this.set({
     con: 10,
     dex: 10,
     max_mp: 29,
-    max_hp: 572,
-    prop: { gj: 11, fy: 2, mz: 6, ds: 6 }
+    max_hp: 518,
+    prop: { gj: 12, fy: 2, mz: 6, ds: 6 }
 });
 this.skill_map(["unarmed", 10], ["dodge", 10], ["parry", 10]);
 this.drop_list = ["res/bone", "money/gold"];

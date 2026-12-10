@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "砂底墓里常见的东西。它一直在动，像被风推着。",
+    name: "砂蛭",
+    desc: "砂底墓的砂脊一带常见的东西。它不主动，你走近一步，它才动一下。",
     title: "砂底墓",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 718,
-    max_hp: 14361,
-    prop: { gj: 287, fy: 57, mz: 158, ds: 158 }
+    max_mp: 481,
+    max_hp: 8659,
+    prop: { gj: 192, fy: 38, mz: 106, ds: 106 }
 });
 this.skill_map(["unarmed", 60], ["dodge", 60], ["parry", 60]);
 this.drop_list = ["res/bone", "money/gold"];

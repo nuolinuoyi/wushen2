@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "落雁绝壁·第3层";
-this.desc = "落雁绝壁，第3层。墙只剩半人高，剩下的部分埋在砂里。";
+this.name = "旧船坞";
+this.desc = "木桩上系着绳，绳被水泡过又晒干，硬得像骨头。";
 this.exits = { south: "xu/xu_39/r1", north: "xu/xu_39/r3" };
 this.set_npc("xu/xu_39/m2");

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "灰塔深井里常见的东西。它一直在动，像被风推着。",
+    name: "灰袍",
+    desc: "灰塔深井的一层回廊一带常见的东西。它的动作很熟，像在这儿待了很久，早就练顺了。",
     title: "灰塔深井",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 388,
-    max_hp: 7760,
-    prop: { gj: 155, fy: 31, mz: 85, ds: 85 }
+    max_mp: 265,
+    max_hp: 4761,
+    prop: { gj: 106, fy: 21, mz: 58, ds: 58 }
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
 this.drop_list = ["res/bone", "money/gold"];

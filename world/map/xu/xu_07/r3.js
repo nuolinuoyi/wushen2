@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "长御营·第4层";
-this.desc = "长御营，第4层。有铁的味道，很淡，像很久以前的兵器化在这里。";
+this.name = "旗杆下";
+this.desc = "营帐的杆子还立着，帐布没了，只剩骨架。";
 this.exits = { south: "xu/xu_07/r2", north: "xu/xu_07/r4" };
 this.set_npc("xu/xu_07/m0");

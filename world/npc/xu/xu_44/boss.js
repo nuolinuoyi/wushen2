@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "无字",
-    desc: "守在无字墟最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它的手一直攥着，没松开过。它守在无字墟最深的地方，不喊，也不退。",
     title: "无字墟·守",
     gender: 0,
     age: 90,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 33000,
-    max_hp: 1402509,
-    prop: { gj: 9488, fy: 1898, mz: 5218, ds: 5218 }
+    max_mp: 21664,
+    max_hp: 866565,
+    prop: { gj: 6228, fy: 1246, mz: 3426, ds: 3426 }
 });
 this.skill_map(["unarmed", 120], ["dodge", 120], ["parry", 120]);
 this.set_objects(["eq/t12/cloth", 1, 1]);

@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "砂海·第4层";
-this.desc = "砂海，第4层。有铁的味道，很淡，像很久以前的兵器化在这里。";
+this.name = "砂坡";
+this.desc = "风从坡上压下来，砂贴着地面跑，像水在流。";
 this.exits = { south: "xu/xu_18/r2", north: "xu/xu_18/r4" };
 this.set_npc("xu/xu_18/m0");

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "灰塔一层里常见的东西。它一直在动，像被风推着。",
+    name: "石阶兽",
+    desc: "灰塔一层的二层梯口一带常见的东西。它一直在动，像被什么推着，停不下来。",
     title: "灰塔一层",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 49,
-    max_hp: 979,
-    prop: { gj: 20, fy: 4, mz: 11, ds: 11 }
+    max_mp: 42,
+    max_hp: 758,
+    prop: { gj: 17, fy: 3, mz: 9, ds: 9 }
 });
 this.skill_map(["unarmed", 20], ["dodge", 20], ["parry", 20]);
 this.drop_list = ["res/bone", "money/gold"];

@@ -1,6 +1,6 @@
 this.inherits(ROOM);
-this.name = "无声镜厅·入口";
-this.desc = "无声镜厅，入口。风在这里拐了个弯，砂面上留着一道回旋的印。";
+this.name = "巷口";
+this.desc = "厅里立着一面面碎镜，镜子里的人比你早动半拍。\n这里的时间不太对，你觉得过了很久，其实只走了几步。";
 this.exits = { north: "xu/xu_16/r1" };
 this.set_npc("xu/xu_16/m0");
 this.set_obj(["money/gold", 1]);

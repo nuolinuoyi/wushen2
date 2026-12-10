@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "无声巷里常见的东西。它不主动，但你走近就动了。",
+    name: "镜中人",
+    desc: "无声巷的碑林一带常见的东西。它不喊，也不退，就站在那儿等你先动。",
     title: "无声巷",
     gender: 0,
     age: 11,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 86,
-    max_hp: 2055,
-    prop: { gj: 35, fy: 7, mz: 19, ds: 19 }
+    max_mp: 66,
+    max_hp: 1456,
+    prop: { gj: 27, fy: 5, mz: 15, ds: 15 }
 });
 this.skill_map(["unarmed", 30], ["dodge", 30], ["parry", 30]);
 this.drop_list = ["res/bone", "money/gold"];

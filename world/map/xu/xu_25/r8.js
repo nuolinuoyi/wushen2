@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "砂底墓·深处";
-this.desc = "砂底墓，深处。墙只剩半人高，剩下的部分埋在砂里。";
+this.name = "砂底";
+this.desc = "这里的砂颜色发暗，抓一把，指缝里漏下去的还是砂。";
 this.exits = { south: "xu/xu_25/r7" };
 this.set_npc("xu/xu_25/boss");

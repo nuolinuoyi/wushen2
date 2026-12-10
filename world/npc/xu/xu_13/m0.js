@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "长御旧垒里常见的东西。它一直在动，像被风推着。",
+    name: "马夫",
+    desc: "长御旧垒的哨棚一带常见的东西。它不主动，你走近一步，它才动一下。",
     title: "长御旧垒",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 134,
-    max_hp: 2680,
-    prop: { gj: 54, fy: 11, mz: 29, ds: 29 }
+    max_mp: 98,
+    max_hp: 1762,
+    prop: { gj: 39, fy: 8, mz: 22, ds: 22 }
 });
 this.skill_map(["unarmed", 40], ["dodge", 40], ["parry", 40]);
 this.drop_list = ["res/bone", "money/gold"];

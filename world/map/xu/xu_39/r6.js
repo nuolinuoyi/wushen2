@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "落雁绝壁·第7层";
-this.desc = "落雁绝壁，第7层。风在这里拐了个弯，砂面上留着一道回旋的印。";
+this.name = "风口";
+this.desc = "岸边有一堆碎木，拼起来大概是一条船。";
 this.exits = { south: "xu/xu_39/r5", north: "xu/xu_39/r7" };
 this.set_npc("xu/xu_39/m0");

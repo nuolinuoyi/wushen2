@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "伏在暗处的东西",
-    desc: "落雁马场里常见的东西。它一直在动，像被风推着。",
+    name: "马贼",
+    desc: "落雁马场的风口一带常见的东西。它不喊，也不退，就站在那儿等你先动。",
     title: "落雁马场",
     gender: 0,
     age: 12,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 187,
-    max_hp: 5248,
-    prop: { gj: 79, fy: 16, mz: 44, ds: 44 }
+    max_mp: 133,
+    max_hp: 3457,
+    prop: { gj: 56, fy: 11, mz: 31, ds: 31 }
 });
 this.skill_map(["unarmed", 40], ["dodge", 40], ["parry", 40]);
 this.drop_list = ["res/bone", "money/gold"];

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "砂王",
-    desc: "守在砂海最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它比这里的东西都老，动一下，砂就落一层。它守在砂海最深的地方，不喊，也不退。",
     title: "砂海·守",
     gender: 0,
     age: 50,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 444,
-    max_hp: 18859,
-    prop: { gj: 128, fy: 26, mz: 70, ds: 70 }
+    max_mp: 307,
+    max_hp: 12284,
+    prop: { gj: 88, fy: 18, mz: 49, ds: 49 }
 });
 this.skill_map(["unarmed", 80], ["dodge", 80], ["parry", 80]);
 this.set_objects(["eq/t4/cloth", 1, 1]);

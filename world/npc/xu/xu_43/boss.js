@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "末帝影",
-    desc: "守在长御最后城最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它不看你，看的是你身后。它守在长御最后城最深的地方，不喊，也不退。",
     title: "长御最后城·守",
     gender: 0,
     age: 85,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 24946,
-    max_hp: 1060197,
-    prop: { gj: 7172, fy: 1434, mz: 3945, ds: 3945 }
+    max_mp: 16380,
+    max_hp: 655218,
+    prop: { gj: 4709, fy: 942, mz: 2590, ds: 2590 }
 });
 this.skill_map(["unarmed", 120], ["dodge", 120], ["parry", 120]);
 this.set_objects(["eq/t11/cloth", 1, 1]);

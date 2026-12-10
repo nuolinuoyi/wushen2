@@ -84,7 +84,9 @@ this.enter = function (me, arg) {
 
         me.environment.item_changed(me, false);
         var room = ROOM.Get(recover_room);
-        me.hp = 1;
+        // 九垠没有医馆也没有药铺，复活直接补满，免得刚醒就再被打死
+        me.hp = me.max_hp;
+        me.mp = me.max_mp;
         me.clear_status();
         room.do_enter(me, true, "<wht>你忽然发现前面多了一个人影，不过那人影又好像已经在那里很久了，只是你一直没发觉。</wht>");
 

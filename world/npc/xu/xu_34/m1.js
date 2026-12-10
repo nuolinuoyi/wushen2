@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "砂眼里常见的东西。它不主动，但你走近就动了。",
+    name: "伏砂影",
+    desc: "砂眼的砂沟一带常见的东西。它不喊，也不退，就站在那儿等你先动。",
     title: "砂眼",
     gender: 0,
     age: 11,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 2601,
-    max_hp: 62426,
-    prop: { gj: 1072, fy: 214, mz: 589, ds: 589 }
+    max_mp: 1716,
+    max_hp: 37759,
+    prop: { gj: 707, fy: 141, mz: 389, ds: 389 }
 });
 this.skill_map(["unarmed", 60], ["dodge", 60], ["parry", 60]);
 this.drop_list = ["res/bone", "money/gold"];

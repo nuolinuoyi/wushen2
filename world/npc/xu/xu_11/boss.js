@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "城相",
-    desc: "守在砂下城最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它走路没有声音，停下也没有。它守在砂下城最深的地方，不喊，也不退。",
     title: "砂下城·守",
     gender: 0,
     age: 40,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 162,
-    max_hp: 6887,
-    prop: { gj: 47, fy: 9, mz: 26, ds: 26 }
+    max_mp: 122,
+    max_hp: 4892,
+    prop: { gj: 35, fy: 7, mz: 19, ds: 19 }
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
 this.set_objects(["eq/t2/cloth", 1, 1]);

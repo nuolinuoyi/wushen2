@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "老将",
-    desc: "守在长御旧垒最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它不看你，看的是你身后。它守在长御旧垒最深的地方，不喊，也不退。",
     title: "长御旧垒·守",
     gender: 0,
     age: 45,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 214,
-    max_hp: 9111,
-    prop: { gj: 62, fy: 12, mz: 34, ds: 34 }
+    max_mp: 157,
+    max_hp: 6265,
+    prop: { gj: 45, fy: 9, mz: 25, ds: 25 }
 });
 this.skill_map(["unarmed", 65], ["dodge", 65], ["parry", 65]);
 this.set_objects(["eq/t3/cloth", 1, 1]);

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "影",
-    desc: "守在无声巷最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它在这里待得太久，久到自己成了这里的一部分。它守在无声巷最深的地方，不喊，也不退。",
     title: "无声巷·守",
     gender: 0,
     age: 40,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 137,
-    max_hp: 5823,
-    prop: { gj: 39, fy: 8, mz: 22, ds: 22 }
+    max_mp: 106,
+    max_hp: 4235,
+    prop: { gj: 30, fy: 6, mz: 17, ds: 17 }
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
 this.set_objects(["eq/t2/cloth", 1, 1]);

@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "断桥·深处";
-this.desc = "断桥，深处。墙只剩半人高，剩下的部分埋在砂里。";
+this.name = "仓底";
+this.desc = "檐下挂着一段绳子，风一吹就撞墙，撞得很轻。";
 this.exits = { south: "xu/xu_03/r1" };
 this.set_npc("xu/xu_03/boss");

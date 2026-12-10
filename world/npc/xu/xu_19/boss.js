@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "无面僧",
-    desc: "守在空渡废寺最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它不看你，看的是你身后。它守在空渡废寺最深的地方，不喊，也不退。",
     title: "空渡废寺·守",
     gender: 0,
     age: 50,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 525,
-    max_hp: 22306,
-    prop: { gj: 151, fy: 30, mz: 83, ds: 83 }
+    max_mp: 360,
+    max_hp: 14412,
+    prop: { gj: 104, fy: 21, mz: 57, ds: 57 }
 });
 this.skill_map(["unarmed", 80], ["dodge", 80], ["parry", 80]);
 this.set_objects(["eq/t4/cloth", 1, 1]);

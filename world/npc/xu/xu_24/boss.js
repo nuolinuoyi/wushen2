@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "楼主影",
-    desc: "守在矾楼天台最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它比这里的东西都老，动一下，砂就落一层。它守在矾楼天台最深的地方，不喊，也不退。",
     title: "矾楼天台·守",
     gender: 0,
     age: 55,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 1086,
-    max_hp: 46171,
-    prop: { gj: 312, fy: 62, mz: 172, ds: 172 }
+    max_mp: 729,
+    max_hp: 29147,
+    prop: { gj: 209, fy: 42, mz: 115, ds: 115 }
 });
 this.skill_map(["unarmed", 95], ["dodge", 95], ["parry", 95]);
 this.set_objects(["eq/t5/cloth", 1, 1]);

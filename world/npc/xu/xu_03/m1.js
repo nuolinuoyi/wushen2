@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "断桥里常见的东西。它不主动，但你走近就动了。",
+    name: "巷中鬼",
+    desc: "断桥的仓底一带常见的东西。它身上全是砂，抖一抖，落下来能堆一小堆。",
     title: "断桥",
     gender: 0,
     age: 11,
@@ -12,8 +12,8 @@ this.set({
     con: 10,
     dex: 10,
     max_mp: 29,
-    max_hp: 686,
-    prop: { gj: 12, fy: 2, mz: 6, ds: 6 }
+    max_hp: 633,
+    prop: { gj: 12, fy: 2, mz: 7, ds: 7 }
 });
 this.skill_map(["unarmed", 10], ["dodge", 10], ["parry", 10]);
 this.drop_list = ["res/bone", "money/gold"];

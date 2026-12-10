@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "矾楼地窖·第4层";
-this.desc = "矾楼地窖，第4层。有铁的味道，很淡，像很久以前的兵器化在这里。";
+this.name = "账房";
+this.desc = "地上有一摊干掉的印，形状像人趴着。";
 this.exits = { south: "xu/xu_05/r2", north: "xu/xu_05/r4" };
 this.set_npc("xu/xu_05/m0");

@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "矾楼金库·第7层";
-this.desc = "矾楼金库，第7层。风在这里拐了个弯，砂面上留着一道回旋的印。";
+this.name = "库底";
+this.desc = "这里的地板比别处凉，踩上去，凉意顺着脚往上走。";
 this.exits = { south: "xu/xu_17/r5", north: "xu/xu_17/r7" };
 this.set_npc("xu/xu_17/m0");

@@ -8,24 +8,29 @@ const N = parseInt(process.argv[2] || '2000');
 function S(lv) {
     return Math.pow(1.75, lv / 500);
 }
+// 玩家实配模型：武器随阶位走 30*S，武录给 2.8*S，基础力量 20
+// 这是照着实机角色（2000 级 + 四阶装备）反推出来的，和真实角色误差几个点
+function power(lv) {
+    return 20 + 30 * S(lv) + 2.8 * S(lv);
+}
 function player(lv) {
-    var s = S(lv);
+    var s = S(lv), p = power(lv);
     return {
-        gj: 50 * s,
-        fy: 20 * s,
-        hp: 140 * s,
-        mz: 30 * s,
-        ds: 20 * s,
+        gj: p,
+        fy: p * 0.9,
+        hp: p * 12,
+        mz: p * 0.5,
+        ds: p * 0.5,
         bj: 5
     };
 }
 
 // —— 怪物预算（设计 5.4）——
 const TYPE = {
-    normal: { hp: 10, gj: 0.20 },  // 普通：约 10 击
-    elite: { hp: 18, gj: 0.21 },  // 精英：约 18 击
-    guard: { hp: 26, gj: 0.22 },  // 守关：约 26 击
-    boss: { hp: 34, gj: 0.23 }   // 首领：约 34 击
+    normal: { hp: 9, gj: 0.20 },  // 普通：约 10 击
+    elite: { hp: 16, gj: 0.21 },  // 精英：约 18 击
+    guard: { hp: 24, gj: 0.22 },  // 守关：约 26 击
+    boss: { hp: 32, gj: 0.23 }   // 首领：约 34 击
 };
 function monster(lv, type) {
     var p = player(lv), b = TYPE[type] || TYPE.normal;
@@ -114,4 +119,4 @@ if (require.main === module) {
     })));
 }
 
-module.exports = { S, player, monster, run, duel };
+module.exports = { S, power, player, monster, run, duel };

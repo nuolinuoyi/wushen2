@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "落雁渡里常见的东西。它不主动，但你走近就动了。",
+    name: "马贼",
+    desc: "落雁渡的风口一带常见的东西。它看你的时候不眨眼，也不躲。",
     title: "落雁渡",
     gender: 0,
     age: 11,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 65,
-    max_hp: 1554,
-    prop: { gj: 27, fy: 5, mz: 15, ds: 15 }
+    max_mp: 52,
+    max_hp: 1154,
+    prop: { gj: 22, fy: 4, mz: 12, ds: 12 }
 });
 this.skill_map(["unarmed", 20], ["dodge", 20], ["parry", 20]);
 this.drop_list = ["res/bone", "money/gold"];

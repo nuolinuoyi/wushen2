@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "灰塔之巅·第11层";
-this.desc = "灰塔之巅，第11层。光从上面漏下来，落在地上是一条一条的。";
+this.name = "顶檐";
+this.desc = "这里的风是回旋的，从下面上来，到这儿撞一下又下去。";
 this.exits = { south: "xu/xu_42/r9", north: "xu/xu_42/r11" };
 this.set_npc("xu/xu_42/m1");

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "船主",
-    desc: "守在矾楼浮船最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它守着一样东西，那样东西早就不在了。它守在矾楼浮船最深的地方，不喊，也不退。",
     title: "矾楼浮船·守",
     gender: 0,
     age: 70,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 3519,
-    max_hp: 149539,
-    prop: { gj: 1012, fy: 202, mz: 556, ds: 556 }
+    max_mp: 2324,
+    max_hp: 92967,
+    prop: { gj: 668, fy: 134, mz: 368, ds: 368 }
 });
 this.skill_map(["unarmed", 120], ["dodge", 120], ["parry", 120]);
 this.set_objects(["eq/t8/cloth", 1, 1]);

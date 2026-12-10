@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "无声镜厅里常见的东西。它一直在动，像被风推着。",
+    name: "影",
+    desc: "无声镜厅的镜子边一带常见的东西。它身上全是砂，抖一抖，落下来能堆一小堆。",
     title: "无声镜厅",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 222,
-    max_hp: 4434,
-    prop: { gj: 89, fy: 18, mz: 49, ds: 49 }
+    max_mp: 155,
+    max_hp: 2798,
+    prop: { gj: 62, fy: 12, mz: 34, ds: 34 }
 });
 this.skill_map(["unarmed", 40], ["dodge", 40], ["parry", 40]);
 this.drop_list = ["res/bone", "money/gold"];

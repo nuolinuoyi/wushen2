@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "都尉",
-    desc: "守在长御营最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它不看你，看的是你身后。它守在长御营最深的地方，不喊，也不退。",
     title: "长御营·守",
     gender: 0,
     age: 35,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 88,
-    max_hp: 3721,
-    prop: { gj: 25, fy: 5, mz: 14, ds: 14 }
+    max_mp: 73,
+    max_hp: 2938,
+    prop: { gj: 21, fy: 4, mz: 12, ds: 12 }
 });
 this.skill_map(["unarmed", 35], ["dodge", 35], ["parry", 35]);
 this.set_objects(["eq/t1/cloth", 1, 1]);

@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "砂海·第5层";
-this.desc = "砂海，第5层。光从上面漏下来，落在地上是一条一条的。";
+this.name = "砂眼";
+this.desc = "砂面有一道道浅浅的纹，是昨夜的风留下的，今天又换了方向。";
 this.exits = { south: "xu/xu_18/r3", north: "xu/xu_18/r5" };
 this.set_npc("xu/xu_18/m1");

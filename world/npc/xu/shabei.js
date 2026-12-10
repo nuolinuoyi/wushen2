@@ -12,8 +12,8 @@ this.set({
     con: 8,
     dex: 8,
     max_mp: 80,
-    max_hp: 120,
-    prop: { fy: 6, mz: 20, ds: 10 }
+    max_hp: 110,
+    prop: { gj: 4, fy: 6, mz: 20, ds: 10 }
 });
 this.skill_map(
     ["unarmed", 10],

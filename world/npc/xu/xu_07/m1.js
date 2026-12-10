@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "长御营里常见的东西。它不主动，但你走近就动了。",
+    name: "逃卒",
+    desc: "长御营的烽台脚一带常见的东西。它的动作很熟，像在这儿待了很久，早就练顺了。",
     title: "长御营",
     gender: 0,
     age: 11,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 55,
-    max_hp: 1313,
-    prop: { gj: 23, fy: 5, mz: 12, ds: 12 }
+    max_mp: 46,
+    max_hp: 1010,
+    prop: { gj: 19, fy: 4, mz: 10, ds: 10 }
 });
 this.skill_map(["unarmed", 20], ["dodge", 20], ["parry", 20]);
 this.drop_list = ["res/bone", "money/gold"];

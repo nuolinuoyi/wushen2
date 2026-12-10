@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "伏在暗处的东西",
-    desc: "落雁渡里常见的东西。它一直在动，像被风推着。",
+    name: "崖上影",
+    desc: "落雁渡的崖底一带常见的东西。它身上全是砂，抖一抖，落下来能堆一小堆。",
     title: "落雁渡",
     gender: 0,
     age: 12,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 65,
-    max_hp: 1812,
-    prop: { gj: 27, fy: 5, mz: 15, ds: 15 }
+    max_mp: 52,
+    max_hp: 1364,
+    prop: { gj: 22, fy: 4, mz: 12, ds: 12 }
 });
 this.skill_map(["unarmed", 20], ["dodge", 20], ["parry", 20]);
 this.drop_list = ["res/bone", "money/gold"];

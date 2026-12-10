@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "长御烽台·第5层";
-this.desc = "长御烽台，第5层。光从上面漏下来，落在地上是一条一条的。";
+this.name = "烽台脚";
+this.desc = "火堆早就冷了，灰堆里还有没烧完的木头。";
 this.exits = { south: "xu/xu_21/r3", north: "xu/xu_21/r5" };
 this.set_npc("xu/xu_21/m1");

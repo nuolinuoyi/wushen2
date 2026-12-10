@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "塔主",
-    desc: "守在灰塔塔顶最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它在这里待得太久，久到自己成了这里的一部分。它守在灰塔塔顶最深的地方，不喊，也不退。",
     title: "灰塔塔顶·守",
     gender: 0,
     age: 60,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 1901,
-    max_hp: 80800,
-    prop: { gj: 547, fy: 109, mz: 301, ds: 301 }
+    max_mp: 1263,
+    max_hp: 50527,
+    prop: { gj: 363, fy: 73, mz: 200, ds: 200 }
 });
 this.skill_map(["unarmed", 110], ["dodge", 110], ["parry", 110]);
 this.set_objects(["eq/t6/cloth", 1, 1]);

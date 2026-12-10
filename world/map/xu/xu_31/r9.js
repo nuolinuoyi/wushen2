@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "长御皇陵·深处";
-this.desc = "长御皇陵，深处。有铁的味道，很淡，像很久以前的兵器化在这里。";
+this.name = "关门";
+this.desc = "营帐的杆子还立着，帐布没了，只剩骨架。";
 this.exits = { south: "xu/xu_31/r8" };
 this.set_npc("xu/xu_31/boss");

@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "仓守",
-    desc: "守在旧仓最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它在这里待得太久，久到自己成了这里的一部分。它守在旧仓最深的地方，不喊，也不退。",
     title: "旧仓·守",
     gender: 0,
     age: 30,
@@ -11,8 +11,8 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 50,
-    max_hp: 2126,
+    max_mp: 49,
+    max_hp: 1953,
     prop: { gj: 14, fy: 3, mz: 8, ds: 8 }
 });
 this.skill_map(["unarmed", 20], ["dodge", 20], ["parry", 20]);

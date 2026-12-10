@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "伏在暗处的东西",
-    desc: "灰塔三层里常见的东西。它一直在动，像被风推着。",
+    name: "苦修者",
+    desc: "灰塔三层的暗梯一带常见的东西。它身上全是砂，抖一抖，落下来能堆一小堆。",
     title: "灰塔三层",
     gender: 0,
     age: 12,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 158,
-    max_hp: 4437,
-    prop: { gj: 67, fy: 13, mz: 37, ds: 37 }
+    max_mp: 114,
+    max_hp: 2963,
+    prop: { gj: 48, fy: 10, mz: 27, ds: 27 }
 });
 this.skill_map(["unarmed", 40], ["dodge", 40], ["parry", 40]);
 this.drop_list = ["res/bone", "money/gold"];

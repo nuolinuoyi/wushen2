@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "长御最后城里常见的东西。它不主动，但你走近就动了。",
+    name: "守烽人",
+    desc: "长御最后城的哨棚一带常见的东西。它的动作很熟，像在这儿待了很久，早就练顺了。",
     title: "长御最后城",
     gender: 0,
     age: 11,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 15591,
-    max_hp: 374187,
-    prop: { gj: 6424, fy: 1285, mz: 3533, ds: 3533 }
+    max_mp: 10238,
+    max_hp: 225231,
+    prop: { gj: 4218, fy: 844, mz: 2320, ds: 2320 }
 });
 this.skill_map(["unarmed", 60], ["dodge", 60], ["parry", 60]);
 this.drop_list = ["res/bone", "money/gold"];

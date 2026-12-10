@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "梯守",
-    desc: "守在空渡天梯最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它走路没有声音，停下也没有。它守在空渡天梯最深的地方，不喊，也不退。",
     title: "空渡天梯·守",
     gender: 0,
     age: 70,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 4923,
-    max_hp: 209207,
-    prop: { gj: 1415, fy: 283, mz: 778, ds: 778 }
+    max_mp: 3245,
+    max_hp: 129807,
+    prop: { gj: 933, fy: 187, mz: 513, ds: 513 }
 });
 this.skill_map(["unarmed", 120], ["dodge", 120], ["parry", 120]);
 this.set_objects(["eq/t8/cloth", 1, 1]);

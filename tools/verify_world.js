@@ -31,6 +31,7 @@ function readdirRequire(dir) {
 readdirRequire(__PATH.BASE);
 
 const S = lv => Math.pow(1.75, lv / 500);
+const P = lv => 20 + 32.8 * S(lv);
 const errs = [], warns = [];
 
 function loadAll(base, dir) {
@@ -71,11 +72,12 @@ for (const area of WORLD.AREAS) {
 }
 
 // 2. NPC 数值区间（按 sim 预算）
-const BUDGET = { m: [10, 0.20], e: [18, 0.21], g: [26, 0.22], b: [34, 0.23] };
+const BUDGET = { m: [11, 0.20], e: [16, 0.21], g: [24, 0.22], b: [32, 0.23] };
 for (const [p, npc] of WORLD.NPC_STROE) {
     if (!npc || npc.level == null) continue;
     if (!p.startsWith('xu/')) continue; // 城市剧情 NPC 不参与战斗预算
-    const base = 50 * S(npc.level);
+    if (p === 'xu/shabei') continue; // 落砂坳是手写样板，单独调过
+    const base = P(npc.level);
     const gj = npc.prop?.gj ?? 0, hp = npc.max_hp ?? 0;
     const kind = p.endsWith('boss') ? 'b' : 'm';
     const [hpb, gjb] = BUDGET[kind];

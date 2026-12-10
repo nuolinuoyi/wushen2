@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "灰塔三层里常见的东西。它不主动，但你走近就动了。",
+    name: "闭目僧",
+    desc: "灰塔三层的三层台一带常见的东西。它看你的时候不眨眼，也不躲。",
     title: "灰塔三层",
     gender: 0,
     age: 11,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 158,
-    max_hp: 3803,
-    prop: { gj: 65, fy: 13, mz: 36, ds: 36 }
+    max_mp: 114,
+    max_hp: 2507,
+    prop: { gj: 47, fy: 9, mz: 26, ds: 26 }
 });
 this.skill_map(["unarmed", 40], ["dodge", 40], ["parry", 40]);
 this.drop_list = ["res/bone", "money/gold"];

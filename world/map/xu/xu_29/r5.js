@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "沉城·第6层";
-this.desc = "沉城，第6层。很静。静得能听见砂在往下走。";
+this.name = "瓦堆";
+this.desc = "这条巷子窄，两边的墙伸手就能同时摸到。";
 this.exits = { south: "xu/xu_29/r4", north: "xu/xu_29/r6" };
 this.set_npc("xu/xu_29/m2");

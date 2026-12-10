@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "灰塔塔顶·深处";
-this.desc = "灰塔塔顶，深处。墙只剩半人高，剩下的部分埋在砂里。";
+this.name = "塔心";
+this.desc = "塔里没有声音，只有自己的脚步，一步一个回声。";
 this.exits = { south: "xu/xu_28/r7" };
 this.set_npc("xu/xu_28/boss");

@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "九垠之心·第7层";
-this.desc = "九垠之心，第7层。风在这里拐了个弯，砂面上留着一道回旋的印。";
+this.name = "砂坡";
+this.desc = "砂底下有东西在挪，很慢，挪一下就停一下。";
 this.exits = { south: "xu/xu_41/r5", north: "xu/xu_41/r7" };
 this.set_npc("xu/xu_41/m0");

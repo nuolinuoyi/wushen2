@@ -2,7 +2,7 @@ this.inherits(AREA);
 this.set({
     id: "xu_07",
     name: "长御营",
-    desc: "长御营。脚下的砂是湿的，踩下去有一个不响的坑。这里的东西不好惹，来的人也不多。",
+    desc: "长御营。营门还立着，旗早没了，营里的人照样按点换岗。这里的东西不好惹，来的人也不多。",
     score: 90,
     first: "xu/xu_07/r0",
     is_show: true,
@@ -16,10 +16,10 @@ this.set({
 });
 this.lv = 700;
 this.map = [
-    { n: "入口", id: "xu/xu_07/r0", p: [0, 0], exits: ["n"] },
-    { n: "第2层", id: "xu/xu_07/r1", p: [0, -1], exits: ["s","n"] },
-    { n: "第3层", id: "xu/xu_07/r2", p: [0, -2], exits: ["s","n"] },
-    { n: "第4层", id: "xu/xu_07/r3", p: [0, -3], exits: ["s","n"] },
-    { n: "深处", id: "xu/xu_07/r4", p: [0, -4], exits: ["s"] }
+    { n: "营门", id: "xu/xu_07/r0", p: [0, 0], exits: ["n"] },
+    { n: "兵器堆", id: "xu/xu_07/r1", p: [0, -1], exits: ["s","n"] },
+    { n: "烽台脚", id: "xu/xu_07/r2", p: [0, -2], exits: ["s","n"] },
+    { n: "旗杆下", id: "xu/xu_07/r3", p: [0, -3], exits: ["s","n"] },
+    { n: "关门", id: "xu/xu_07/r4", p: [0, -4], exits: ["s"] }
 ];
 this.drops = ["book/book#jiu_zhuang", "eq/t1/jian", "eq/t1/cloth", "res/bone", "money/gold"];

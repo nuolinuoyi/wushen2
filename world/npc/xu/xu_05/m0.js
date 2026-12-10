@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "矾楼地窖里常见的东西。它一直在动，像被风推着。",
+    name: "暗格里的人",
+    desc: "矾楼地窖的梯口一带常见的东西。它不喊，也不退，就站在那儿等你先动。",
     title: "矾楼地窖",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 44,
-    max_hp: 875,
-    prop: { gj: 18, fy: 4, mz: 10, ds: 10 }
+    max_mp: 39,
+    max_hp: 697,
+    prop: { gj: 15, fy: 3, mz: 9, ds: 9 }
 });
 this.skill_map(["unarmed", 20], ["dodge", 20], ["parry", 20]);
 this.drop_list = ["res/bone", "money/gold"];

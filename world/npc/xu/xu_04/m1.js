@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "守路的兽",
-    desc: "旧仓里常见的东西。它不主动，但你走近就动了。",
+    name: "墙后手",
+    desc: "旧仓的井沿一带常见的东西。它不喊，也不退，就站在那儿等你先动。",
     title: "旧仓",
     gender: 0,
     age: 11,
@@ -12,7 +12,7 @@ this.set({
     con: 10,
     dex: 10,
     max_mp: 31,
-    max_hp: 751,
+    max_hp: 671,
     prop: { gj: 13, fy: 3, mz: 7, ds: 7 }
 });
 this.skill_map(["unarmed", 10], ["dodge", 10], ["parry", 10]);

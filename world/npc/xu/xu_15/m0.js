@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
-    name: "游荡的怪",
-    desc: "落雁马场里常见的东西。它一直在动，像被风推着。",
+    name: "旧港役",
+    desc: "落雁马场的旧船坞一带常见的东西。它看你的时候不眨眼，也不躲。",
     title: "落雁马场",
     gender: 0,
     age: 10,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 187,
-    max_hp: 3749,
-    prop: { gj: 75, fy: 15, mz: 41, ds: 41 }
+    max_mp: 133,
+    max_hp: 2393,
+    prop: { gj: 53, fy: 11, mz: 29, ds: 29 }
 });
 this.skill_map(["unarmed", 40], ["dodge", 40], ["parry", 40]);
 this.drop_list = ["res/bone", "money/gold"];

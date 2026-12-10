@@ -1,5 +1,5 @@
 this.inherits(ROOM);
-this.name = "铁鸦巢·深处";
-this.desc = "铁鸦巢，深处。光从上面漏下来，落在地上是一条一条的。";
+this.name = "无字处";
+this.desc = "这里的时间不太对，你觉得过了很久，其实只走了几步。";
 this.exits = { south: "xu/xu_12/r3" };
 this.set_npc("xu/xu_12/boss");

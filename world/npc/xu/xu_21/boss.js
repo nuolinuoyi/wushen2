@@ -1,7 +1,7 @@
 this.inherits(NPC);
 this.set({
     name: "烽帅",
-    desc: "守在长御烽台最深处的那个。它不喊，也不退，只是站在那里，等你先动。",
+    desc: "它守着一样东西，那样东西早就不在了。它守在长御烽台最深的地方，不喊，也不退。",
     title: "长御烽台·守",
     gender: 0,
     age: 55,
@@ -11,9 +11,9 @@ this.set({
     str: 10,
     con: 10,
     dex: 10,
-    max_mp: 657,
-    max_hp: 27902,
-    prop: { gj: 189, fy: 38, mz: 104, ds: 104 }
+    max_mp: 447,
+    max_hp: 17867,
+    prop: { gj: 128, fy: 26, mz: 71, ds: 71 }
 });
 this.skill_map(["unarmed", 95], ["dodge", 95], ["parry", 95]);
 this.set_objects(["eq/t5/cloth", 1, 1]);
