@@ -1,0 +1,512 @@
+{
+  "sword": [
+    {
+      "men": "主脉",
+      "items": [
+        "sa_bu",
+        "shi_sha",
+        "duan_liu",
+        "bai_xian",
+        "duan_ying",
+        "yi_xian_tian",
+        "wuzi_bai"
+      ]
+    },
+    {
+      "men": "篙影",
+      "items": [
+        "hou_chuan",
+        "cheng_gao",
+        "yi_gao_dao_di",
+        "ni_shui",
+        "shou_gao",
+        "shui_jin"
+      ]
+    },
+    {
+      "men": "塔阶",
+      "items": [
+        "ta_men_shi",
+        "shu_jie",
+        "luo_xuan",
+        "kong_lan",
+        "ta_xin_zhuan",
+        "ta_ding_wu_feng"
+      ]
+    },
+    {
+      "men": "军阵",
+      "items": [
+        "jun_li_shi",
+        "dui_lie_zhan",
+        "san_die",
+        "shou_guan",
+        "huan_zhen",
+        "guan_men_yi_jian"
+      ]
+    }
+  ],
+  "blade": [
+    {
+      "men": "主脉",
+      "items": [
+        "xue_sha",
+        "sha_kou_dao",
+        "luo_ao_zhan",
+        "yi_dao_hen",
+        "duan_kou",
+        "sha_jin",
+        "wuzi_hen"
+      ]
+    },
+    {
+      "men": "屠户",
+      "items": [
+        "kai_tang",
+        "ti_gu",
+        "shun_wen",
+        "yi_dao_liang_duan",
+        "shou_dao",
+        "an_ban_jing"
+      ]
+    },
+    {
+      "men": "塔剖",
+      "items": [
+        "pou_jie",
+        "zhe_lan",
+        "ta_feng",
+        "duan_lian",
+        "kong_pi",
+        "ta_ying_xie"
+      ]
+    },
+    {
+      "men": "斩旗",
+      "items": [
+        "zhan_qi",
+        "duan_mao",
+        "heng_dao",
+        "san_zhan",
+        "guan_men_dao",
+        "dao_gui_qiao"
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "men": "主脉",
+      "items": [
+        "chuo_sha",
+        "jiu_zhuang",
+        "chang_ye",
+        "san_dian",
+        "chuan_ye",
+        "ding_xing"
+      ]
+    },
+    {
+      "men": "撑杆",
+      "items": [
+        "dian_shui",
+        "cheng_an",
+        "yi_gan_tiao",
+        "shun_liu_ci",
+        "shou_gan",
+        "shui_mian_ping"
+      ]
+    },
+    {
+      "men": "长矛",
+      "items": [
+        "chi_mao",
+        "qi_ci",
+        "san_duan",
+        "ju_ma",
+        "huan_shou",
+        "guan_qian_qiang"
+      ]
+    },
+    {
+      "men": "暗杆",
+      "items": [
+        "an_gan",
+        "tan_lu",
+        "yi_cun_han",
+        "wu_guang_ci",
+        "ba_gan",
+        "sheng_xian_si"
+      ]
+    }
+  ],
+  "club": [
+    {
+      "men": "主脉",
+      "items": [
+        "kang_sha",
+        "ya_sha",
+        "men_shuan",
+        "chen_zhong",
+        "duan_men",
+        "zhong_luo"
+      ]
+    },
+    {
+      "men": "顶门",
+      "items": [
+        "ding_men",
+        "xun_geng",
+        "qiao_bang",
+        "lan_lu",
+        "yi_ji_ding_geng",
+        "geng_jin"
+      ]
+    },
+    {
+      "men": "扛梁",
+      "items": [
+        "tai_liang",
+        "shu_zhu",
+        "cheng_lou",
+        "duan_lin",
+        "luo_liang",
+        "lou_ta"
+      ]
+    },
+    {
+      "men": "军棍",
+      "items": [
+        "zhi_fa_gun",
+        "san_shi_gun",
+        "da_duan",
+        "ya_ren",
+        "shou_gun",
+        "jun_fa"
+      ]
+    }
+  ],
+  "whip": [
+    {
+      "men": "主脉",
+      "items": [
+        "shuai_sha",
+        "chou_feng",
+        "juan_chen",
+        "fu_xing",
+        "duan_xian",
+        "fu_tian"
+      ]
+    },
+    {
+      "men": "缆绳",
+      "items": [
+        "pao_lan",
+        "shou_lan",
+        "xi_zhuang",
+        "jiao_suo",
+        "duan_lan",
+        "lan_jin"
+      ]
+    },
+    {
+      "men": "马鞭",
+      "items": [
+        "cui_ma",
+        "chou_jiang",
+        "rao_jing",
+        "tuo_xing",
+        "shou_bian",
+        "ma_si_zhi"
+      ]
+    },
+    {
+      "men": "无声丝",
+      "items": [
+        "chui_si",
+        "chan_zhi",
+        "wu_sheng_kou",
+        "jin_yi_cun",
+        "duan_si",
+        "si_jin"
+      ]
+    }
+  ],
+  "unarmed": [
+    {
+      "men": "主脉",
+      "items": [
+        "tui_sha",
+        "kai_men",
+        "sui_sha",
+        "kong_shou",
+        "lie_gu",
+        "kong_shan",
+        "wuzi_kong"
+      ]
+    },
+    {
+      "men": "脚夫",
+      "items": [
+        "kang_bao",
+        "ding_jian",
+        "kao_shan",
+        "tie_zhang",
+        "shuai",
+        "luo_di_wu_sheng"
+      ]
+    },
+    {
+      "men": "攀手",
+      "items": [
+        "kou_feng",
+        "jie_li",
+        "fan_lan",
+        "cheng_bi",
+        "luo_zhang",
+        "ta_xia"
+      ]
+    },
+    {
+      "men": "军中拳",
+      "items": [
+        "jun_zhong_quan",
+        "zhi_chong",
+        "san_lian",
+        "jin_shen_zhou",
+        "bao_shuai",
+        "shou_quan"
+      ]
+    }
+  ],
+  "throwing": [
+    {
+      "men": "主脉",
+      "items": [
+        "pao_sha",
+        "zhi_sha",
+        "san_dian_yu",
+        "wu_sheng",
+        "duan_sheng",
+        "man_tian"
+      ]
+    },
+    {
+      "men": "石子",
+      "items": [
+        "da_shui_piao",
+        "san_dian_shi",
+        "luo_dian",
+        "da_yan",
+        "shou_shou",
+        "shui_mian_kai"
+      ]
+    },
+    {
+      "men": "落瓦",
+      "items": [
+        "jie_wa",
+        "pao_wa",
+        "yi_pian",
+        "sui_sheng",
+        "lian_luo",
+        "wa_jin"
+      ]
+    },
+    {
+      "men": "弩手",
+      "items": [
+        "shang_xian",
+        "ping_she",
+        "san_lian_nu",
+        "ka_xian",
+        "huan_xia",
+        "xian_duan"
+      ]
+    }
+  ],
+  "dodge": [
+    {
+      "men": "主脉",
+      "items": [
+        "nuo_bu",
+        "cai_sha",
+        "sui_feng",
+        "ying_bu_liu",
+        "wu_ying",
+        "feng_jin"
+      ]
+    },
+    {
+      "men": "踩桩",
+      "items": [
+        "cai_zhuang",
+        "huan_zhuang",
+        "dan_jiao",
+        "shun_shui_piao",
+        "luo_an",
+        "an_bu_dong"
+      ]
+    },
+    {
+      "men": "绕柱",
+      "items": [
+        "rao_zhu",
+        "tie_bi",
+        "zuan_feng",
+        "fan_lan_zhu",
+        "luo_jie",
+        "ta_nei_wu_sheng"
+      ]
+    },
+    {
+      "men": "闪阵",
+      "items": [
+        "rang_zhen",
+        "ce_shan",
+        "san_duan_tui",
+        "gui_wei",
+        "zhan_ding",
+        "zhen_bu_luan"
+      ]
+    }
+  ],
+  "parry": [
+    {
+      "men": "主脉",
+      "items": [
+        "tai_shou",
+        "ban_shi",
+        "rang_shou",
+        "bu_dong",
+        "duan_shou",
+        "shan_zhi"
+      ]
+    },
+    {
+      "men": "门板",
+      "items": [
+        "ding_men_ban",
+        "di_men",
+        "xie_li",
+        "guan_men_ban",
+        "men_lie",
+        "men_bu_dao"
+      ]
+    },
+    {
+      "men": "长御盾",
+      "items": [
+        "ju_dun",
+        "die_dun",
+        "xie_dang",
+        "jie_mao",
+        "huan_dun",
+        "dun_qiang"
+      ]
+    },
+    {
+      "men": "无声挡",
+      "items": [
+        "mo_hei_dang",
+        "ting_feng",
+        "ban_cun",
+        "ying_jie",
+        "song_shou",
+        "wu_sheng_dang"
+      ]
+    }
+  ],
+  "force": [
+    {
+      "men": "主脉",
+      "items": [
+        "xi_sha",
+        "tu_na",
+        "chang_xi",
+        "xing_chen",
+        "duan_xi",
+        "xing_mie",
+        "wuzi_xi"
+      ]
+    },
+    {
+      "men": "砂底吐纳",
+      "items": [
+        "fu_xi",
+        "chen_di",
+        "yi_xian_qi",
+        "huan_qi",
+        "ni_xi",
+        "sha_di_jing"
+      ]
+    },
+    {
+      "men": "军息",
+      "items": [
+        "lie_xi",
+        "chang_hu",
+        "san_xi",
+        "bie_qi",
+        "tu_jin",
+        "jun_xi_bu_luan"
+      ]
+    },
+    {
+      "men": "阴息",
+      "items": [
+        "na_yin",
+        "leng_xi",
+        "dong_mai",
+        "ping_xi",
+        "po_bing",
+        "ta_li_jing"
+      ]
+    }
+  ],
+  "bite": [
+    {
+      "men": "主脉",
+      "items": [
+        "mo_ya",
+        "nie_sha",
+        "yao_gu",
+        "tun_guang",
+        "duan_hou",
+        "tun_ye"
+      ]
+    },
+    {
+      "men": "兽群",
+      "items": [
+        "fu_di",
+        "pu_yao",
+        "tuo_zhuai",
+        "si_kai",
+        "shuai_tou",
+        "shou_san"
+      ]
+    },
+    {
+      "men": "塔鼠",
+      "items": [
+        "zuan_dong",
+        "yao_sheng",
+        "ken_mu",
+        "qun_qi",
+        "yao_duan",
+        "dong_kong"
+      ]
+    },
+    {
+      "men": "暗咬",
+      "items": [
+        "mo_hei_yao",
+        "yao_hou",
+        "bu_song_kou",
+        "xue_wei",
+        "song_chi",
+        "wu_sheng_yao"
+      ]
+    }
+  ]
+}

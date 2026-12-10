@@ -16,5 +16,5 @@ this.set({
     prop: { gj: 35, fy: 7, mz: 19, ds: 19 }
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
-this.set_objects(["eq/t2/cloth", 1, 1]);
-this.drop_list = ["book/book#rang_shou", "eq/t2/jian", "eq/t2/wrist", "money/gold"];
+// 不给怪穿衣服：一穿就把防御抬到玩家打不动，数值预算里的 fy 就废了
+this.drop_list = ["book/book#ban_cun", "eq/t2/jian", "eq/t2/wrist", "money/gold"];

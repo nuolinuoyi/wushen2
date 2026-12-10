@@ -1,4 +1,5 @@
 const fs = require('fs'), p = require('path');
+const SKILL_INDEX = require('./skill_index.json');
 const ROOT = '/home/user/Doubao/chats/9562151181432322/wushen2/world';
 
 // 与 tools/sim.js 保持同一套玩家实配模型：武器 30*S + 武录 2.8*S + 基础力量 20
@@ -54,19 +55,6 @@ const XU = [
 ];
 
 
-const BOOK = {
-    sword: ['sa_bu', 'shi_sha', 'duan_liu', 'bai_xian', 'duan_ying', 'yi_xian_tian', 'wuzi_bai'],
-    blade: ['xue_sha', 'sha_kou_dao', 'luo_ao_zhan', 'yi_dao_hen', 'duan_kou', 'sha_jin', 'wuzi_hen'],
-    staff: ['chuo_sha', 'jiu_zhuang', 'chang_ye', 'san_dian', 'chuan_ye', 'ding_xing', 'ding_xing'],
-    club: ['kang_sha', 'ya_sha', 'men_shuan', 'chen_zhong', 'duan_men', 'zhong_luo', 'zhong_luo'],
-    whip: ['shuai_sha', 'chou_feng', 'juan_chen', 'fu_xing', 'duan_xian', 'fu_tian', 'fu_tian'],
-    unarmed: ['tui_sha', 'kai_men', 'sui_sha', 'kong_shou', 'lie_gu', 'kong_shan', 'wuzi_kong'],
-    throwing: ['pao_sha', 'zhi_sha', 'san_dian_yu', 'wu_sheng', 'duan_sheng', 'man_tian', 'man_tian'],
-    dodge: ['nuo_bu', 'cai_sha', 'sui_feng', 'ying_bu_liu', 'wu_ying', 'feng_jin', 'feng_jin'],
-    parry: ['tai_shou', 'ban_shi', 'rang_shou', 'bu_dong', 'duan_shou', 'shan_zhi', 'shan_zhi'],
-    force: ['xi_sha', 'tu_na', 'chang_xi', 'xing_chen', 'duan_xi', 'xing_mie', 'wuzi_xi'],
-    bite: ['mo_ya', 'nie_sha', 'yao_gu', 'tun_guang', 'duan_hou', 'tun_ye', 'tun_ye']
-};
 
 // —— 主题素材 ——
 // 每套 12 个房间名，按深浅排；按房间数均匀取样，首尾不动
@@ -225,7 +213,9 @@ for (const [no, name, stage, lv, roomCount, bossName, dropRef, theme, tagline] o
 
     const gjp = P(lv);
     const [dropBase, dropGrade] = dropRef.split(',');
-    const bookId = BOOK[dropBase][parseInt(dropGrade)];
+    const menList = SKILL_INDEX[dropBase] || [];
+    const men = menList[no % menList.length] || menList[0];
+    const bookId = men && men.items[parseInt(dropGrade)] ? men.items[parseInt(dropGrade)] : men.items[men.items.length - 1];
     const mapEntries = [];
     const labels = labelsOf(theme, roomCount);
     const descs = ROOM_DESCS[theme];
@@ -302,7 +292,7 @@ this.set({
     prop: { gj: ${num(bgj)}, fy: ${num(bgj * 0.2)}, mz: ${num(bgj * 0.55)}, ds: ${num(bgj * 0.55)} }
 });
 this.skill_map(["unarmed", ${Math.min(120, 20 + stage * 15)}], ["dodge", ${Math.min(120, 20 + stage * 15)}], ["parry", ${Math.min(120, 20 + stage * 15)}]);
-this.set_objects(["eq/t${Math.min(12, stage)}/cloth", 1, 1]);
+// 不给怪穿衣服：一穿就把防御抬到玩家打不动，数值预算里的 fy 就废了
 this.drop_list = ["book/book#${bookId}", "eq/t${Math.min(12, stage)}/jian", "eq/t${Math.min(12, stage)}/wrist", "money/gold"];
 `);
     npcs++;

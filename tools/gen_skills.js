@@ -124,13 +124,45 @@ const PFM = {
     throwing: '落雨', dodge: '残影', parry: '不移', force: '沉星', bite: '吞影'
 };
 
+// 支脉（旁门）从 skill_data.js 读；每条线内部自成一套进阶
+const EXTRA = require('./skill_data.js');
+const GROUPS = [];
+for (const [b, id, name, g, desc] of D) {
+    let grp = GROUPS.find(x => x.base === b && x.men === '');
+    if (!grp) { grp = { base: b, men: '', items: [] }; GROUPS.push(grp); }
+    grp.items.push({ b, id, name, g, desc });
+}
+for (const line of EXTRA) {
+    const [b, men, id, name, g, desc] = line.split('|');
+    let grp = GROUPS.find(x => x.base === b && x.men === men);
+    if (!grp) { grp = { base: b, men: men, items: [] }; GROUPS.push(grp); }
+    grp.items.push({ b, id, name, g: parseInt(g), desc });
+}
+
+// 每条线（主脉一条、每条支脉一条）内部按阶排好，逐个接上下一阶
 const NEXT = {};
-for (const [b, id, name, g] of D) NEXT[b + ':' + g] = id;
+for (const grp of GROUPS) {
+    const items = grp.items.slice().sort((x, y) => x.g - y.g);
+    for (let i = 0; i < items.length; i++) {
+        const k = items[i].b + '|' + (grp.men || '') + '|' + items[i].g;
+        NEXT[k] = items[i + 1] ? items[i + 1].id : '';
+    }
+}
+
+// 顺便把「武枢 -> 各门 -> 各阶 id」导成索引，墟的掉落表直接读它，免得两处手抄走样
+const INDEX = {};
+for (const grp of GROUPS) {
+    INDEX[grp.base] = INDEX[grp.base] || [];
+    const items = grp.items.slice().sort((x, y) => x.g - y.g);
+    INDEX[grp.base].push({ men: grp.men || '主脉', items: items.map(x => x.id) });
+}
 
 let n = 0;
-for (const [b, id, name, g, desc] of D) {
+for (const grp of GROUPS) for (const it of grp.items) {
+    const { b, id, name, g, desc } = it;
+    const upId = NEXT[b + '|' + (grp.men || '') + '|' + g] || '';
     const dir = p.join(ROOT, b); fs.mkdirSync(dir, { recursive: true });
-    const info = P[b], upId = NEXT[b + ':' + (g + 1)] || '';
+    const info = P[b];
     const coef = COEF[g];
     const wline = info.w ? `        weapon_type: ${info.w},\n` : '';
     const pfm = g >= 3 ? `
@@ -190,4 +222,5 @@ ${pfm}
     fs.writeFileSync(p.join(dir, id + '.js'), content);
     n++;
 }
-console.log('生成', n, '本');
+fs.writeFileSync(p.join(__dirname, 'skill_index.json'), JSON.stringify(INDEX, null, 2));
+console.log('生成', n, '本，武枢', Object.keys(INDEX).length, '个');

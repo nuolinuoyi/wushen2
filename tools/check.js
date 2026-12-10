@@ -62,6 +62,7 @@ const eqRefs = new Set();
 for (const [f, s] of txt) {
     for (const line of s.split('\n')) {
         if (line.includes('startsWith')) continue;
+        if (/["']eq\/t["']\s*\+/.test(line)) continue; // 拼出来的路径不当字面量看
         for (const m of line.matchAll(/["'](eq\/[a-zA-Z0-9_\/]+)["']/g)) eqRefs.add(m[1]);
     }
 }

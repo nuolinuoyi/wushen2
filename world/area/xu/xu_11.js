@@ -23,4 +23,4 @@ this.map = [
     { n: "砂喉", id: "xu/xu_11/r4", p: [0, -4], exits: ["s","n"] },
     { n: "砂底", id: "xu/xu_11/r5", p: [0, -5], exits: ["s"] }
 ];
-this.drops = ["book/book#rang_shou", "eq/t2/jian", "eq/t2/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#ban_cun", "eq/t2/jian", "eq/t2/cloth", "res/bone", "money/gold"];

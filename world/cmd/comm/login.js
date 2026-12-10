@@ -98,5 +98,7 @@ this.on_user_login = function (user) {
     if (user.force_skill.on_relive) {
         user.force_skill.on_relive(user);
     }
+    // 交给世界层做统一的上线处理（补血等），补丁都挂在 WORLD.on_user_login 上
+    if (WORLD.on_user_login) WORLD.on_user_login(user);
 
 }
