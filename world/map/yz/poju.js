@@ -6,3 +6,4 @@ this.exits = {
     south: "yz/dajie"
 };
 this.set_npc("city/jizhang");
+this.set_npc("city/shugu");
