@@ -17,4 +17,4 @@ this.set({
 });
 this.skill_map(["unarmed", 95], ["dodge", 95], ["parry", 95]);
 // 不给怪穿衣服：一穿就把防御抬到玩家打不动，数值预算里的 fy 就废了
-this.drop_list = ["book/book#zhen_bu_luan", "eq/t5/jian", "eq/t5/wrist", "money/gold"];
+this.drop_list = ["book/book#zhen_bu_luan", "book/book#feng_jin", "eq/t5/jian", "eq/t5/wrist", "money/gold"];

@@ -216,6 +216,13 @@ for (const [no, name, stage, lv, roomCount, bossName, dropRef, theme, tagline] o
     const menList = SKILL_INDEX[dropBase] || [];
     const men = menList[no % menList.length] || menList[0];
     const bookId = men && men.items[parseInt(dropGrade)] ? men.items[parseInt(dropGrade)] : men.items[men.items.length - 1];
+    // 首领必掉的那一本：换一门、同一档，逼玩家把同枢的支脉也走一遍
+    const men2 = menList[(no * 3 + 1) % menList.length] || menList[0];
+    let bookId2 = men2.items[parseInt(dropGrade)] || men2.items[men2.items.length - 1];
+    if (bookId2 === bookId && menList.length > 1) {
+        const men3 = menList[(no * 3 + 2) % menList.length];
+        bookId2 = men3.items[parseInt(dropGrade)] || men3.items[men3.items.length - 1];
+    }
     const mapEntries = [];
     const labels = labelsOf(theme, roomCount);
     const descs = ROOM_DESCS[theme];
@@ -228,7 +235,9 @@ for (const [no, name, stage, lv, roomCount, bossName, dropRef, theme, tagline] o
         if (i > 0) exits.push('south: "' + 'xu/' + id + '/r' + (i - 1) + '"');
         if (i < roomCount - 1) exits.push('north: "' + 'xu/' + id + '/r' + (i + 1) + '"');
         const isLast = i === roomCount - 1;
-        const objLine = i === 0 ? `this.set_obj(["money/gold", 1]);\n` : '';
+        // 第一间撒一枚砂金，最深一间钉一架书架（翻一次给两页同枢的旁门录）
+        const objLine = (i === 0 ? `this.set_obj(["money/gold", 1]);\n` : '')
+            + (isLast ? `this.set_obj(["xu/shujia", 1]);\n` : '');
         const intro = i === 0 && tagline ? tagline + '\\n' : '';
         const dline = descs[(no + i) % descs.length];
 
@@ -293,7 +302,7 @@ this.set({
 });
 this.skill_map(["unarmed", ${Math.min(120, 20 + stage * 15)}], ["dodge", ${Math.min(120, 20 + stage * 15)}], ["parry", ${Math.min(120, 20 + stage * 15)}]);
 // 不给怪穿衣服：一穿就把防御抬到玩家打不动，数值预算里的 fy 就废了
-this.drop_list = ["book/book#${bookId}", "eq/t${Math.min(12, stage)}/jian", "eq/t${Math.min(12, stage)}/wrist", "money/gold"];
+this.drop_list = ["book/book#${bookId}", "book/book#${bookId2}", "eq/t${Math.min(12, stage)}/jian", "eq/t${Math.min(12, stage)}/wrist", "money/gold"];
 `);
     npcs++;
 
