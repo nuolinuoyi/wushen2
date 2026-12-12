@@ -3,6 +3,7 @@ const fs_sync = require("fs");
 const fs = fs_sync.promises;
 
 const DB = __CONFIG.DB;
+function mkdirp(d) { try { fs_sync.mkdirSync(d, { recursive: true }); } catch (e) { } }
 
 module.exports = {
     close: function () {
@@ -60,6 +61,7 @@ module.exports = {
         var dt = new Date();
         var f = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
         var path = __PATH.DATA + "req/request" + f + ".txt";
+        mkdirp(__PATH.DATA + "req");
         var ary = [];
         for (var i = 0; i < recs.length; i++) {
             var r = recs[i];
@@ -76,6 +78,7 @@ module.exports = {
         var dt = new Date();
         var f = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
         var path = __PATH.DATA + "log/log" + f + ".txt";
+        mkdirp(__PATH.DATA + "log");
         var ary = [];
         for (var i = 0; i < logs.length; i++) {
             var r = logs[i];
