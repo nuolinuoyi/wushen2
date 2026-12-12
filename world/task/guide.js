@@ -119,5 +119,32 @@ const STEPS = [
             var obj = me.add_obj("money/gold");
             if (obj) me.notify("你获得了" + obj.unit_name() + "。");
         }
+    },
+    {
+        title: "去势力巷认个门",
+        desc: "砂城东边、墟口再往东是一条窄巷，六扇不一样的门都开在那儿。\n<mem>走进任意一家的内堂，站一站。</mem>\n奖励：2000 潜能。",
+        check: function (me) {
+            if (me.environment && me.environment.path.indexOf("men/") === 0 && me.environment.name === "内堂") return 2;
+            return 1;
+        },
+        finish: function (me) {
+            me.add_exp(0, 2000);
+            me.notify("你拿到了 2000 点潜能。");
+        }
+    },
+    {
+        title: "清一趟墟",
+        desc: "墟口的碑写着此处向下。下去一趟，把那一层清干净，再走出来。\n<mem>进任意一个墟，每间的怪都打，走到最深，最后 cr over。</mem>\n奖励：3000 潜能，一卷注疏残卷。",
+        check: function (me) {
+            for (var i = 0; i < 44; i++) {
+                if (me.query_temp("fbc_0_" + i, 0) > 0) return 2;
+            }
+            return 1;
+        },
+        finish: function (me) {
+            me.add_exp(0, 3000);
+            var obj = me.add_obj("book/zhushu");
+            if (obj) me.notify("你获得了" + obj.unit_name() + "。");
+        }
     }
 ];
