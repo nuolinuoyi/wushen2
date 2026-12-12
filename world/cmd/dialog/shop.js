@@ -263,7 +263,7 @@ this.groups = [
         },
         {
             name: "房契", unit: "颗", grade: 3,
-            path: "cash/fang", desc: "使用后获得扬州城豪华型住宅，拥有自己的练功房，钓鱼采药的小花园，和管家黄金购买的房子无区别。",
+            path: "cash/fang", desc: "使用后获得砂城的一处院子，拥有自己的练功房，钓鱼采药的小花园，和管家黄金购买的房子无区别。",
             value: 998, max_key: "shpm1", max: 1,
             is_show: function (me) {
                 if (me.query_temp('home', 0) === 2) return false;

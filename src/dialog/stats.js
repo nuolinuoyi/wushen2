@@ -1,8 +1,7 @@
 
 
-const STATS_SILDER1 = [["总榜", ''], ["武当派", 'wudang'], ["少林派", 'shaolin'], ["华山派", 'huashan'],
-["峨眉派", 'emei'], ["逍遥派", 'xiaoyao'], ["丐帮", 'gaibang'], ["杀手楼", 'shashou'],
-["无门无派", 'none']];
+// 九垠里没有原版那几家门派，玩家人人都是散人，榜上只留总榜与散人
+const STATS_SILDER1 = [["总榜", ''], ["散人", 'none']];
 const STATS_SILDER2 = [
     ["武器", ""], ["衣服", "cloth"], ["鞋", "shoes"], ["头部", "head"],
     ["披风", "cape"], ["戒指", "ring"], ["项链", "necklace"], ["饰品", "jewels"],
@@ -125,9 +124,7 @@ export default {
 
     },
     fam_names: {
-        emei: "峨眉第", wudang: "武当第", huashan: "华山第",
-        xiaoyao: "逍遥第", gaibang: "丐帮第", shaolin: "少林第", shashou: "杀手第",
-        none: "散修第"
+        none: "散人第"
     },
     create_tops: function (items, data) {
         var html = [];

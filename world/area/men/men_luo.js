@@ -8,3 +8,7 @@ this.set({
     not_fb: true,
     room_path: "men/luo/"
 });
+this.map = [
+    { n: "内堂", id: "men/luo/tang", p: [0, -1], exits: ["s"] },
+    { n: "门前", id: "men/luo/men", p: [0, 0], exits: ["n"] }
+];

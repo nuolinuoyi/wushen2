@@ -355,7 +355,7 @@ export default {
         {
             name: "<gre>返回武庙</gre>",
             type: "button", for: "map",
-            paras: "name(扬州)",
+            paras: "name(砂城)",
             content: "jh fam 0 start;go north;go north;go west"
         },
         {

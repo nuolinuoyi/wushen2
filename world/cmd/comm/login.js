@@ -89,7 +89,7 @@ this.loginIn = async function (user, id) {
 
 
 this.on_user_login = function (user) {
-    user.send("欢迎登陆<HIW>MUD游戏</HIW>");
+    user.send("<HIW>九垠·拾武录</HIW>：砂又落了一层。");
     // 老角色的背包上限存在存档里，还是原版的 20；武录和装备都占格，20 装不下，统一抬到 120
     if (!(user.max_item_count >= 120)) user.max_item_count = 120;
     // 境界称号换成九垠的说法；存档里还是原版的「普通百姓/武士…」，登录时顺手改掉

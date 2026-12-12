@@ -22,7 +22,7 @@ this.enter = function (me) {
     }
 
 
-    if (!wea || !wea.path.startsWith("sp/tool/chu")) return me.notify("挖矿不拿铁镐可怎么挖，你可以去扬州城的铁匠那里购买。");
+    if (!wea || !wea.path.startsWith("sp/tool/chu")) return me.notify("挖矿不拿铁镐可怎么挖。");
     me.send_room("$N挥着铁镐开始认真挖矿。");
 
     me.set_state({

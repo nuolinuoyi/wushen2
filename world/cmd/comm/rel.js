@@ -6,13 +6,13 @@ this.allow_die = true;
 this.regex = /^(\w+)?(?:\s+(\w+))?$/;
 this.enter = function (me, type, cmd) {
     if (type === 'marry') {
-        return me.send('解除夫妻关系，需要到扬州城的衙门找户部主簿办理。');
+        return me.send('要解除这段关系，得找砂城破局里写字的人办，眼下城里没人办这个。');
     }
     else if (type === 'st') {
         if (me.query_temp('tudi'))
-            return me.send('你的徒弟成长为宗师后自动解除关系，或者去扬州衙门办理强制解除。');
+            return me.send('你的徒弟长到宗师那一层，关系自己就解了。');
         if (me.query_temp('shifu'))
-            return me.send('你成长为宗师后自动解除关系，或者去扬州衙门办理强制解除。');
+            return me.send('你长到宗师那一层，关系自己就解了。');
         return me.send('你没有师父或徒弟，不用解除。');
 
     } else {
@@ -48,7 +48,7 @@ this.enter = function (me, type, cmd) {
                 }
 
                 var er = query_er(target);
-                if (!er) return me.notify(target.name + "身上没有鱼饵，可以去扬州城的杂货店购买钓竿和鱼饵。");
+                if (!er) return me.notify(target.name + "身上没有鱼饵。");
             } else if (cmd === 'wk') {
                 if (target.query_skill('guanshanjue', 0) < 100) {
                     return me.notify(target.name + '的观山诀等级太低，无法在小花园挖矿。');
