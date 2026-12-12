@@ -17,6 +17,12 @@ this.on_master = function (me) {
     return me.notify_fail("记账人头也不抬：我记的是死人，不记徒弟。");
 }
 
+this.set_ask("账", function (me) {
+    return me.notify("「总账缺了三页。缺的那三页在地窖，在别人的金库里，在一条走到头才看得见的路上。」");
+});
+this.set_ask("总账", function (me) {
+    return me.notify("「我记的是数，不是命。数对不上，人就白死了。」");
+});
 this.set_ask("死人", function (me) {
     return me.notify("记账人翻了一页册子：「名字划掉的，都是下墟没上来的。我记得他们，你记不住。」");
 });
