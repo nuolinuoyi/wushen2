@@ -9,3 +9,4 @@ this.exits = {
 };
 this.set_npc("city/shouye");
 this.set_npc("city/yaotong");
+this.set_npc("city/tiejiang");
