@@ -256,7 +256,7 @@ ${objLine}`);
     const TIERS = [
         { hp: 9, atk: 0.20, kind: "普通", reward: ['"res/bone"', '"money/gold"'] },
         { hp: 16, atk: 0.21, kind: "精英", reward: ['"res/bone"', '"money/gold"', '"money/gold"'] },
-        { hp: 24, atk: 0.22, kind: "守关", reward: ['"res/bone"', '"money/gold"', '"money/gold"', '"book/zhushu"'] }
+        { hp: 24, atk: 0.22, kind: "守关", reward: ['"res/bone"', '"money/gold"', '"money/gold"', '"book/zhushu"', '"xu/xinwu"'] }
     ];
     for (let k = 0; k < 3; k++) {
         const T = TIERS[k];

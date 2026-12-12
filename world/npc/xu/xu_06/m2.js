@@ -17,4 +17,4 @@ this.set({
 });
 this.skill_map(["unarmed", 50], ["dodge", 50], ["parry", 50]);
 // 守关怪多掉一卷注疏残卷，让往深处走这一段有额外回报
-this.drop_list = ["res/bone", "money/gold", "money/gold", "book/zhushu"];
+this.drop_list = ["res/bone", "money/gold", "money/gold", "book/zhushu", "xu/xinwu"];
