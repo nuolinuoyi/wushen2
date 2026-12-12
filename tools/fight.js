@@ -88,11 +88,14 @@ async function main() {
         ws.send('dev heal');
         await sleep(500);
         ws.send('dev jl');           // 重置副本精力，否则连点几次就进不去
+        await sleep(400);
+        ws.send('dev fb 44');        // 墟是顺序解锁的，测深处那几个得先把进度推上去
         await sleep(700);
         ws.send('cr over');          // 如果上次还留在副本里，先结算出来
         await sleep(1600);
         ws.send('cr ' + fbId + ' 0 0');
         await sleep(1600);
+        if (!entered) console.log('（进墟后没有房间刷新，可能被门槛拦了）');
         for (let i = 0; i < rooms - 1; i++) { ws.send('n'); await sleep(750); }
         await sleep(900);
         ws.send('kill ' + bossName);

@@ -8,6 +8,7 @@
 //   dev gear 4           —— 穿上某档的四件装备
 //   dev jl               —— 重置每天的精力额度
 //   dev heal             —— 补满气血内力
+//   dev fb 20            —— 把墟的解锁进度直接推到第 20 个，省得一个个打过去
 this.inherits(COMMAND);
 this.command = "dev";
 this.allow_level = 3;
@@ -33,6 +34,13 @@ this.enter = function (me, type, a, b) {
         me.init_skill();
         me.recount();
         return me.notify(sk.color_name + " 设到 " + b + " 级。");
+    }
+    if (type === "fb") {
+        var n = parseInt(a || b || 0);
+        if (!(n > 0)) return me.notify("dev fb <进度>");
+        me.set_temp("fb", n);
+        me.set_temp("fb2", 0);
+        return me.notify("墟解锁进度设到 " + n + "。");
     }
     if (type === "cap") return me.notify("修为上限 " + me.skill_limit() + "，当前等级 " + me.level + "。");
     if (type === "stat") {
@@ -106,5 +114,5 @@ this.enter = function (me, type, a, b) {
         me.add_obj(obj);
         return me.notify("拿到 " + obj.color_name + " ×" + n + "。");
     }
-    return me.notify("用法：dev exp/skill/cap/stat/room/give/jl/heal");
+    return me.notify("用法：dev exp/skill/cap/stat/room/gear/lv/fb/give/jl/heal");
 };

@@ -80,9 +80,18 @@ function do_dazuo(me) {
     }
 }
 function count_speed(me) {
-
+    // 原来只按内息基础等级算，3000 录阶之后打坐涨得和 300 级一样慢，秘传那 2000 内力的门槛
+    // 就成了纯耗时间。这里让速度跟着最高武枢的录阶走，练得越高，运功越快。
+    let top = 0;
+    if (me.skills) {
+        for (let id in me.skills) {
+            let b = SKILL.get(id);
+            if (b && b.type === SKILL_TYPES.BASE && me.skills[id].level > top) top = me.skills[id].level;
+        }
+    }
+    let k = 1 + top / 1500;
     let exp = parseInt((me.query_skill("force") / 100 + me.query_prop("dazuo")
-        + 1 + me.con / 10) * (100 + me.family.query_temp('dazuo_per', 0)
+        + 1 + me.con / 10) * k * (100 + me.family.query_temp('dazuo_per', 0)
             + WORLD.DATA.query_temp("dazuo_per", 0) + me.query_prop("dazuo_per")) / 100);
     let prop = me.query_prop('shaolin');
     if (prop > 0) {
