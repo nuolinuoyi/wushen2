@@ -4,3 +4,9 @@ npm-debug.log
 data/*.db
 *.log
 log/
+
+# 运行时存盘与备份，不进仓库
+data/100/temp/
+data/100/bak/
+data/100/data.js
+data/100/data.db

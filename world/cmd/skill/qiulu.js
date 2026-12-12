@@ -27,7 +27,8 @@ this.enter = function (me, arg) {
     if (!npc) {
         return me.notify("这里没有执录的人。砂城墟口往东是一条势力巷，六家的门都开在那儿。");
     }
-    me.set_temp("men_seen_" + npc.men_id, 1);
+    // 记次数：第一次是领活，第二次回来就算复命
+    me.set_temp("men_seen_" + npc.men_id, me.query_temp("men_seen_" + npc.men_id, 0) + 1);
     arg = (arg || "").trim();
     if (!arg) {
         var base = SKILL.get(npc.men_base);
