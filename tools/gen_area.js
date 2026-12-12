@@ -245,26 +245,32 @@ for (const [no, name, stage, lv, roomCount, bossName, dropRef, theme, tagline] o
 this.name = "${rname}";
 this.desc = "${intro}${dline}";
 this.exits = { ${exits.join(', ')} };
-${isLast ? `this.set_npc("xu/${id}/boss");` : `this.set_npc("xu/${id}/m${(i % 3)}");`}
+${isLast ? `this.set_npc("xu/${id}/boss");` : `this.set_npc("xu/${id}/m${i >= roomCount - 2 ? 2 : (i >= (roomCount - 2) / 2 ? 1 : 0)}");`}
 ${objLine}`);
         rooms++;
 
         mapEntries.push(`    { n: "${rname}", id: "${rid}", p: [0, ${-i}], exits: [${i > 0 ? '"s"' : ''}${i > 0 && i < roomCount - 1 ? ',' : ''}${i < roomCount - 1 ? '"n"' : ''}] }`);
     }
 
-    // 三种普通怪 + 一个首领
+    // 三档怪 + 一个首领：普通 9 倍血、精英 16 倍、守关 24 倍（设计里的四档预算）
+    const TIERS = [
+        { hp: 9, atk: 0.20, kind: "普通", reward: ['"res/bone"', '"money/gold"'] },
+        { hp: 16, atk: 0.21, kind: "精英", reward: ['"res/bone"', '"money/gold"', '"money/gold"'] },
+        { hp: 24, atk: 0.22, kind: "守关", reward: ['"res/bone"', '"money/gold"', '"money/gold"', '"book/zhushu"'] }
+    ];
     for (let k = 0; k < 3; k++) {
-        const gj = gjp * (0.2 + k * 0.006);
-        const hp = Math.round(gjp * (9 + k * 2));
+        const T = TIERS[k];
+        const gj = gjp * T.atk;
+        const hp = Math.round(gjp * T.hp);
         const monName = mons[(no + k) % mons.length];
         const monLine = MON_LINES[(no + k) % MON_LINES.length];
         fs.writeFileSync(p.join(ROOT, 'npc', 'xu', id, 'm' + k + '.js'), `this.inherits(NPC);
 this.set({
     name: "${monName}",
     desc: "${name}的${labels[Math.min(labels.length - 1, k + 1)]}一带常见的东西。${monLine}",
-    title: "${name}",
+    title: "${name}·${TIERS[k].kind}",
     gender: 0,
-    age: ${10 + k},
+    age: ${10 + k * 6},
     score: ${10 + stage * 5},
     family: FAMILIES.MONSTER,
     level: ${lv},
@@ -275,8 +281,9 @@ this.set({
     max_hp: ${hp},
     prop: { gj: ${num(gj)}, fy: ${num(gj * 0.2)}, mz: ${num(gj * 0.55)}, ds: ${num(gj * 0.55)} }
 });
-this.skill_map(["unarmed", ${Math.min(60, 10 + stage * 10)}], ["dodge", ${Math.min(60, 10 + stage * 10)}], ["parry", ${Math.min(60, 10 + stage * 10)}]);
-this.drop_list = ["res/bone", "money/gold"];
+this.skill_map(["unarmed", ${Math.min(120, 10 + stage * 10 + k * 15)}], ["dodge", ${Math.min(120, 10 + stage * 10 + k * 15)}], ["parry", ${Math.min(120, 10 + stage * 10 + k * 15)}]);
+// 守关怪多掉一卷注疏残卷，让往深处走这一段有额外回报
+this.drop_list = [${TIERS[k].reward.join(', ')}];
 `);
         npcs++;
     }

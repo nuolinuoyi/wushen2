@@ -2,4 +2,4 @@ this.inherits(ROOM);
 this.name = "砂心";
 this.desc = "风从坡上压下来，砂贴着地面跑，像水在流。";
 this.exits = { south: "xu/xu_34/r6", north: "xu/xu_34/r8" };
-this.set_npc("xu/xu_34/m1");
+this.set_npc("xu/xu_34/m2");
