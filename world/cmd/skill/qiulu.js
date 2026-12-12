@@ -27,6 +27,7 @@ this.enter = function (me, arg) {
     if (!npc) {
         return me.notify("这里没有执录的人。砂城墟口往东是一条势力巷，六家的门都开在那儿。");
     }
+    me.set_temp("men_seen_" + npc.men_id, 1);
     arg = (arg || "").trim();
     if (!arg) {
         var base = SKILL.get(npc.men_base);

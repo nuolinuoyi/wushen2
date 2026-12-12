@@ -82,6 +82,7 @@ this.enter = function (me, arg) {
     if (!book) return me.notify("这本还没抄出来。");
     me.pot -= cost;
     me.add_obj(book);
+    me.set_temp("maishu_n", me.query_temp("maishu_n", 0) + 1);
     me.send_room("$N从书估那里换了一页" + book.color_name + "。", npc);
     return me.notify("<hig>你用 " + cost + " 潜能换到 " + book.color_name + "。</hig>");
 };

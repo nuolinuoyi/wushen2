@@ -25,6 +25,7 @@ this.enter = function (me) {
     // 单位精力的产出要比墟低一档，不然挂在这儿淘砂比下墟划算，墟就没人进了
     var pot = Math.round(40 * (1 + lv / 100) * room.tao_rate);
     me.add_exp(0, pot);
+    me.set_temp("tao_n", me.query_temp("tao_n", 0) + 1);
     var lines = [
         "你把砂往两边拨开，指甲缝里灌满了白的。",
         "你蹲下去翻了一阵，砂从指缝里漏回去一半。",
