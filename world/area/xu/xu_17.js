@@ -15,6 +15,9 @@ this.set({
     ss_title: "矾楼金库的过客"
 });
 this.lv = 2000;
+// 不给 record_0，清完副本也不会记一笔，任务与次数统计全靠它
+this.record_0 = true;
+this.record_1 = true;
 this.map = [
     { n: "门下", id: "xu/xu_17/r0", p: [0, 0], exits: ["n"] },
     { n: "廊道", id: "xu/xu_17/r1", p: [0, -1], exits: ["s","n"] },

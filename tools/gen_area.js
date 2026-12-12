@@ -330,6 +330,9 @@ this.set({
     ss_title: "${name}的过客"
 });
 this.lv = ${lv};
+// 不给 record_0，清完副本也不会记一笔，任务与次数统计全靠它
+this.record_0 = true;
+this.record_1 = true;
 this.map = [
 ${mapEntries.join(',\n')}
 ];

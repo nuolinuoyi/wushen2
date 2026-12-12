@@ -15,6 +15,9 @@ this.set({
     ss_title: "长御天关的过客"
 });
 this.lv = 4500;
+// 不给 record_0，清完副本也不会记一笔，任务与次数统计全靠它
+this.record_0 = true;
+this.record_1 = true;
 this.map = [
     { n: "营门", id: "xu/xu_37/r0", p: [0, 0], exits: ["n"] },
     { n: "校场", id: "xu/xu_37/r1", p: [0, -1], exits: ["s","n"] },
