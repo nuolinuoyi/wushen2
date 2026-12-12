@@ -18,6 +18,28 @@ this.set({
     prop: { gj: ${Math.round(30*s)}, mz: ${Math.round(10*s)} }
 });
 `);
+  // 十一武枢里有六个用兵器，免得练刀的人只能拿剑
+  const WA = [
+    ['dao', '刀', 'BLADE', '把', '刀背压着砂，刃口反倒薄。'],
+    ['qiang', '枪', 'STAFF', '杆', '枪杆是旧木的，接缝处缠了麻。'],
+    ['gun', '棍', 'CLUB', '根', '一根实心的棍，两头都磨圆了。'],
+    ['bian', '鞭', 'WHIP', '条', '软鞭盘起来像一条绳，抖开才知道有铁。'],
+    ['anqi', '镖', 'THROWING', '把', '一把握在手里的短镖，镖身上有细齿。']
+  ];
+  for (const [fid, cn, wt, unit, dsc] of WA) {
+    fs.writeFileSync(p.join(d, fid + '.js'), `this.inherits(EQUIPMENT);
+this.set({
+    unit: "${unit}",
+    name: "${nm}${cn}",
+    desc: "第 ${t} 阶的${cn}。${dsc}",
+    value: ${Math.round(200*s)},
+    grade: ${grade},
+    eq_type: EQUIP_TYPE.WEAPON,
+    weapon_type: WEAPON_TYPE.${wt},
+    prop: { gj: ${Math.round(30*s)}, mz: ${Math.round(9*s)} }
+});
+`);
+  }
   fs.writeFileSync(p.join(d,'cloth.js'),`this.inherits(EQUIPMENT);
 this.set({
     unit: "件",

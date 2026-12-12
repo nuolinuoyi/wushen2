@@ -22,15 +22,13 @@ const Keys = {
             { name: "背包", key: null, cmd: "#menu pack" },
             { name: "技能", key: null, cmd: "#menu skills" },
             { name: "任务", key: null, cmd: "#menu tasks" },
-            { name: "商城", key: null, cmd: "#menu shop" },
             { name: "社交", key: null, cmd: "#menu message" },
             { name: "排行", key: null, cmd: "#menu stats" },
             { name: "设置", key: null, cmd: "#menu setting" },
             { name: "动作", key: null, cmd: "#menu showcombat" },
-            { name: "活动", key: null, cmd: "#menu events" },
             { name: "聊天", key: null, cmd: "#menu showchat" },
             { name: "停止", key: null, cmd: "#menu stopstate" },
-            { name: "江湖", key: null, cmd: "#menu jh" }
+            { name: "墟", key: null, cmd: "#menu jh" }
         ]
     }
     ],

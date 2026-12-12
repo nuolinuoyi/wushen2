@@ -217,6 +217,9 @@ for (const [no, name, stage, lv, roomCount, bossName, dropRef, theme, tagline] o
     const men = menList[no % menList.length] || menList[0];
     const bookId = men && men.items[parseInt(dropGrade)] ? men.items[parseInt(dropGrade)] : men.items[men.items.length - 1];
     // 首领必掉的那一本：换一门、同一档，逼玩家把同枢的支脉也走一遍
+    // 掉什么兵器看这一墟的武枢：练刀的人不该只捡到剑
+    const WMAP = { sword: 'jian', blade: 'dao', staff: 'qiang', club: 'gun', whip: 'bian', throwing: 'anqi' };
+    const wf = WMAP[dropBase] || 'jian';
     const men2 = menList[(no * 3 + 1) % menList.length] || menList[0];
     let bookId2 = men2.items[parseInt(dropGrade)] || men2.items[men2.items.length - 1];
     if (bookId2 === bookId && menList.length > 1) {
@@ -309,7 +312,7 @@ this.set({
 });
 this.skill_map(["unarmed", ${Math.min(120, 20 + stage * 15)}], ["dodge", ${Math.min(120, 20 + stage * 15)}], ["parry", ${Math.min(120, 20 + stage * 15)}]);
 // 不给怪穿衣服：一穿就把防御抬到玩家打不动，数值预算里的 fy 就废了
-this.drop_list = ["book/book#${bookId}", "book/book#${bookId2}", "eq/t${Math.min(12, stage)}/jian", "eq/t${Math.min(12, stage)}/wrist", "money/gold"];
+this.drop_list = ["book/book#${bookId}", "book/book#${bookId2}", "eq/t${Math.min(12, stage)}/${wf}", "eq/t${Math.min(12, stage)}/wrist", "money/gold"];
 `);
     npcs++;
 
@@ -336,7 +339,7 @@ this.record_1 = true;
 this.map = [
 ${mapEntries.join(',\n')}
 ];
-this.drops = ["book/book#${bookId}", "eq/t${Math.min(12, stage)}/jian", "eq/t${Math.min(12, stage)}/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#${bookId}", "eq/t${Math.min(12, stage)}/${wf}", "eq/t${Math.min(12, stage)}/cloth", "eq/t${Math.min(12, stage)}/shoes", "res/bone", "money/gold"];
 `);
     areas++;
 }

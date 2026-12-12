@@ -26,4 +26,4 @@ this.map = [
     { n: "无光道", id: "xu/xu_16/r4", p: [0, -4], exits: ["s","n"] },
     { n: "无字处", id: "xu/xu_16/r5", p: [0, -5], exits: ["s"] }
 ];
-this.drops = ["book/book#dan_jin", "eq/t3/jian", "eq/t3/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#dan_jin", "eq/t3/anqi", "eq/t3/cloth", "eq/t3/shoes", "res/bone", "money/gold"];

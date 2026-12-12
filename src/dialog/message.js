@@ -112,7 +112,7 @@ export default {
         this.element.remove();
         this.isShow = false;
     },
-    footers: ["消息", "队伍", "关系", "帮派"],
+    footers: ["消息", "队伍", "关系"],
     footerElements: ["message", "team", "relation", "party"],
     create_footer: function () {
         var html = [];

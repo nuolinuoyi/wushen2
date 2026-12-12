@@ -25,4 +25,4 @@ this.map = [
     { n: "旗杆下", id: "xu/xu_07/r3", p: [0, -3], exits: ["s","n"] },
     { n: "关门", id: "xu/xu_07/r4", p: [0, -4], exits: ["s"] }
 ];
-this.drops = ["book/book#mi_chuan_zhang", "eq/t1/jian", "eq/t1/cloth", "res/bone", "money/gold"];
+this.drops = ["book/book#mi_chuan_zhang", "eq/t1/qiang", "eq/t1/cloth", "eq/t1/shoes", "res/bone", "money/gold"];
