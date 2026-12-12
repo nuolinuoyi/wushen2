@@ -556,7 +556,7 @@ USER.prototype.get_state = function () {
     if (this.state) str += ("<hig>&lt;" + this.state.title + "&gt;</hig>");
     return str;
 }
-const LEVELS_TITLES = ["普通百姓", "武士", "武师", "宗师", "武圣", "武帝", "武神"];
+const LEVELS_TITLES = ["拾武人", "录徒", "录师", "录宗", "录圣", "录祖", "无字客"];
 USER.prototype.long_name = function () {
     if (!this.color_name) {
         var cc = this.get_level_color();

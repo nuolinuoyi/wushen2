@@ -16,3 +16,16 @@ this.set({
 this.on_master = function (me) {
     return me.notify_fail("记账人头也不抬：我记的是死人，不记徒弟。");
 }
+
+this.set_ask("死人", function (me) {
+    return me.notify("记账人翻了一页册子：「名字划掉的，都是下墟没上来的。我记得他们，你记不住。」");
+});
+this.set_ask("墟", function (me) {
+    return me.notify("「每一趟都有完成度。清不干净，等于没去。账上不给你记。」");
+});
+this.set_ask("境界", function (me) {
+    return me.notify("「拾武人往上还有五层。你现在这层，名字还写在册子最前面。」");
+});
+this.set_ask("武录", function (me) {
+    return me.notify("「书估卖字，我记名字。字可以买，名字得自己挣。」");
+});

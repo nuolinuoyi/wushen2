@@ -16,3 +16,13 @@ this.set({
 this.on_master = function (me) {
     return me.notify_fail("书估把册子合上一半：我只卖字，不教人。");
 }
+
+this.set_ask("书", function (me) {
+    return me.notify("「书按档论价，越往上越贵。你说书名我就拿，说枢名我就报单子。」");
+});
+this.set_ask("潜能", function (me) {
+    return me.notify("「潜能是熬出来的。下墟、淘砂、做事，都算。」");
+});
+this.set_ask("武录", function (me) {
+    return me.notify("「同一本录，不同的人读出来不一样。所以书值钱。」");
+});

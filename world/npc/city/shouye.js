@@ -16,3 +16,16 @@ this.set({
 this.on_master = function (me) {
     return me.notify_fail("守夜人把灯往下一压：夜里不教人。");
 }
+
+this.set_ask("夜", function (me) {
+    return me.notify("守夜人把砂灯往上提了提：「夜里砂会动。不是风，是底下有东西在走。」");
+});
+this.set_ask("墟", function (me) {
+    return me.notify("「墟口的碑写着此处向下。往下的人多了，上来的少。」");
+});
+this.set_ask("砂金", function (me) {
+    return me.notify("「砂金薄，一叠才够买一包药。攒钱别攒砂金，攒了就卖。」");
+});
+this.set_ask("六门", function (me) {
+    return me.notify("「六扇门夜里都关着，只有无声那扇从来不开。他们有条缝收信。」");
+});

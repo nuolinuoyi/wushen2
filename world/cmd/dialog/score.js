@@ -131,7 +131,7 @@ const MASTER_NAME = function (me) {
 this.props = ["hp", "mp", "max_hp", "max_mp", "str", "con",
     "dex", "int", "kar", "gj", "fy", "mz", "zj", "exp", "pot"];
 
-const level_descs = ["普通百姓", "武士", "武师", "宗师", "武圣", "武帝", "武神"];
+const level_descs = ["拾武人", "录徒", "录师", "录宗", "录圣", "录祖", "无字客"];
 const level_color = ["", "wht", "hig", "hiy", "hiz", "hio", "ord"];
 const level6_descs = ["武神", '剑神', '刀皇', '兵主', '战神'];
 this.get_level_desc = function (me) {

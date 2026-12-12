@@ -20,3 +20,13 @@ this.set_goods(
 this.on_master = function (me) {
     return me.notify_fail("铁匠把锤子往铁砧上一磕：我只打铁，不打人。");
 }
+
+this.set_ask("铁", function (me) {
+    return me.notify("「砂里的铁脆，要掺旧的打。头两档是给新手的，往上就得自己下墟找。」");
+});
+this.set_ask("装备", function (me) {
+    return me.notify("「一档一档往上换。装备跟不上，武录再高也白搭。」");
+});
+this.set_ask("墟", function (me) {
+    return me.notify("「墟里掉的东西比我打得好。我这铺子，只是让你别空着手去。」");
+});

@@ -1,7 +1,7 @@
 ﻿
 require("./character");
 
-var level_descs = ["普通百姓", "武士", "武师", "宗师", "武圣", "武帝", "武神"];
+var level_descs = ["拾武人", "录徒", "录师", "录宗", "录圣", "录祖", "无字客"];
 var level_color = ["", "wht", "hig", "hiy", "hiz", "hio", "ord"];
 CHARACTER.prototype.get_level_desc = function () {
     if (!this.level) return level_descs[this.level];

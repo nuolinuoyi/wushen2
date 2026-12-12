@@ -1,6 +1,6 @@
 ﻿this.inherits(COMMAND);
 this.command = "ask";
-this.regex = /^(\w+)\s+about\s+(.+)$/;
+this.regex = /^([^\s]+)\s+about\s+(.+)$/;
 this.enter = function (me, objid,par) {
     var obj = me.find_obj(objid, me.environment);
     if (!obj || !obj.on_ask) return me.notify("你要问谁什么？");
