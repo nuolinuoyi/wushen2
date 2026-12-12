@@ -367,6 +367,12 @@ this.get_area = function (id) {
 }
 
 const AREAS = {
+    "men_fan": 0,
+    "men_hui": 1,
+    "men_chang": 2,
+    "men_luo": 3,
+    "men_kong": 4,
+    "men_wu": 5
 };
 const FBS = {
     "xu_01": 0,
@@ -415,4 +421,5 @@ const FBS = {
     "xu_44": 43
 }
 const JDS = {
+    "ye": 0
 };

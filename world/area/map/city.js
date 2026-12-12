@@ -15,5 +15,6 @@ this.map = [
     { n: "长街", id: "yz/dajie", p: [1, 0], exits: ["west", "east", "north", "south"] },
     { n: "破局", id: "yz/poju", p: [1, 1], exits: ["east", "south"] },
     { n: "客舍", id: "yz/kedian", p: [0, -1], exits: ["north"] },
-    { n: "墟口", id: "yz/xukou", p: [2, 0], exits: ["west"] }
+    { n: "墟口", id: "yz/xukou", p: [2, 0], exits: ["west", "east"] },
+    { n: "势力巷", id: "yz/menxiang", p: [3, 0], exits: ["west"] }
 ];

@@ -92,7 +92,18 @@ for (const [f, s] of txt) {
     if (tg <= grade) errs.push(`upgrade 阶位未提升: ${up[1]} (${grade}->${tg})`);
 }
 
-// 7. 武学 can_enables 必须是 11 武枢之一
+// 7. 语法：内容脚本是一堆字符串拼出来的，引号里塞真换行、漏逗号这类错以前要起服才炸，
+//    这里直接拿 vm 过一遍，静态就能拦下来
+const vm = require('vm');
+for (const [f, s2] of txt) {
+    try {
+        new vm.Script(s2, { filename: f });
+    } catch (e) {
+        errs.push(`语法错误: ${e.message} (${p.relative(p.join(__dirname, '..'), f)})`);
+    }
+}
+
+// 8. 武学 can_enables 必须是 11 武枢之一
 const BASES = new Set(['sword', 'blade', 'staff', 'club', 'whip', 'unarmed', 'throwing', 'dodge', 'parry', 'force', 'bite']);
 for (const [f, s] of txt) {
     if (!f.includes('/skill/') || f.includes('/base/')) continue;
