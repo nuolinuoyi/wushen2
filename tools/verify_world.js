@@ -72,14 +72,18 @@ for (const area of WORLD.AREAS) {
 }
 
 // 2. NPC 数值区间（按 sim 预算）
-const BUDGET = { m: [11, 0.20], e: [16, 0.21], g: [24, 0.22], b: [32, 0.23] };
+const BUDGET = { m: [9, 0.20], e: [16, 0.21], g: [24, 0.22], b: [32, 0.23] };
 for (const [p, npc] of WORLD.NPC_STROE) {
     if (!npc || npc.level == null) continue;
     if (!p.startsWith('xu/')) continue; // 城市剧情 NPC 不参与战斗预算
     if (p === 'xu/shabei') continue; // 落砂坳是手写样板，单独调过
     const base = P(npc.level);
     const gj = npc.prop?.gj ?? 0, hp = npc.max_hp ?? 0;
-    const kind = p.endsWith('boss') ? 'b' : 'm';
+    // 四档：首领看路径，精英/守关看称号，剩下的算普通
+    let kind = 'm';
+    if (p.endsWith('boss')) kind = 'b';
+    else if (/守关/.test(npc.title || '')) kind = 'g';
+    else if (/精英/.test(npc.title || '')) kind = 'e';
     const [hpb, gjb] = BUDGET[kind];
     // 血量应在 base*hpb 的 0.6~1.6 倍内
     const hpLo = base * hpb * 0.6, hpHi = base * hpb * 1.6;

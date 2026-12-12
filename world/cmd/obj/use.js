@@ -3,7 +3,7 @@ this.command = "use";
 this.allow_busy = true;
 this.allow_die = true;
 this.allow_faint = true;
-this.regex = /^(\w+)(?:\s(\w+))?$/;
+this.regex = /^([^\s]+)(?:\s([^\s]+))?$/;
 this.enter = function (player, objid, par) {
     var obj = player.find_obj(objid);
 

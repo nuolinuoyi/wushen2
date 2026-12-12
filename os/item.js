@@ -192,6 +192,12 @@ ITEM.prototype.find_obj_byid = function (items, oid) {
             return items[i];
         }
     }
+    // 兜底：允许按名字找。UI 点选传的是 id，玩家手打的多半是名字
+    for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        if (!it) continue;
+        if (it.name === oid || it.long_name && it.long_name() === oid) return it;
+    }
 }
 
 ITEM.prototype.long_name = function () {

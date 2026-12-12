@@ -1,6 +1,6 @@
 ﻿this.inherits(COMMAND);
 this.command = "buy";
-this.regex = /^(?:(\d+)\s)?(\w+)(?:\s+from\s+(.+?))?$/;
+this.regex = /^(?:(\d+)\s)?([^\s]+)(?:\s+from\s+(.+?))?$/;
 this.enter = function (me, count, objid, from) {
     var target;
     if (from) {
@@ -26,7 +26,7 @@ this.enter = function (me, count, objid, from) {
     }
     var sellitem = null;
     for (var i = 0; i < selllist.length; i++) {
-        if (selllist[i].id == objid) {
+        if (selllist[i].id == objid || selllist[i].name === objid) {
             sellitem = selllist[i];
             break;
         }

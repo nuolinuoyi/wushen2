@@ -2,7 +2,7 @@
 USER = function () {
     this.socket = null;
     this.family = FAMILIES.NONE;
-    this.max_item_count = 20;
+    this.max_item_count = 120;
     this.max_store_count = 20;
     this.money = 0;
     this.request_count = 0;

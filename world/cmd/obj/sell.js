@@ -34,6 +34,15 @@ this.enter = function (me, count, objid, to) {
         for (var i = 0; i < me.items.length; i++) {
             var item = me.items[i];
             if (!item.transable || item.is_locked) continue;
+            if (item.path === "money/gold") {
+                var mv = item.count * 100;
+                me.items.splice(i, 1);
+                sum_money += mv;
+                i--;
+                str.push("你把砂金兑成了钱。");
+                continue;
+            }
+            // 砂金本来就是钱，得也能卖，不然玩家打出来的砂金换不成铜钱，药和装备都买不了
             if (!item.grade && !item.path.startsWith("res/cao") &&
                 !item.path.startsWith("book/book") && !item.path.startsWith("res/yu")) {
                 var money = parseInt(item.count * item.value);

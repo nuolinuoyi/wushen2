@@ -23,6 +23,8 @@ module.exports = {
     saveRoles: async function (roles) {
         const dt = new Date();
         const path = __PATH.DATA + "bak/data" + dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate() + "-" + dt.getHours() + ".js";
+        // 备份目录与临时目录不一定会存在（新服第一次存档就会炸），写之前先保证目录在
+        fs_sync.mkdirSync(path.slice(0, path.lastIndexOf("/")), { recursive: true });
         const stream = fs_sync.createWriteStream(path, { flags: 'a' });
         try {
             stream.write('[');
@@ -93,6 +95,7 @@ module.exports = {
         let dt = new Date();
         var f = dt.getFullYear() + "-" + (dt.getMonth() + 1) + "-" + dt.getDate();
         let _dst = __PATH.DATA + "/temp/temp" + f + ".js";
+        await fs.mkdir(_dst.slice(0, _dst.lastIndexOf("/")), { recursive: true });
         await fs.copyFile(path, _dst);
         return fs.writeFile(path, content);
     }, readData: async function () {

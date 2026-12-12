@@ -90,6 +90,8 @@ this.loginIn = async function (user, id) {
 
 this.on_user_login = function (user) {
     user.send("欢迎登陆<HIW>MUD游戏</HIW>");
+    // 老角色的背包上限存在存档里，还是原版的 20；武录和装备都占格，20 装不下，统一抬到 120
+    if (!(user.max_item_count >= 120)) user.max_item_count = 120;
 
 
     const area = user.environment.parent;

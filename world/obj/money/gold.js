@@ -6,3 +6,6 @@ this.set({
     grade: 1,
     value: 100
 });
+
+// 允许出售：卖 all 时会把砂金兑成钱
+this.transable = true;

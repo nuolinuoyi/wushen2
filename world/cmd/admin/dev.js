@@ -4,6 +4,9 @@
 //   dev skill sword 1200 —— 直接把某门武学/武枢设到指定等级
 //   dev cap              —— 看当前修为上限
 //   dev room             —— 看当前房间路径
+//   dev room yz/dajie    —— 直接挪到某个房间（测试用，省得一路走）
+//   dev clear            —— 清空背包里非装备的东西（测试角色塞满了就用这个）
+//   dev hp 1000          —— 把气血压到指定值（试药、试回血用）
 //   dev lv 1200          —— 把主要武枢一起拉到某档
 //   dev gear 4           —— 穿上某档的四件装备
 //   dev jl               —— 重置每天的精力额度
@@ -47,7 +50,31 @@ this.enter = function (me, type, a, b) {
         return me.notify("攻 " + me.gj + " 防 " + me.fy + " 命 " + me.mz + " 闪 " + me.ds
             + " 架 " + me.zj + " 血 " + me.hp + "/" + me.max_hp + " 内力 " + me.max_mp + " 出手 " + me.gjsd + "毫秒");
     }
-    if (type === "room") return me.notify("房间 " + (me.environment ? me.environment.path : "无"));
+    if (type === "hp") {
+        var hv = parseInt(a || b || 0);
+        if (!(hv > 0)) return me.notify("dev hp <气血>");
+        me.hp = Math.min(hv, me.max_hp);
+        me.notify_hp();
+        return me.notify("气血设到 " + me.hp + "/" + me.max_hp + "。");
+    }
+    if (type === "clear") {
+        var n = 0;
+        var list = (me.items || []).slice();
+        for (var i = 0; i < list.length; i++) {
+            var it = list[i];
+            if (!it || it.is_equipment) continue;
+            me.remove_obj(it, it.count || 1);
+            n++;
+        }
+        return me.notify("清掉 " + n + " 样杂物，背包还剩 " + (me.items ? me.items.length : 0) + " / " + me.max_item_count + "。");
+    }
+    if (type === "room") {
+        if (!a) return me.notify("房间 " + (me.environment ? me.environment.path : "无"));
+        var rm = ROOM.Get(a);
+        if (!rm) return me.notify("没有这个房间：" + a);
+        me.moveto(a, me.name + "走了。", me.name + "来了。");
+        return me.notify("挪到 " + a + "。");
+    }
     if (type === "gear") {
         // 直接穿上一档的四件套，模拟该档玩家的装备水平
         if (!a) return me.notify("dev gear <阶>");
