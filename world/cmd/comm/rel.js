@@ -28,7 +28,7 @@ this.enter = function (me, type, cmd) {
         if (!home) return me.send('你还没购买住宅。');
         if (home !== 2) return me.send('你的住宅没有随从工作的地方。');
         if (target.environment && target.environment.is_fb()) {
-            return me.send(target.name + "正在副本中。");
+            return me.send(target.name + "正在墟中。");
         }
 
         if (cmd === 'diaoyu' || cmd === 'caiyao' || cmd === 'wk') {

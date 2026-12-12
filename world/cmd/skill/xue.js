@@ -41,7 +41,7 @@ this.enter = function (me, par, sk, target) {
 
 
 
-    if (me.skills[sk + "2"]) return me.notify("你已经学会了的" + skill_base.color_name + "的进阶武功，不用再学习了。");
+    if (me.skills[sk + "2"]) return me.notify("你已经学会了的" + skill_base.color_name + "的进阶武录，不用再学习了。");
     const skill_level = me.query_skill(sk, 0);
     if (skill_level === 0 && skill_base.do_learn(me) == false) return;
 
@@ -134,7 +134,7 @@ function on_check(me) {
         format_timespan(Math.floor(me.pot / speed) * 5, str);
         str.push('，潜能不足。');
     }
-    str.push('</hic>\n点击学习其他武功可添加到学习队列。');
+    str.push('</hic>\n点击学习其他武录可添加到学习队列。');
     me.send(str.join(""));
 }
 
@@ -182,7 +182,7 @@ function checkSkillCount(me, sk) {
             count++;
         }
     }
-    if (count >= 50) return me.notify_fail('你的技能数量已经达到上限(基础武功和知识类武功外的其他技能不能超过50个)。');
+    if (count >= 50) return me.notify_fail('你的技能数量已经达到上限(基础武录和知识类武录外的其他技能不能超过50个)。');
     return true;
 }
 function check_skill(me, skill, master, limit = true) {

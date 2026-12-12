@@ -94,7 +94,7 @@ const jh_fam = {
     }
 };
 const jh_fb = {
-    name: "副本",
+    name: "墟",
     type: "fb",
     items: null,
     selected_index: -1,
@@ -103,7 +103,7 @@ const jh_fb = {
     onDetail: function (data) {
         var fb = this.items[data.index];
         if (!fb) return;
-        fb.type = '副本';
+        fb.type = '墟';
         fb.desc = data.desc;
         fb.reward = data.reward;
         fb.diffs = data.diffs;
@@ -191,7 +191,7 @@ const jh_fb = {
         }
         html.push('</div>');
     },
-    fb_buttons: ['进入副本', '困难模式', '组队进入'],
+    fb_buttons: ['进入墟', '困难模式', '组队进入'],
     append_footer: function () {
         let fb = this.items[this.selected_index];
         let html = [];

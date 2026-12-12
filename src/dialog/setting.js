@@ -647,7 +647,7 @@ const setting_template = `
             </div>
             <div class="setting-item" for="show_cus">
                 <span class="title">
-                    允许其他玩家查看自己的自创武功
+                    允许其他玩家查看自己的自创武录
                 </span>
                 <span class="switch">
                     <span class="switch-button">

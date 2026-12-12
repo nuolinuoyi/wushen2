@@ -9,7 +9,7 @@ this.enter = function (me, index, diff) {
     index = parseInt(index);
     let area = AREA.FBS[index];
     if (!area || area.no_fb || !area.is_copy || !DIFFS[diff])
-        return me.send('你要看哪个副本？');
+        return me.send('你要看哪个墟？');
     index = area.fb_index;
     let key = "fb_first_" + (index + 1) + "_" + diff;
     let name = WORLD.DATA.query_temp(key);

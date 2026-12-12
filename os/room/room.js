@@ -309,7 +309,7 @@ ROOM.prototype.to_json = function () {
     if (this.is_copy_room && !this.parent.not_fb) {
         obj.commands.push({
             cmd: "cr",
-            name: "完成副本"
+            name: "清完这趟"
         });
     }
     this.json = JSON.stringify(obj);
@@ -342,7 +342,7 @@ ROOM.prototype.refresh = function (obj) {
     if (this.parent.not_fb || !this.parent.is_copy) {
         this.long_name = rmname;
     } else {
-        this.long_name = rmname + "(副本区域)";
+        this.long_name = rmname + "(墟内)";
     }
     if (obj) {
         for (var i = 0; i < this.items.length; i++) {
@@ -387,7 +387,7 @@ ROOM.prototype.create = function (file) {
             if (this.parent.not_fb) {
                 this.long_name = base_room.long_name;
             } else {
-                this.long_name = base_room.long_name + "(副本区域)";
+                this.long_name = base_room.long_name + "(墟内)";
             }
             this.create_time = Date.now();
             this.is_copy_room = true;

@@ -98,7 +98,7 @@ this.enter = function (me, arg) {
             //me.add_temp('die2', 1, 3600000 * 28);
         }
         if (area_name && is_fb) {
-            me.notify("你的副本" + area_name + "失败了。");
+            me.notify("你的墟" + area_name + "失败了。");
         }
         me.notify('{type:"die",relive:true}');
         if (me.force_skill.on_relive) {

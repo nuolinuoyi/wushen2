@@ -181,7 +181,7 @@ this.groups = [
     [
         {
             name: "<hic>扫荡符</hic>", unit: "张", path: "cash/saodang", grade: 2,
-            desc: "可以快速完成副本，前提是这个副本你已经解锁相关单人难度的扫荡模式", value: 1,
+            desc: "可以快速清完这趟，前提是这个墟你已经解锁相关单人难度的扫荡模式", value: 1,
             discount: 0.5,
             query_discount: query_age_discount,
             limit: 50, limit_time: 0, limit_key: "shp1"
@@ -215,12 +215,12 @@ this.groups = [
         {
             name: "<hio>叛师符</hio>", unit: "张", grade: 5,
             path: "cash/tuoli", value: 500,
-            desc: "重新选择你的门派，会遗忘你当前门派的武功，返还你消耗的潜能(不包括100级前的消耗)",
+            desc: "重新选择你的门派，会遗忘你当前门派的武录，返还你消耗的潜能(不包括100级前的消耗)",
             limit: 3, limit_time: 2, limit_key: "shp6"
         },
         {
             name: "<hio>变性丹</hio>", unit: "颗", grade: 5, value: 500,
-            path: "cash/bian", desc: "更改性别，会遗忘不符合性别要求的武功，返还你消耗的潜能(不包括100级前的消耗)",
+            path: "cash/bian", desc: "更改性别，会遗忘不符合性别要求的武录，返还你消耗的潜能(不包括100级前的消耗)",
             limit: 3, limit_time: 2, limit_key: "shp7",
         }
 
@@ -228,7 +228,7 @@ this.groups = [
     , [
         {
             name: "<hic>扫荡符</hic>", unit: "张", path: "cash/saodang", grade: 2,
-            desc: "可以快速完成副本，前提是这个副本你已经解锁相关单人难度的扫荡模式", value: 1
+            desc: "可以快速清完这趟，前提是这个墟你已经解锁相关单人难度的扫荡模式", value: 1
         },
         {
             name: "<hic>天师符</hic>", unit: "张", grade: 3,
@@ -253,12 +253,12 @@ this.groups = [
         {
             name: "<hio>叛师符</hio>", unit: "张", grade: 5,
             path: "cash/tuoli",
-            desc: "重新选择你的门派，会遗忘你当前门派的武功，返还你消耗的潜能(不包括100级前的消耗)",
+            desc: "重新选择你的门派，会遗忘你当前门派的武录，返还你消耗的潜能(不包括100级前的消耗)",
             value: 300
         },
         {
             name: "<hio>变性丹</hio>", unit: "颗", grade: 5,
-            path: "cash/bian", desc: "更改性别，会遗忘不符合性别要求的武功，返还你消耗的潜能(不包括100级前的消耗)",
+            path: "cash/bian", desc: "更改性别，会遗忘不符合性别要求的武录，返还你消耗的潜能(不包括100级前的消耗)",
             value: 300
         },
         {

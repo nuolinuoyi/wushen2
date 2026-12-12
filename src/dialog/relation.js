@@ -56,7 +56,7 @@ export default {
 
         if (data.st != undefined) {
             str.push("<div class='relation-item'><div class='relation-desc'>");
-            str.push("当师徒组队完成副本后将获得额外奖励，本周已完成" + data.st + "/10。", '</div>');
+            str.push("当师徒组队清完这趟后将获得额外奖励，本周已完成" + data.st + "/10。", '</div>');
             str.push("<div class='relation-cmd' cmd='team add ",
                 data.tid ?? data.shifu, "'>邀请组队</div>");
             str.push("</div>");

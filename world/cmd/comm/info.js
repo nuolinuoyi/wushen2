@@ -25,7 +25,7 @@ this.enter = function (me, tid) {
     str.push('衙门职位等级', YMTITLES[me.query_temp('ym_level', 0)],
         '，已累积', this.query_ymcount(me), '份奖励\n');
 
-    str.push('今日副本次数', me.query_temp('fb_count_day', 0), '/20', '\n');
+    str.push('今日墟次数', me.query_temp('fb_count_day', 0), '/20', '\n');
     str.push('BOSS挑战', me.query_temp('bcc', 0), '/5', '\n');
     if (me.query_temp('qingan')) {
         str.push('已经门派请安', '\n');

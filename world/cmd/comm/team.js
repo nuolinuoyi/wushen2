@@ -61,8 +61,8 @@ this.team_with = function (me, user) {
     if (!player) return me.notify("没有这个玩家，或者不在线");
     if (player.master != me.id) return me.notify(player.name + "拒绝了你的组队邀请。");
     if (player.team) return me.notify(player.name + "已加入组队，无法接受你的请求。");
-    if (me.environment.is_fb()) return me.notify("你正在副本，无法邀请别人。");
-    if (me.environment.parent.no_team) return me.notify("你正在副本，无法邀请别人。");
+    if (me.environment.is_fb()) return me.notify("你正在墟，无法邀请别人。");
+    if (me.environment.parent.no_team) return me.notify("你正在墟，无法邀请别人。");
     if (me.team) {
         if (me.team.length > 4) {
             return me.notify("你的队伍人数已满。");
@@ -87,8 +87,8 @@ this.team_add = function (me, user) {
     if (player.query_setting('no_team')) return me.notify(player.name + "目前不接受组队邀请。");
 
     if (player.team) return me.notify(player.name + "已加入组队，无法接受你的请求。");
-    if (me.environment.is_fb()) return me.notify("你正在副本，无法邀请别人。");
-    if (me.environment.parent.no_team) return me.notify("你正在副本，无法邀请别人。");
+    if (me.environment.is_fb()) return me.notify("你正在墟，无法邀请别人。");
+    if (me.environment.parent.no_team) return me.notify("你正在墟，无法邀请别人。");
     if (player.query_temp('team') == me.id) return me.notify("你已经邀请过" + player.name + "了，正在等待回应。");
 
     if (me.team) {
@@ -97,7 +97,7 @@ this.team_add = function (me, user) {
         }
         for (var i = 0; i < me.team.length; i++) {
             if (me.team[i].environment && me.team[i].environment.is_fb()) {
-                return me.notify("你的队伍已经开启副本，无法增加队员。");
+                return me.notify("你的队伍已经开启墟，无法增加队员。");
             }
         }
     }
@@ -114,10 +114,10 @@ this.team_reply = function (me, act) {
     if (act == "ok") {
         if (me.team) return me.send("你已经有队伍了。");
         if (me.environment && me.environment.parent.is_copy && !me.environment.parent.not_fb) {
-            return me.send("你目前正在副本中，无法加入队伍。");
+            return me.send("你目前正在墟中，无法加入队伍。");
         }
 
-        if (me.environment.parent.no_team) return me.notify("你正在副本，无法加入队伍。");
+        if (me.environment.parent.no_team) return me.notify("你正在墟，无法加入队伍。");
         if (!player.team) {
             //如果开始组队的玩家没有队伍就先创建个
             player.team = [];
@@ -177,7 +177,7 @@ this.team_remove = function (me, user) {
     for (var i = 1; i < tm.length; i++) {
         var player = tm[i];
         if (player.id == user) {
-            if (player.environment && player.environment.is_fb()) return me.notify(player.name + "现在正在副本区域，不能移除。");
+            if (player.environment && player.environment.is_fb()) return me.notify(player.name + "现在正在墟内，不能移除。");
             player.send("<red>你被移除出了队伍。</red>");
             player.on_teamout && player.on_teamout(me);
             player.team = null;
@@ -202,7 +202,7 @@ this.team_dismiss = function (me) {
     for (var i = 0; i < me.team.length; i++) {
         var tm = me.team[i];
         if (tm.environment.is_fb())
-            return me.notify((tm == me ? "你" : tm.name) + "现在正在副本区域，不能解散队伍。");
+            return me.notify((tm == me ? "你" : tm.name) + "现在正在墟内，不能解散队伍。");
     }
     for (var i = 0; i < me.team.length; i++) {
         var tm = me.team[i];
@@ -220,14 +220,14 @@ this.team_dismiss = function (me) {
 }
 this.team_out = function (me) {
     if (!me.team) return me.notify("你没有加入队伍。");
-    if (me.environment.is_fb()) return me.notify("你现在正在副本区域，不能离开队伍。");
+    if (me.environment.is_fb()) return me.notify("你现在正在墟内，不能离开队伍。");
     me.team_out("退出队伍");
 }
 
 function checkTeamfb(me) {
     if (me.environment && me.environment.is_fb()) {
         WORLD.COMMANDS['cr'].enter(me, 'over')
-        me.notify("<hic>你退出了队伍，自动离开副本。</hic>");
+        me.notify("<hic>你退出了队伍，自动离开墟。</hic>");
     }
 }
 

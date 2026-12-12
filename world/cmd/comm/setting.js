@@ -289,7 +289,7 @@ const setting_keys = {
     },
     'show_cus': {
         type: "Boolean",
-        desc: "允许其他玩家查看自己的自创武功"
+        desc: "允许其他玩家查看自己的自创武录"
 
     },
     'auto_pfm2': {

@@ -98,7 +98,7 @@ function on_check(me) {
         str.push('潜能不足中断');
     }
     str.push('，已消耗', this.sum_pot, '/', Math.floor(pot), '潜能。');
-    str.push('</hic>\n点击练习其他武功可添加到队列。');
+    str.push('</hic>\n点击练习其他武录可添加到队列。');
     me.send(str.join(""));
 }
 

@@ -11,16 +11,16 @@ this.enter = function (me, arg, isok) {
     if (!book || !book.path.startsWith('book/book#'))
         return me.send('你要存储什么秘籍？');
     var skill = SKILL.get(book.skill);
-    if (!skill) return me.send('没有这个武功可以存储。');
+    if (!skill) return me.send('没有这个武录可以存储。');
     if (skill.type === SKILL_TYPES.BASE) {
-        me.send('基础武功不用保存。');
+        me.send('基础武录不用保存。');
         if (this.has_base(me)) {
             me.send_commands('sbook clear', '取出已有的基础秘籍');
         }
         return;
     }
     if (!isok) {
-        me.send('将武功秘籍存储到你的书架，后续直接从书架中学习。');
+        me.send('将武录秘籍存储到你的书架，后续直接从书架中学习。');
         me.send_commands('sbook ' + arg + " ok", '确定存储');
     }
     else {
@@ -41,7 +41,7 @@ this.check_books = function (me, arg) {
     if (!skill)
         return me.send('没有这本秘籍。 ');
 
-    let desc = "一本武功秘籍，里面记载了" + skill.color_name + "的练习方法。";
+    let desc = "一本武录秘籍，里面记载了" + skill.color_name + "的练习方法。";
     var cond = skill.condition_tostring();
     if (cond) {
         desc = desc + "\n学习条件：\n" + cond;

@@ -19,7 +19,7 @@ function fb_ok(me) {
     var r = me.query_temp("teamcr");
     if (r == 1) {
         me.set_temp("teamcr", 2, 200000);
-        me.send_team("<hig>" + me.name + "同意进入副本。</hig>");
+        me.send_team("<hig>" + me.name + "同意进入墟。</hig>");
         for (var i = 0; i < me.team.length; i++) {
             if (me.team[i].query_temp("teamcr") != 2) {
                 return;
@@ -30,28 +30,28 @@ function fb_ok(me) {
     } else if (r == 2) {
         return me.notify("你已经同意了。");
     }
-    return me.notify("没有人邀请你进入副本。");
+    return me.notify("没有人邀请你进入墟。");
 }
 function fb_reject(me) {
     var r = me.query_temp("teamcr");
     if (r == 1) {
         me.remove_temp("teamcr");
-        return me.send_team("<hic>" + me.name + "拒绝进入副本。</hic>");
+        return me.send_team("<hic>" + me.name + "拒绝进入墟。</hic>");
     } else if (r == 2) {
         return me.notify("你已经同意了。");
     }
-    return me.notify("没有人邀请你进入副本。");
+    return me.notify("没有人邀请你进入墟。");
 }
 function fb_saodang(me, path, isdiff, count) {
     var fb = AREA.Get_FB(path);
     if (!fb) {
-        return me.notify("没有这个副本!");
+        return me.notify("没有这个墟!");
     }
     let next_room = ROOM.Get(fb.first);
     if (!next_room) {
         return me.notify("没有这个房间");
     }
-    if (!next_room.is_fb()) return me.notify(fb.name + "不是副本区域!");
+    if (!next_room.is_fb()) return me.notify(fb.name + "不是墟内!");
 
     var lk = fb.query_lock && fb.query_lock(me);
     if (lk) {
@@ -59,7 +59,7 @@ function fb_saodang(me, path, isdiff, count) {
             return me.notify("<wht>【" + fb.name + "】</wht>要最高一枢到 <hic>" + lk.need + "</hic> 级才进得去，你目前是 " + lk.now + " 级。");
         if (lk.kind === 'order')
             return me.notify("<wht>【" + fb.name + "】</wht>还没开。先把前面的墟走完。");
-        return me.notify("副本" + fb.name + "还没解锁!");
+        return me.notify("墟" + fb.name + "还没解锁!");
     }
 
     if (me.is_full(-10)) return me.notify("你身上东西太多了!");
@@ -67,15 +67,15 @@ function fb_saodang(me, path, isdiff, count) {
     var unlock_name = isdiff ? "fb_sao1" : "fb_sao0";
     if (area.unlock_index) {
         if (me.query_temp('fb_sao' + area.fb_index, 0) !== (isdiff ? 2 : 1))
-            return me.notify("你需要" + area.name + (isdiff ? "(困难)" : "(普通)") + "单人模式完成100%才可以扫荡副本!");
+            return me.notify("你需要" + area.name + (isdiff ? "(困难)" : "(普通)") + "单人模式完成100%才可以扫荡墟!");
     } else {
         if (area.fb_index >= (me.query_temp(unlock_name) || 0))
-            return me.notify("你需要" + area.name + (isdiff ? "(困难)" : "(普通)") + "单人模式完成100%才可以扫荡副本!");
+            return me.notify("你需要" + area.name + (isdiff ? "(困难)" : "(普通)") + "单人模式完成100%才可以扫荡墟!");
     }
 
     count = parseInt(count);
 
-    if (me.query_jingli() < area.expend) return me.notify("你的精力不够，无法扫荡副本。");
+    if (me.query_jingli() < area.expend) return me.notify("你的精力不够，无法扫荡墟。");
     var fu = me.find_obj_bypath("cash/saodang");
     if (!fu || fu.count < count) return me.notify_fail("你的扫荡符不够继续扫荡了。");
     if (count == 1) return fb_quick(me, area, isdiff);
@@ -93,14 +93,14 @@ function fb_quick(me, area, isdiff) {
 
     if (!fu || !fu.count) return me.notify_fail("你的扫荡符不够继续扫荡了。");
     if (me.query_jingli() < area.expend) {
-        me.notify("你的精力不够继续开启副本。");
+        me.notify("你的精力不够继续开启墟。");
         return false;
     }
     if (me.items.length > 204) return me.notify_fail("你背包的东西太多了。");
 
     if (area.on_quick && !area.on_quick(me)) return false;
 
-    if (me.expend_jingli(area.expend) == false) { return me.notify_fail("你的精力不够，不能开启副本。"); }
+    if (me.expend_jingli(area.expend) == false) { return me.notify_fail("你的精力不够，不能开启墟。"); }
 
 
     me.remove_obj(fu, 1);
@@ -160,9 +160,9 @@ function get_odds(drops, obj) {
     return 1;
 }
 function fb_start(me, path) {
-    if (!path) return me.notify("你要开始哪个副本？");
+    if (!path) return me.notify("你要开始哪个墟？");
     if (!me.environment) return me.notify("你不知道在哪。");
-    if (me.environment.is_fb()) return me.notify("你现在正在副本区域。");
+    if (me.environment.is_fb()) return me.notify("你现在正在墟内。");
     if (me.environment.parent.on_leave && me.environment.parent.on_leave(me) == false) return;
 
     var pars = /^(.+?)\s(\d)\s(\d+)$/.exec(path);
@@ -176,7 +176,7 @@ function fb_start(me, path) {
         var sao = parseInt(pars[3]);
         if (sao > 0) {
             if (diff_type == 2) {
-                return me.notify("组队副本不可以扫荡!");
+                return me.notify("组队墟不可以扫荡!");
             }
             return fb_saodang(me, path, diff_type == 1, sao);
         }
@@ -184,11 +184,11 @@ function fb_start(me, path) {
     }
     var fb = AREA.Get_FB(path);
     if (!fb) {
-        return me.notify("没有这个副本!");
+        return me.notify("没有这个墟!");
     }
     var next_room = ROOM.Get(fb.first);
     if (!next_room) {
-        return me.notify("没有这个副本!");
+        return me.notify("没有这个墟!");
     }
     if (fb.is_lock) {
         return me.notify("暂未开放，正在修复");
@@ -203,10 +203,10 @@ function fb_start(me, path) {
             return me.notify("你没有组队无法进入组队模式!");
     } else {
         if (me.team)
-            return me.notify("你正在队伍中，无法进入单人副本!");
+            return me.notify("你正在队伍中，无法进入单人墟!");
     }
     if (!next_room.is_copy() || !next_room.is_fb())
-        return me.notify(fb.name + "不是副本区域!");
+        return me.notify(fb.name + "不是墟内!");
 
     var lk = fb.query_lock && fb.query_lock(me);
     if (lk) {
@@ -214,7 +214,7 @@ function fb_start(me, path) {
             return me.notify("<wht>【" + fb.name + "】</wht>要最高一枢到 <hic>" + lk.need + "</hic> 级才进得去，你目前是 " + lk.now + " 级。");
         if (lk.kind === 'order')
             return me.notify("<wht>【" + fb.name + "】</wht>还没开。先把前面的墟走完。");
-        return me.notify("副本" + fb.name + "还没解锁!");
+        return me.notify("墟" + fb.name + "还没解锁!");
     }
 
 
@@ -228,24 +228,24 @@ function fb_start(me, path) {
         next_room = copy_room;
         if (me.team) {
             if (copy_room.query_temp(me, me.id) == 1) {
-                return me.notify("你已经完成副本，必须等其他队员也完成后才可以重新进入。");
+                return me.notify("你已经清完这趟，必须等其他队员也完成后才可以重新进入。");
             }
-            if (me.expend_jingli(fb.expend) == false) { return me.notify("你的精力不够，无法副本。"); }
-            //记录这个玩家进入副本的标志，防止重复进入
+            if (me.expend_jingli(fb.expend) == false) { return me.notify("你的精力不够，无法墟。"); }
+            //记录这个玩家进入墟的标志，防止重复进入
             copy_room.set_temp(me, me.id, 1);
         } else {
             if (diff_type == 2)
-                return me.notify("你需要组队才可以进入副本。");
+                return me.notify("你需要组队才可以进入墟。");
         }
     } else {
         if (me.query_jingli() < fb.expend) {
-            return me.notify("你的精力不够，不能开启副本。");
+            return me.notify("你的精力不够，不能开启墟。");
         }
-        if (me.expend_jingli(fb.expend) == false) { return me.notify("你的精力不够，不能开启副本。"); }
+        if (me.expend_jingli(fb.expend) == false) { return me.notify("你的精力不够，不能开启墟。"); }
         next_room = next_room.create_copy(team, diff_type);
 
         if (!next_room) {
-            return me.notify("副本创建失败。");
+            return me.notify("墟创建失败。");
         }
         next_room.set_temp(me, "diff", diff_type);
         if (me.team) {
@@ -253,9 +253,9 @@ function fb_start(me, path) {
             for (var i = 0; i < me.team.length; i++) {
                 var tm = me.team[i];
                 if (tm != me && tm.is_player) {
-                    tm.send("<hic>你的队友" + me.name + "已进入组队副本【"
+                    tm.send("<hic>你的队友" + me.name + "已进入组队墟【"
                         + fb.name + "】，是否进入？</hic>", true);
-                    tm.send('{type:\"cmds\",items:[{cmd:"cr ' + path + ' 2 0",name:"进入副本"}]}', true);
+                    tm.send('{type:\"cmds\",items:[{cmd:"cr ' + path + ' 2 0",name:"进入墟"}]}', true);
                 }
             }
         }
@@ -272,7 +272,7 @@ function fb_start(me, path) {
     if (me.moveto(next_room, me.name + "离开了。", me.name + "走了进来。")) {
 
         if (me.team) {
-            me.notify("<hic>你已进入组队副本，在副本中退出游戏，退出队伍，完成副本都会离开当前副本，当前队伍所有人都离开副本后才可以重新进入。</hic>");
+            me.notify("<hic>你已进入组队墟，在墟中退出游戏，退出队伍，清完这趟都会离开当前墟，当前队伍所有人都离开墟后才可以重新进入。</hic>");
 
         }
     }
@@ -293,7 +293,7 @@ function fb_over(me) {
 
     var fb = me.environment;
     var diff = fb.query_temp(me, "diff") || 0;
-    if (me.moveto(me.query_temp("enter_room"), me.name + "离开了副本。", me.name + "走了过来。") != false) {
+    if (me.moveto(me.query_temp("enter_room"), me.name + "离开了墟。", me.name + "走了过来。") != false) {
 
         if (me.team && me.environment.parent.id !== 'home') {
             for (let i = 0; i < me.team.length; i++) {
@@ -329,7 +329,7 @@ function fb_over(me) {
             } else {
                 if (unlock === fb.parent.fb_index) {
                     me.set_temp("fb", unlock + 1);
-                    me.notify("<hig>完成度100%，解锁下个副本。</hig>");
+                    me.notify("<hig>完成度100%，解锁下个墟。</hig>");
                     me.send('{type:"dialog",dialog:"jh",unlock:' + (unlock + 1) + '}');
                     is_first_k = true;
                 }
@@ -355,7 +355,7 @@ function fb_over(me) {
 
 
         } else {
-            me.notify("完成度未满100%，未能解锁下个副本。");
+            me.notify("完成度未满100%，未能解锁下个墟。");
         }
         me.add_exp(exp, pot);
         if ((!me.team || me.team[0] === me) && me.query_temp('fbbs', 0) === 1) {
@@ -380,7 +380,7 @@ function fb_over(me) {
                     if (next.query_temp("fb") >= fb.parent.fb_index) {
                         var count = me.add_temp("st_count", 1, UTIL.diff_week_time());
 
-                        me.send_team("<hic>你们师徒合力完成一次组队副本，获得额外收益，目前次数" + count + "(每周10次)。</hic>");
+                        me.send_team("<hic>你们师徒合力完成一次组队墟，获得额外收益，目前次数" + count + "(每周10次)。</hic>");
                         me.add_exp(exp * 10, pot * 10);
                         next.add_exp(exp * 10, pot * 10);
                     }
@@ -388,7 +388,7 @@ function fb_over(me) {
             }
         }
     } else {
-        me.notify("你现在还不能离开副本。");
+        me.notify("你现在还不能离开墟。");
     }
 }
 
@@ -439,8 +439,8 @@ function fb_first_check(me, fb, area, diff) {
         WORLD.DATA.set_temp("fb_index", fb.parent.fb_index);
     }
     let ss_userids = WORLD.DATA.query_temp(fb_key2, "");
-    let msg = "<hio>恭喜你完成副本" + fb_name + "的首杀！</hio>";
-    if (diff < 2) msg = "<hio>恭喜你做为" + me.family.name + "弟子首次通过了副本" + fb_name + "！</hio>";
+    let msg = "<hio>恭喜你清完这趟" + fb_name + "的首杀！</hio>";
+    if (diff < 2) msg = "<hio>恭喜你做为" + me.family.name + "弟子首次通过了墟" + fb_name + "！</hio>";
     for (var i = 0; i < teams.length; i++) {
         if (!teams[i].is_player) continue;
         teams[i].send(msg);
@@ -466,7 +466,7 @@ function fb_confirm_over(me) {
     if (p > 100) p = 100;
 
     var exp = 1200;
-    var str = ["当前副本："];
+    var str = ["当前墟："];
     str.push(area.name);
     if (exp > 0) {
         str.push("\n将获得经验：");
@@ -497,5 +497,5 @@ function fb_confirm_over(me) {
         str.push("%</hiz>\n");
     }
     me.notify(str.join(""));
-    me.send_commands("cr over", "领取奖励并离开副本");
+    me.send_commands("cr over", "领取奖励并离开墟");
 }

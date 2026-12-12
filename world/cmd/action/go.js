@@ -26,13 +26,13 @@ this.enter = function (me, dir) {
     }
     if (me.is_rash) return me.notify("你现在没办法移动。");
     if (cur_room.owner) {
-        //当前房间在副本区域
+        //当前房间在墟内
         var copyroom = next_room.query_copy(cur_room.owner);
         if (copyroom) {
             next_room = copyroom;
         } else {
             if (cur_room.is_fb()) {
-                //不能从副本直接出去
+                //不能从墟直接出去
                 return me.notify("这里不能过去。");
             }
         }
@@ -40,7 +40,7 @@ this.enter = function (me, dir) {
 
     if (me.query_temp("killer")) {
         if (next_room.is_copy() || next_room.no_fight)
-            return me.notify("你现在正在被追杀，不能进入安全区和副本区域。");
+            return me.notify("你现在正在被追杀，不能进入安全区和墟内。");
     }
     me.moveto(next_room, sendOutMessage(me, dir), sendInMessage(me), dir);
 }

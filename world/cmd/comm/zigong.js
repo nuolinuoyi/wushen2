@@ -36,7 +36,7 @@ this.enter = function (me, arg) {
 
         var str = ["<hir>你可想好了，割了可就没了！</hir>"];
         if (list.length) {
-            str.push("\n<hir>以下武功将会被遗忘：");
+            str.push("\n<hir>以下武录将会被遗忘：");
             for (var i = 0; i < list.length; i++) {
                 str.push("\n");
                 str.push(list[i].color_name);

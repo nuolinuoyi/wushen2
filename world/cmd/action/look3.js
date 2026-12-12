@@ -8,7 +8,7 @@ this.enter = function (me, index, userid) {
     if (userid.startsWith("fb_")) {
         var area_index = parseInt(userid.substr(3));
         var area = WORLD.AREAS[area_index];
-        if (!area) return me.notify("没有这个副本。");
+        if (!area) return me.notify("没有这个墟。");
         var drop_items = area.query_drop_items();
         if (!drop_items) return me.notify("没有这件装备。");
         var item = drop_items[index];

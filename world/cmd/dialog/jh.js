@@ -47,20 +47,20 @@ this.enter = function (me, type, arg, isstart) {
                     return me.notify(fb.name + "尚未解锁。");
                 }
                 if (!me.environment) return me.notify("你不知道在哪。");
-                if (me.environment.is_fb()) return me.notify("你现在正在副本区域。");
+                if (me.environment.is_fb()) return me.notify("你现在正在墟内。");
 
-                if (!fb || !fb.id) return me.notify("没有这个副本。");
+                if (!fb || !fb.id) return me.notify("没有这个墟。");
 
                 if (fb.start_room && !me.is_in(fb.start_room))
-                    return me.notify('你要进入哪个副本？');
+                    return me.notify('你要进入哪个墟？');
                 if (isstart == "start1") {
-                    //  if (me.team) return me.notify("你目前处于队伍当中，无法进入单人副本。");
+                    //  if (me.team) return me.notify("你目前处于队伍当中，无法进入单人墟。");
                     var count = me.query_temp("fbc_0_" + fb.fb_index, 0);
                     if (count) {
 
-                        me.notify("即将进入副本(" + fb.name + ")区域，已完成" + count + "次，本次副本需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
+                        me.notify("即将进入墟(" + fb.name + ")区域，已完成" + count + "次，本次墟需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
                     } else {
-                        me.notify("即将进入副本(" + fb.name + ")区域，本次副本需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
+                        me.notify("即将进入墟(" + fb.name + ")区域，本次墟需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
                     }
                     let can_sd = false;
                     if (fb.unlock_index) {
@@ -69,18 +69,18 @@ this.enter = function (me, type, arg, isstart) {
                         can_sd = me.query_temp('fb_sao0') >= index;
                     }
                     if (can_sd) {
-                        return me.send_commands('cr ' + fb.id, "进入副本", "cr " + fb.id + " 0 1", "扫荡一次",
+                        return me.send_commands('cr ' + fb.id, "进入墟", "cr " + fb.id + " 0 1", "扫荡一次",
                             "cr " + fb.id + " 0 10", "扫荡十次");
                     } else {
-                        return me.send_commands('cr ' + fb.id, "进入副本");
+                        return me.send_commands('cr ' + fb.id, "进入墟");
                     }
                 } else if (isstart == "start2") {
-                    //   if (me.team) return me.notify("你目前处于队伍当中，无法进入单人副本。");
+                    //   if (me.team) return me.notify("你目前处于队伍当中，无法进入单人墟。");
                     let count = me.query_temp("fbc_1_" + fb.fb_index, 0);
                     if (count) {
-                        me.notify("即将进入副本(" + fb.name + ")<hir>困难区域</hir>，已完成" + count + "次，本次副本需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
+                        me.notify("即将进入墟(" + fb.name + ")<hir>困难区域</hir>，已完成" + count + "次，本次墟需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
                     } else {
-                        me.notify("即将进入副本(" + fb.name + ")<hir>困难区域</hir>，本次副本需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
+                        me.notify("即将进入墟(" + fb.name + ")<hir>困难区域</hir>，本次墟需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli());
                     }
                     let can_sd = false;
                     if (fb.unlock_index) {
@@ -89,25 +89,25 @@ this.enter = function (me, type, arg, isstart) {
                         can_sd = me.query_temp('fb_sao1') >= index;
                     }
                     if (can_sd) {
-                        return me.send_commands('cr ' + fb.id + " 1 0", "进入副本", "cr " + fb.id + " 1 1",
+                        return me.send_commands('cr ' + fb.id + " 1 0", "进入墟", "cr " + fb.id + " 1 1",
                             "扫荡一次", "cr " + fb.id + " 1 10", "扫荡十次");
                     } else {
-                        return me.send_commands('cr ' + fb.id + " 1 0", "进入副本");
+                        return me.send_commands('cr ' + fb.id + " 1 0", "进入墟");
                     }
 
                 } else if (isstart == "start3") {
-                    if (!me.team) return me.notify("你目前没有在队伍当中，无法进入组队副本。");
+                    if (!me.team) return me.notify("你目前没有在队伍当中，无法进入组队墟。");
                     for (var i = 0; i < me.team.length; i++) {
                         var tm = me.team[i];
                         if (tm.environment && tm.environment.is_fb() &&
                             tm.environment.parent != fb) {
-                            return me.notify(tm.name + "现在正在副本【" + tm.environment.parent.name + "】区域，无法开启其它副本。");
+                            return me.notify(tm.name + "现在正在墟【" + tm.environment.parent.name + "】区域，无法开启其它墟。");
                         }
                     }
 
 
-                    me.send("即将组队进入副本(" + fb.name + ")区域，本次副本需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli() + "/100");
-                    return me.send_commands('cr ' + fb.id + " 2 0", "进入副本");
+                    me.send("即将组队进入墟(" + fb.name + ")区域，本次墟需要消耗" + fb.expend + "点精力。\n当前精力：" + me.query_jingli() + "/100");
+                    return me.send_commands('cr ' + fb.id + " 2 0", "进入墟");
 
                 }
 
@@ -121,7 +121,7 @@ this.enter = function (me, type, arg, isstart) {
                 if (me.team) diff = 2;
                 if (!me.isenable_area(fb)) return me.notify("未解锁区域");
 
-                if (fb.is_copy && !fb.not_fb) {//禁地类型的副本
+                if (fb.is_copy && !fb.not_fb) {//禁地类型的墟
                     this.enter_ar_fb(me, fb, diff);
                 } else {
                     if (fb.on_enter(me) == false) {
@@ -152,13 +152,13 @@ this.enter_ar_fb = function (me, fb, diff = 0) {
         me.query_temp(fb.count_key ?? ("fbc_0_" + fb.fb_index), 0);
 
     if (count) {
-        me.notify("即将进入禁地副本(" + fb.name
+        me.notify("即将进入禁地墟(" + fb.name
             + ")区域，已完成" + count +
-            "次，本次副本需要消耗<hic>" + fb.expend
+            "次，本次墟需要消耗<hic>" + fb.expend
             + "</hic>点精力。\n当前精力：" + me.query_jingli());
     } else {
-        me.notify("即将进入禁地副本(" + fb.name
-            + ")区域，本次副本需要消耗<hic>" + fb.expend
+        me.notify("即将进入禁地墟(" + fb.name
+            + ")区域，本次墟需要消耗<hic>" + fb.expend
             + "</hic>点精力。\n当前精力：" + me.query_jingli());
     }
     let can_sd = me.query_temp('fb_sao' + fb.fb_index, 0) === 1;
@@ -167,11 +167,11 @@ this.enter_ar_fb = function (me, fb, diff = 0) {
         let sd_diff = diff;
         if (sd_diff === 2) sd_diff = 0;
         return me.send_commands('cr ' + fb.id + " " + diff + " 0",
-            "进入副本", "cr " + fb.id + " " + sd_diff + " 1",
+            "进入墟", "cr " + fb.id + " " + sd_diff + " 1",
             "扫荡一次", "cr " + fb.id + " " + sd_diff + " 10", "扫荡十次");
     } else {
         return me.send_commands('cr ' + fb.id + " " + diff + " 0",
-            "进入副本");
+            "进入墟");
     }
 }
 
@@ -201,7 +201,7 @@ this.return_famdesc = function (me, index) {
     }
     var str = [];
     if (fb.skills) {
-        str.push("门派武功：\n");
+        str.push("门派武录：\n");
         for (var i = 0; i < fb.skills.length; i++) {
             str.push("<span cmd='checkskill ");
             str.push(fb.skills[i].id);
@@ -217,7 +217,7 @@ this.return_famdesc = function (me, index) {
 }
 
 this.return_areadesc = function (me, index) {
-    if (!(index >= 0 && index < this.areas.length)) return me.notify("没有这个副本。");
+    if (!(index >= 0 && index < this.areas.length)) return me.notify("没有这个墟。");
     var fb = this.areas[index];
     if (!fb) return me.notify("没有这个区域。");
     if (fb.json) return me.send(fb.json);
@@ -238,9 +238,9 @@ this.return_areadesc = function (me, index) {
 }
 
 this.return_fbdesc = function (me, index) {
-    if (!(index >= 0 && index < this.fbs.length)) return me.notify("没有这个副本。");
+    if (!(index >= 0 && index < this.fbs.length)) return me.notify("没有这个墟。");
     var fb = this.fbs[index];
-    if (!fb) return me.notify("没有这个副本。");
+    if (!fb) return me.notify("没有这个墟。");
     if (fb.json) return me.send(fb.json);;
     var obj = {};
     obj.type = "dialog";

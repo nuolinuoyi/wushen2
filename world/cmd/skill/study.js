@@ -30,24 +30,24 @@ this.study_from_books = function (me, bindex) {
         if (!user) return me.send('你没有书架。');
         books = user.books;
     }
-    if (!books) return me.send('你要学哪个武功？');
+    if (!books) return me.send('你要学哪个武录？');
     let index = parseInt(bindex);
     if (!(index >= 0 && index < books.length))
-        return me.send('你要学哪个武功？');
+        return me.send('你要学哪个武录？');
     var skill = SKILL.get(books[index]);
-    if (!skill) return me.notify("书架上没有这个武功秘籍。");
+    if (!skill) return me.notify("书架上没有这个武录秘籍。");
     var target = { color_name: skill.color_name, max_level: 100, };
     this.study_skill(me, skill, target);
 }
 
 this.study_skill = function (me, skill, target) {
-    if (skill.is_custom && !me.create_for(skill.id)) return me.notify('这是别人自创的武功，目前无法学习。');
+    if (skill.is_custom && !me.create_for(skill.id)) return me.notify('这是别人自创的武录，目前无法学习。');
 
     if (!checkSkillCount(me, skill.id)) return;
     if (!me.skills) me.skills = {};
 
 
-    if (me.skills[skill.id + "2"]) return me.notify("你已经学会了的" + skill.color_name + "的进阶武功，不用再学习了。");
+    if (me.skills[skill.id + "2"]) return me.notify("你已经学会了的" + skill.color_name + "的进阶武录，不用再学习了。");
 
     // if (skill.do_learn && skill.do_learn(me, lv) == false) return false;
 
@@ -88,7 +88,7 @@ function checkSkillCount(me, sk) {
             count++;
         }
     }
-    if (count >= 50) return me.notify_fail('你的技能数量已经达到上限(基础武功和知识类武功外的其他技能不能超过50个)。');
+    if (count >= 50) return me.notify_fail('你的技能数量已经达到上限(基础武录和知识类武录外的其他技能不能超过50个)。');
     return true;
 }
 function check_skill(me, book, skill) {
