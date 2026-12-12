@@ -20,6 +20,14 @@ this.men_base = "sword";
 this.men_skill = "mi_yi_xian";
 this.men_miname = "一线不还";
 this.men_motto = "矾楼不养闲人，也不白给字。你手上有几分火候，柜上就给你几分面子。";
+
+this.set_ask("旧事", function (me) {
+    var t = USERTASK.GET("story_fan");
+    if (!t) return me.notify("「门里的事，一时说不完。」");
+    if (t.query_state(me) === 2) return me.notify("「这一页你已经替门里写完了。」");
+    return me.notify("「门里有一件旧事，写在册子最后。你要听，就照册子上的地方去一趟。」\n" + t.query_desc(me));
+});
+
 this.on_master = function (me) {
     return me.notify_fail("掌册把手一摆：教你的是门里的东西，不是我的。");
 };
