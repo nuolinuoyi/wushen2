@@ -1,4 +1,4 @@
-﻿require("./character.js");
+require("./character.js");
 USER = function () {
     this.socket = null;
     this.family = FAMILIES.NONE;
@@ -265,7 +265,7 @@ USER.prototype.do_login = function () {
     }
     this.check_state();
 }
-var DEFAULT_ROOM = "yz/wumiao";
+var DEFAULT_ROOM = "qingwu/zhenkou";
 
 
 var SAVE_NUMPROP = ["str", "con", "dex", "int", "gender", "max_mp", "limit_mp", "exp", "pot", "kar", "per"

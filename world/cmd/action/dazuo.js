@@ -1,4 +1,4 @@
-﻿this.inherits(COMMAND);
+this.inherits(COMMAND);
 this.command = "dazuo";
 this.enter = function (me) {
     if (me.is_fighting()) return me.notify("战斗中打坐，你找死吗？");
@@ -81,13 +81,10 @@ function do_dazuo(me) {
 }
 function count_speed(me) {
 
+    let famBonus = (me.family && me.family.query_temp) ? me.family.query_temp('dazuo_per', 0) : 0;
     let exp = parseInt((me.query_skill("force") / 100 + me.query_prop("dazuo")
-        + 1 + me.con / 10) * (100 + me.family.query_temp('dazuo_per', 0)
+        + 1 + me.con / 10) * (100 + famBonus
             + WORLD.DATA.query_temp("dazuo_per", 0) + me.query_prop("dazuo_per")) / 100);
-    let prop = me.query_prop('shaolin');
-    if (prop > 0) {
-        let time = Math.floor((Date.now() - me.state.stime) / 60000);
-        exp += Math.min(time, prop);
-    }
+    if (!(exp > 0)) exp = 1;
     return exp;
 }

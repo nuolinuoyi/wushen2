@@ -20,7 +20,7 @@ this.enter = function (me, skid, par) {
     if (skill_base.type == SKILL_TYPES.KNOWLEDGE) {
         return me.notify(skill_base.color_name + "只能通过学习增加熟练度。");
     }
-    var min_level = (skill_base.lianxi_level || 100);
+    var min_level = (skill_base.lianxi_level || 1);
     if (skill.level < min_level) {
         return me.notify("你的" + skill_base.query_color_name(me) + "等级不够" + min_level + "，无法练习。");
     }

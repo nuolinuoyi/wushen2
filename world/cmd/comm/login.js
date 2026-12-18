@@ -1,4 +1,4 @@
-﻿
+
 this.inherits(COMMAND);
 this.command = "login";
 this.allow_login = true;
@@ -49,7 +49,7 @@ this.on_user_relogin = function (user, me) {
 
     if (user.state && user.state.id == "cross") {
         if (user.state.is_over || Date.now() - user.state.stime > 1800000) {
-            user.moveto(user.query_temp("enter_room") || "yz/wumiao");
+            user.moveto(user.query_temp("enter_room") || "qingwu/zhenkou");
             return true;
         } else {
             me.send("{type:'cross',sid:" + user.state.sid + ",pid:'" + user.id + "',cross_type:'" + user.state.cross_type + "'}");

@@ -1,4 +1,4 @@
-﻿this.inherits(COMMAND);
+this.inherits(COMMAND);
 this.command = "use";
 this.allow_busy = true;
 this.allow_die = true;
@@ -29,8 +29,6 @@ this.enter = function (player, objid, par) {
             return;
         }
     }
-    if (player.is_in("yz/leitai/leitai"))
-        return player.notify("擂台自动出招。");
     if (!obj.on_use) return player.notify("这个东西不能用。");
 
     if (player.is_fighting() && !obj.allow_fight) return player.notify("你正在战斗，待会再说。");

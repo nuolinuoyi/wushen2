@@ -13,9 +13,6 @@ function init_fams() {
 WORLD.on_user_quit = function (user) {
     //在玩家退出游戏时调用
     if (WORLD.is_server(user)) {
-        if (user.query_temp('pt')) {
-            WORLD.COMMANDS['party'].on_user_login(user, false);//帮派初始化
-        }
         WORLD.on_user_save(user);
     } else {
         if (user.query_temp('cross_type') == 'duizhan') {

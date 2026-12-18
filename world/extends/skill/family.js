@@ -250,25 +250,6 @@ FAMILY.prototype.battle_over = function (suc_type) {
         }
 
     }
-    if (FAMILIES.SHASHOU.query_temp('ss_target') === this.id) {
-        let sc = 0;
-        if (suc_type === 'suc') sc = 0;
-        else if (suc_type === 'fail') sc = 50;
-        else sc = this.battle_score > fam.battle_score ? 0 : 20;
-        EVENTS.remove(FAMILIES.SHASHOU.id + "_bat");
-        EVENTS.add(FAMILIES.SHASHOU.finish_event(sc, this));
-        FAMILIES.SHASHOU.remove_temp('ss_target');
-        if (sc > 0) {
-            FAMILIES.SHASHOU.add_battle_status(sc);
-            FAMILIES.SHASHOU.send("<hiy>和"
-                + this.name + "的战斗结束了，你的门派占得优势，接下来的一小时所有弟子练功效率提高" + sc + "%。</hiy>");
-        } else {
-            FAMILIES.SHASHOU.send("<hiy>和"
-                + this.name + "的战斗结束了，你的门派没有取得优势。</hiy>");
-        }
-
-
-    }
     //  console.log(this.name, "战斗结束，清理NPC：", this.npcs.length);
     if (this.battle_boss)
         this.battle_boss.destroy();

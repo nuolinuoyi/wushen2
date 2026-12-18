@@ -6,13 +6,13 @@ this.allow_die = true;
 this.regex = /^(\w+)?(?:\s+(\w+))?$/;
 this.enter = function (me, type, cmd) {
     if (type === 'marry') {
-        return me.send('解除夫妻关系，需要到扬州城的衙门找户部主簿办理。');
+        return me.send('解除夫妻关系，此事暂未开放。');
     }
     else if (type === 'st') {
         if (me.query_temp('tudi'))
-            return me.send('你的徒弟成长为宗师后自动解除关系，或者去扬州衙门办理强制解除。');
+            return me.send('你的徒弟成长为宗师后自动解除关系，或者去宗门执事处办理强制解除。');
         if (me.query_temp('shifu'))
-            return me.send('你成长为宗师后自动解除关系，或者去扬州衙门办理强制解除。');
+            return me.send('你成长为宗师后自动解除关系，或者去宗门执事处办理强制解除。');
         return me.send('你没有师父或徒弟，不用解除。');
 
     } else {
