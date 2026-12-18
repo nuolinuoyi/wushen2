@@ -1,0 +1,7 @@
+node_modules/
+data/database.db
+data/database.db-*
+data/[0-9]*/
+data/logs/
+*.log
+.DS_Store
