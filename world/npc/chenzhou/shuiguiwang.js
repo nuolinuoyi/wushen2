@@ -5,7 +5,7 @@ this.set({
     desc: "祭坛正中立着一个比寻常水鬼高出一头的影子，身上披的蓑衣早烂成一条条的，露出一身青黑发亮的皮肉。他的脖颈上勒着一截断缆，缆绳的另一头还系着一只青铜船铃，一动便叮地轻响。他没有眼珠，两只眼窝里盛着满满的水，水面微微地晃。他那面空着的石盆，此刻正一滴一滴地盛着什么。"
 });
 WORLD.XZ.monster(this, 160, "boss");
-this.skill_map(["bite", 160], ["parry", 150], ["force", 150], ["qingming_jianjue", 160, "bite"], ["qingming_tuna", 150, "force"]);
+this.skill_map(["bite", 160], ["parry", 150], ["force", 150], ["sword", 160], ["qingming_jianjue", 160, "sword"], ["qingming_tuna", 150, "force"]);
 this.on_attack_over = function (target, par, sh) {
     if (!target || target.hp <= 0) return;
     if (sh > 0 && Math.random() < 0.45) {

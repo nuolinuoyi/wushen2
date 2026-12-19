@@ -5,7 +5,7 @@ this.set({
     desc: "一团由千万点剑光凝成的灵体，立在葬剑窟的最深处。它的身形不断变化，一会儿是高冠束发的长者，一会儿是仗剑而行的少年，一会儿又是一个拄剑喘息的老卒。唯一不变的是它的眼睛——那双眼由两柄极小的剑光凝成，始终冷冷地注视着你。它的身后，无数断剑正缓缓地拔地而起，剑尖齐齐朝前。"
 });
 WORLD.XZ.monster(this, 620, "boss");
-this.skill_map(["bite", 620], ["parry", 580], ["force", 580], ["liushuang_shisanjian", 620, "bite"], ["taiwei_qingming_jing", 620, "bite"], ["taiwei_zuowang_jing", 580, "force"]);
+this.skill_map(["bite", 620], ["parry", 580], ["force", 580], ["sword", 620], ["liushuang_shisanjian", 620, "sword"], ["taiwei_qingming_jing", 620, "sword"], ["taiwei_zuowang_jing", 580, "force"]);
 this.jianyi = 0;
 this.on_begin_fight = function (target, type) {
     WORLD.XZ.buff(this, "wanzhuan_shield", "剑盾", 8000, { reflect: 0 }, "万剑残灵以残剑围身：所受伤害的反噬暂缓");

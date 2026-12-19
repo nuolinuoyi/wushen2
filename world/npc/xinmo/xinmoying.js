@@ -5,7 +5,7 @@ this.set({
     desc: "一个和你几乎一模一样的人形，只是通体笼罩在一层薄薄的灰雾里，看不清五官。它的动作总比你慢半拍，你抬手，它便迟一瞬抬手；你呼吸，它便迟一瞬呼吸。可当它抬起手里的兵刃时，那迟来的半拍却像是早已算准了你的下一招。"
 });
 WORLD.XZ.monster(this, 960, "normal");
-this.skill_map(["bite", 960], ["dodge", 920], ["parry", 920], ["force", 900], ["qingming_wentian_jian", 960, "bite"], ["taiwei_zuowang_jing", 900, "force"]);
+this.skill_map(["bite", 960], ["dodge", 920], ["parry", 920], ["force", 900], ["sword", 960], ["qingming_wentian_jian", 960, "sword"], ["taiwei_zuowang_jing", 900, "force"]);
 this.on_damage = function (from, sh) {
     if (this.hp > 0 && from && from.hp > 0 && Math.random() < 0.3) {
         // 以彼之道：偷取对方一层架势返还压制

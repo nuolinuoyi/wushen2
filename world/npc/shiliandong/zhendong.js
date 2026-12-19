@@ -5,7 +5,7 @@ this.set({
     desc: "熔岩河的对岸立着一尊一丈来高的石魁，肩宽如碾盘，一拳砸下去能把铁砧砸成一个饼。它的胸口嵌着一块老大的赤铜牌，牌上刻着一个「炼」字。几百年来，它就这么守着这一炉火，谁进来烤火，它就砸谁。"
 });
 WORLD.XZ.monster(this, 400, "boss");
-this.skill_map(["bite", 400], ["parry", 360], ["force", 350], ["duanyue_liedao", 400, "bite"], ["chiwu_liantijue", 360, "force"]);
+this.skill_map(["bite", 400], ["parry", 360], ["force", 350], ["blade", 400], ["duanyue_liedao", 400, "blade"], ["chiwu_liantijue", 360, "force"]);
 this.lava_t = 0;
 this.armor = function () {
     WORLD.XZ.buff(this, "zhenyao_armor", "石甲", 60000, { diff_sh: 35 }, "镇洞石魁的石甲：所受伤害减免 35%，须以破甲类绝招方可击碎");

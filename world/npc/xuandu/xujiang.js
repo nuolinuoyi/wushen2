@@ -5,7 +5,7 @@ this.set({
     desc: "它站在无名碑前，比常人高出一个头，身上披着当年玄都城卫的制式重甲，甲片却被墟潮蚀得只剩半边。它的脸藏在头盔的阴影里，阴影中只有一个不断张合的窟窿，窟窿里长满了密密匝匝的牙——牙缝间还卡着半截残剑。它每走一步，脚下的石板就发黑龟裂，裂缝里渗出丝丝蓝光。"
 });
 WORLD.XZ.monster(this, 990, "lord");
-this.skill_map(["bite", 990], ["parry", 950], ["force", 950], ["xueyue_wuhen", 990, "bite"], ["qingming_wentian_jian", 990, "bite"], ["taiwei_zuowang_jing", 950, "force"]);
+this.skill_map(["bite", 990], ["parry", 950], ["force", 950], ["blade", 990], ["xueyue_wuhen", 990, "blade"], ["sword", 990], ["qingming_wentian_jian", 990, "sword"], ["taiwei_zuowang_jing", 950, "force"]);
 this.tun_n = 0;
 this.on_attack_over = function (target, par, sh) {
     if (!target || target.hp <= 0) return;

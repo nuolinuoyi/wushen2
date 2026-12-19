@@ -45,7 +45,7 @@ console.log("[2] 基础武枢: " + BASE_HUBS.length + " 个应到");
 /* ---------- 3. 武学 ---------- */
 const skillIds = new Set(BASE_HUBS);
 const hubDirs = fs.readdirSync(W("world/skill")).filter(d => d !== "base");
-const gradeCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+const gradeCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 const skillName = {};
 let martials = 0;
 for (const d of hubDirs) {
@@ -56,7 +56,7 @@ for (const d of hubDirs) {
         const str = read(path.join(dir, f));
         const idM = str.match(/this\.id\s*=\s*"(\w+)"/);
         const nameM = str.match(/this\.name\s*=\s*"([^"]+)"/);
-        const gM = str.match(/^this\.grade\s*=\s*([1-5]);/m);
+        const gM = str.match(/^this\.grade\s*=\s*([1-6]);/m);
         const ceM = str.match(/this\.can_enables\s*=\s*\[([^\]]*)\]/);
         const id = idM ? idM[1] : f.replace(".js", "");
         if (!idM) err("武学缺少 this.id: " + d + "/" + f);
@@ -64,7 +64,7 @@ for (const d of hubDirs) {
         if (skillIds.has(id)) err("武学 id 重复: " + id);
         skillIds.add(id);
         skillName[id] = nameM ? nameM[1] : id;
-        if (!gM) { err("武学缺少 this.grade = [1-5]: " + id); continue; }
+        if (!gM) { err("武学缺少 this.grade = [1-6]: " + id); continue; }
         gradeCount[gM[1]]++;
         martials++;
         if (!ceM) err("武学缺少 can_enables: " + id);
@@ -75,7 +75,7 @@ for (const d of hubDirs) {
         }
         const pfmBlock = str.slice(str.indexOf("this.pfm = {"));
         const pfms = [...pfmBlock.matchAll(/^\s{4}(\w+):\s*\{\r?\n\s+name:\s*"([^"]+)"/gm)];
-        const minPfm = parseInt(gM[1]) >= 3 ? 3 : 2;
+        const minPfm = parseInt(gM[1]) >= 6 ? 4 : (parseInt(gM[1]) >= 3 ? 3 : 2);
         if (pfms.length < minPfm) err("绝招数不足(" + pfms.length + "<" + minPfm + "): " + id);
         for (const p of pfms) {
             if (!/use\s*:\s*function/.test(pfmBlock.slice(p.index, p.index + 900))) {
@@ -85,10 +85,21 @@ for (const d of hubDirs) {
         }
     }
 }
-console.log("[3] 武学: " + martials + " 本（绿" + gradeCount[1] + " 蓝" + gradeCount[2] + " 金" + gradeCount[3] + " 紫" + gradeCount[4] + " 橙" + gradeCount[5] + "）");
-if (martials !== 51) err("武学总数应为 51，实为 " + martials);
-if (gradeCount[1] !== 16 || gradeCount[2] !== 16 || gradeCount[3] !== 13 || gradeCount[4] !== 3 || gradeCount[5] !== 3)
+console.log("[3] 武学: " + martials + " 本（绿" + gradeCount[1] + " 蓝" + gradeCount[2] + " 金" + gradeCount[3] + " 紫" + gradeCount[4] + " 橙" + gradeCount[5] + " 红" + gradeCount[6] + "）");
+if (martials !== 66) err("武学总数应为 66，实为 " + martials);
+if (gradeCount[1] !== 16 || gradeCount[2] !== 20 || gradeCount[3] !== 17 || gradeCount[4] !== 6 || gradeCount[5] !== 5 || gradeCount[6] !== 2)
     err("品阶分布与设计不符: " + JSON.stringify(gradeCount));
+/* 橙品/红品必须设有参悟门槛（on_learn） */
+for (const d of hubDirs) {
+    const dir = W("world/skill/" + d);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const f of fs.readdirSync(dir)) {
+        if (!f.endsWith(".js")) continue;
+        const str = read(path.join(dir, f));
+        const g = parseInt((str.match(/^this\.grade\s*=\s*([1-6]);/m) || [0, 0])[1]);
+        if (g >= 5 && !/this\.on_learn\s*=\s*function/.test(str)) err("橙/红品武学缺少参悟门槛 on_learn: " + f);
+    }
+}
 
 /* ---------- 4. 副本索引与区域 ---------- */
 const jh = read(W("world/cmd/dialog/jh.js"));
@@ -258,7 +269,7 @@ for (const p of walk(W("world/obj/eq"))) {
 
 /* ---------- 10. 关键文件 ---------- */
 for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world/cmd/extend/jinjie.js",
-    "world/task/main.js", "world/task/tupo.js", "world/task/daily.js", "world/extends/xz.js", "world/extends/game.js",
+    "world/task/main.js", "world/task/main2.js", "world/task/tupo.js", "world/task/daily.js", "world/extends/xz.js", "world/extends/game.js",
     "world/area/map/tupo.js", "world/map/tupo/tai.js", "world/npc/tupo/xinmo.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
@@ -267,6 +278,42 @@ for (const f of ["tupo", "wudao", "jinjie"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
+}
+
+/* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */
+{
+    const ceMap = {};
+    for (const d of hubDirs) {
+        const dir = W("world/skill/" + d);
+        if (!fs.statSync(dir).isDirectory()) continue;
+        for (const f of fs.readdirSync(dir)) {
+            if (!f.endsWith(".js")) continue;
+            const str = read(path.join(dir, f));
+            const idM = str.match(/this\.id\s*=\s*["'](\w+)["']/);
+            const ceM = str.match(/this\.can_enables\s*=\s*\[([^\]]*)\]/);
+            if (idM && ceM) ceMap[idM[1]] = ceM[1].split(",").map(x => x.trim().replace(/["']/g, "")).filter(Boolean);
+        }
+    }
+    for (const p of walk(W("world/npc"))) {
+        const str = read(p);
+        const m = str.match(/this\.skill_map\(([^\n]*)\);/);
+        if (!m) continue;
+        const declared = new Set();
+        let idx = 0;
+        for (const im of m[1].matchAll(/\[([^\]]*)\]/g)) {
+            idx++;
+            const parts = im[1].split(",").map(x => x.trim().replace(/^["']|["']$/g, ""));
+            const sid = parts[0];
+            const hub = parts.length > 2 ? parts[2] : null;
+            if (sid && !ceMap[sid] && !BASE_HUBS.includes(sid)) err("NPC " + rel(p) + " skill_map 引用了不存在的武学: " + sid);
+            if (hub) {
+                if (!declared.has(hub)) err("NPC " + rel(p) + " skill_map 第" + idx + "项「" + sid + "」挂载到 " + hub + "，但该武枢未在前面声明（加载时会抛错）");
+                else if (ceMap[sid] && !ceMap[sid].includes(hub)) err("NPC " + rel(p) + " skill_map「" + sid + "」挂载到 " + hub + "，但该武学只能挂在 " + ceMap[sid].join("/") + " 上");
+            }
+            declared.add(sid);
+        }
+    }
+    console.log("[11] NPC skill_map 挂载检查完毕");
 }
 
 /* ---------- 输出 ---------- */

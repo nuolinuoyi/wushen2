@@ -5,7 +5,7 @@ this.set({
     desc: "披黑斗篷的男人转过身来，脸上有一道从眉骨划到下颌的旧疤，疤肉被海风吹得发亮。他的斗篷下摆用铜钉缀着几块鱼骨，走动时叮叮相碰。他左手握着一只鹿皮囊，囊口露着半截发青的镖尾；右手按在刀柄上，那把刀的刀鞘上刻满了细密的水纹，是当年某艘商船的船礼。"
 });
 WORLD.XZ.monster(this, 520, "boss");
-this.skill_map(["bite", 520], ["parry", 480], ["force", 480], ["dodge", 480], ["duanyue_liedao", 520, "bite"], ["canyue_kuaidao", 520, "bite"], ["chiwu_liantijue", 480, "force"]);
+this.skill_map(["bite", 520], ["parry", 480], ["force", 480], ["dodge", 480], ["blade", 520], ["duanyue_liedao", 520, "blade"], ["canyue_kuaidao", 520, "blade"], ["chiwu_liantijue", 480, "force"]);
 this.dart_n = 0;
 this.on_attack_over = function (target, par, sh) {
     if (!target || target.hp <= 0) return;

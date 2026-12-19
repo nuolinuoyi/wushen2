@@ -3,6 +3,13 @@ this.inherits(SKILL);
 this.id = "taiwei_wenxin_pian";
 this.name = "太微坐忘·问心篇";
 this.grade = 5;
+this.on_learn = function (me) {
+    if (!me.query_temp("tupo_ok_900")) {
+        me.notify("<hir>你翻开秘籍，纸页上的字迹被一层薄霜似的微光盖着，怎么也看不真切。书脊上压着一行小字：「九叩未过，此卷不启。」</hir>");
+        return false;
+    }
+    return true;
+};
 this.can_enables = ["force"];
 this.lianxi_level = 1;
 this.force_rad = 1.0;

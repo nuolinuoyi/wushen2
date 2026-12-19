@@ -5,7 +5,7 @@ this.set({
     desc: "塔顶那团被铁链锁着的东西终于抬起了头——它生着三颗脑袋。左边那颗覆着青鳞，闭目养神；右边那颗鳞色赤红，信子吞吐不休；正中那颗最大，额生独角，一双竖瞳冷冷地俯视着石台。三条脖子共着一具身躯，铁链穿过它们交会的肩胛，每挣一下，整座塔都跟着晃。"
 });
 WORLD.XZ.monster(this, 780, "boss");
-this.skill_map(["bite", 780], ["parry", 740], ["dodge", 740], ["force", 720], ["lieyun_chuanxiao", 780, "bite"], ["qingming_wentian_jian", 780, "bite"], ["jiuyou_shitian", 780, "bite"], ["taiwei_zuowang_jing", 720, "force"]);
+this.skill_map(["bite", 780], ["parry", 740], ["dodge", 740], ["force", 720], ["staff", 780], ["lieyun_chuanxiao", 780, "staff"], ["sword", 780], ["qingming_wentian_jian", 780, "sword"], ["jiuyou_shitian", 780, "bite"], ["taiwei_zuowang_jing", 720, "force"]);
 this.heads = { qing: 1, chi: 1, zhong: 1 };
 this.on_begin_fight = function () {
     this.send_room("<hiz>三首妖蛟的三颗头同时转了过来：青首主守，赤首主攻，中首主势——击破每一颗头，它的攻势就会弱一分！</hiz>");

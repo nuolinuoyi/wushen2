@@ -5,7 +5,7 @@ this.set({
     desc: "一个精瘦的水匪，半跪在木栏后头，肩上架着一具上了弦的铜弩。弩臂上缠着防潮的鱼皮，弩槽里那支箭的箭镞抹着一层暗青色的东西。他眯起一只眼，嘴里低低数着数，数到三便扣下扳机。"
 });
 WORLD.XZ.monster(this, 480, "normal");
-this.skill_map(["bite", 480], ["dodge", 450], ["lieyun_chuanxiao", 480, "bite"]);
+this.skill_map(["bite", 480], ["dodge", 450], ["staff", 480], ["lieyun_chuanxiao", 480, "staff"]);
 this.on_attack_over = function (target, par, sh) {
     if (target && target.hp > 0 && sh > 0 && Math.random() < 0.25) {
         WORLD.XZ.debuff(target, "posun", "破甲", 5000, { fy_per: -12 }, "被弩箭射中甲缝：防御下降 12%");

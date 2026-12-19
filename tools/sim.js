@@ -309,10 +309,69 @@ class FakeSocket {
     check("除墟令缴令领赏（玄晶/灵石入账，计数+1）", me.query_temp("daily_cnt", 0) === 1 && (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count > xj0 && me.money >= m0,
         "cnt=" + me.query_temp("daily_cnt", 0) + " xj " + xj0 + "→" + (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count);
 
+    /* ---------- 11. v0.2 凝真卷（1000–2000） ---------- */
+    check("心魔劫通关后解锁 v0.2 入口（temp.fb≥12）", me.query_temp("fb", 0) >= 12, "fb=" + me.query_temp("fb", 0));
+    let tk2 = sendStr("tasks");
+    check("任务栏出现第二卷「凝真卷」", /凝真卷（1\/13）/.test(tk2));
+    const plan2 = [
+        { step: 1, tupo: 1000 },
+        { step: 2, fb: "yujie", needLv: 1000 },
+        { step: 3, tupo: 1100 },
+        { step: 4, fb: "xiyuan", needLv: 1150 },
+        { step: 5, tupo: 1300 },
+        { step: 6, fb: "bishui", needLv: 1300 },
+        { step: 7, tupo: 1500 },
+        { step: 8, fb: "guanxing", needLv: 1450 },
+        { step: 9, tupo: 1700 },
+        { step: 10, fb: "huozhong", needLv: 1600 },
+        { step: 11, tupo: 1900 },
+        { step: 12, fb: "wentianlu", needLv: 1800 },
+        { step: 13, tupo: 2000 }
+    ];
+    for (const p of plan2) {
+        if (p.fb) {
+            if (me.level < p.needLv) { me.level = p.needLv; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp; }
+            const rr = await walkFB(p.fb, 0);
+            check("副本「" + (AREA.Get_FB(p.fb) || {}).name + "」通关（" + p.fb + "）", rr.ok && !!me.query_temp("fbclear_" + p.fb), "killed=" + rr.killed);
+        } else {
+            if (me.level < p.tupo) { me.level = p.tupo; me.recount(); }
+            me.moveto("qingwu/kouxuantai"); await sleep(40);
+            me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+            await cmd("tupo"); await sleep(80);
+            let w = 0;
+            for (let i = 0; i < 6; i++) {
+                const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+                if (!mobs.length) break;
+                for (const m of mobs) { w++; m.hp = 0; try { m.die(me); } catch (e) { } }
+                await sleep(120);
+            }
+            check("问心试炼 " + p.tupo + " 级通过", w >= 3 && !!me.query_temp("tupo_ok_" + p.tupo), "波数=" + w);
+        }
+        const before = me.query_temp("main2_step", 1);
+        await cmd("task main2 fin");
+        const after = me.query_temp("main2_step", 1);
+        check("凝真卷第" + p.step + "步收取（main2_step " + before + "→" + after + "）", after === before + 1);
+    }
+    check("凝真卷 13 步全部完成 + 称号「问鼎者」", me.query_temp("main2_step") === 14 && me.query_title && me.query_title("main2") === "问鼎者", "title=" + (me.query_title && me.query_title("main2")));
+    /* 橙/红品参悟门槛 */
+    const fakeNew = { query_temp: () => 0, query_skill: () => 0, notify: () => { }, notify_fail: () => { } };
+    check("橙品门槛：未过问心 1500 不可参悟（大梦斩愁刀/覆海翻天掌）",
+        SKILL.get("dameng_zhanchou_dao").do_learn(fakeNew) === false && SKILL.get("fuhai_fantian_zhang").do_learn(fakeNew) === false);
+    check("红品门槛：未过问心 2000 不可参悟、武枢火候不足亦不可参悟",
+        SKILL.get("zhoutian_xingyun_jian").do_learn(fakeNew) === false && SKILL.get("jieyu_buzhou_jing").do_learn(fakeNew) === false);
+    me.set_skill("sword", 700);
+    check("红品：剑枢不足 1500 层即便过了 2000 问心也不可参悟",
+        SKILL.get("zhoutian_xingyun_jian").do_learn(me) === false);
+    me.set_skill("sword", 1600);
+    me.set_skill("force", 1600);
+    check("红品：问心 2000 + 对应武枢 1500 层，可参悟《周天星陨剑典》《劫余不周经》",
+        SKILL.get("zhoutian_xingyun_jian").do_learn(me) && SKILL.get("jieyu_buzhou_jing").do_learn(me));
+    check("v0.2 新副本共 6 个均有通关标记", ["yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu"].every(id => !!me.query_temp("fbclear_" + id)));
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.1 实机闭环成立。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.2 实机闭环成立。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

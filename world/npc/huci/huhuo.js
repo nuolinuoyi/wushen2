@@ -5,7 +5,7 @@ this.set({
     desc: "一团悬在半空的幽绿火苗，下面拖着一截细细的、像是尾巴的火舌。它飘得很慢，火苗却忽明忽暗地颤，凑近了能闻到一股冷冽的脂粉香，香里又夹着一丝焦味。"
 });
 WORLD.XZ.monster(this, 230, "normal");
-this.skill_map(["bite", 230], ["dodge", 200], ["qingming_jianlan", 230, "bite"]);
+this.skill_map(["bite", 230], ["dodge", 200], ["sword", 230], ["qingming_jianlan", 230, "sword"]);
 this.on_damage = function (from, sh) {
     if (this.hp > 0 && from && from.hp > 0 && Math.random() < 0.25) {
         WORLD.COMBAT.dot(from, this, { id: "huhuo_burn", name: "狐火灼", dmg: Math.round(this.gj * 0.45), count: 2, every: 5000, desc: "狐火附在衣上，每隔一息灼烧一次" });

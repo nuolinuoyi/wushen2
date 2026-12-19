@@ -5,7 +5,7 @@ this.set({
     desc: "一条碗口粗的蛟自阴影里探出半身，鳞片是暗青色的，每一片鳞的边沿都泛着湿冷的青光。它的头顶生着两只短短的角，角根处锁着一圈早已勒进肉里的铁环——那是当年镇塔时套上的。它吐着信子，喉间滚过一声压抑的低吟。"
 });
 WORLD.XZ.monster(this, 700, "normal");
-this.skill_map(["bite", 700], ["dodge", 670], ["force", 650], ["lieyun_chuanxiao", 700, "bite"], ["qingming_tuna", 650, "force"]);
+this.skill_map(["bite", 700], ["dodge", 670], ["force", 650], ["staff", 700], ["lieyun_chuanxiao", 700, "staff"], ["qingming_tuna", 650, "force"]);
 this.on_attack_over = function (target, par, sh) {
     if (target && target.hp > 0 && sh > 0 && Math.random() < 0.25) {
         WORLD.XZ.debuff(target, "jiao_chan", "蛟缠", 6000, { ds_per: -10 }, "被妖蛟的尾缠住腿：躲闪下降 10%");

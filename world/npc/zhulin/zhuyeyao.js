@@ -5,7 +5,7 @@ this.set({
     desc: "一团人形的绿影，由无数片湿漉漉的竹叶叠成，叶尖挂着水珠，走一步就簌簌落下几片。它没有脸，只有两片叶脉交错的竹叶，凑在一起像一双眼睛。"
 });
 WORLD.XZ.monster(this, 40, "normal");
-this.skill_map(["bite", 40], ["dodge", 30], ["qingming_jianjue", 40, "bite"]);
+this.skill_map(["bite", 40], ["dodge", 30], ["sword", 40], ["qingming_jianjue", 40, "sword"]);
 this.set_drop(
     { obj: "res/qingzhu_xin", min: 1, max: 1, odds: 1800 },
     { obj: "cash/saodang", min: 1, max: 1, odds: 150 },

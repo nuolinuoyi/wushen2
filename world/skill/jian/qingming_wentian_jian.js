@@ -3,6 +3,13 @@ this.inherits(SKILL);
 this.id = "qingming_wentian_jian";
 this.name = "青冥·问天一剑";
 this.grade = 5;
+this.on_learn = function (me) {
+    if (!me.query_temp("tupo_ok_900")) {
+        me.notify("<hir>你翻开秘籍，纸页上的字迹被一层薄霜似的微光盖着，怎么也看不真切。书脊上压着一行小字：「九叩未过，此卷不启。」</hir>");
+        return false;
+    }
+    return true;
+};
 this.can_enables = ["sword"];
 this.lianxi_level = 1;
 this.desc = "太微观最高剑经，非入道者不可传。九层剑意既是养剑的资粮，也是离手时那一问的底气——问天，问地，问敌手可敢接这一剑。";

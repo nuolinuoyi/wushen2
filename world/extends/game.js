@@ -12,8 +12,8 @@
     const STAGE_COLOR = ["wht", "hig", "hic", "hiy", "hiz", "hio", "ord"];
 
     const BAL = WORLD.BAL = {
-        MAX_LEVEL: 1000,          // v0.1 上限；扩档时增加并把下方 STAGE 表补齐
-        MAX_SKILL_LEVEL: 1000,
+        MAX_LEVEL: 2000,          // v0.2 上限（凝真卷）；扩档时增加并把下方 STAGE 表补齐
+        MAX_SKILL_LEVEL: 2000,
         STAGES, GRADE_NAME, GRADE_COLOR,
         // 战力基准 P(L) = (1+L/100)^2.4
         power(level) { return Math.pow(1 + Math.max(0, level) / 100, 2.4); },
@@ -70,11 +70,11 @@
         diffExpMul: 1.6,
         multiExpMul: 1.2,
         // 进阶消耗（悟道石）
-        jinjieCost: { 2: 5, 3: 12, 4: 25, 5: 40 },
-        jinjieLevel: { 2: 200, 3: 400, 4: 650, 5: 850 },
+        jinjieCost: { 2: 5, 3: 12, 4: 25, 5: 40, 6: 60 },
+        jinjieLevel: { 2: 200, 3: 400, 4: 650, 5: 850, 6: 1500 },
         jinjieSkillLv: 600,
         // 突破节点
-        tupoNodes: [100, 300, 500, 700, 900, 1000],
+        tupoNodes: [100, 300, 500, 700, 900, 1000, 1100, 1300, 1500, 1700, 1900, 2000],
         wudaoNames: { feng: "锋", gu: "固", ji: "疾", ming: "明", yan: "衍" }
     };
 

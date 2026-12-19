@@ -5,7 +5,7 @@ this.set({
     desc: "一具半人高的纸扎人偶，白纸糊的脸，朱砂点的腮，身上穿着一件纸剪的红袄。它的关节处用细竹篾撑着，走起路来一扭一扭，纸衣沙沙地响。它的嘴角用墨描着一个固定的笑，看久了会觉得那笑在慢慢加深。"
 });
 WORLD.XZ.monster(this, 240, "normal");
-this.skill_map(["bite", 240], ["parry", 210], ["qingming_jianlan", 240, "bite"]);
+this.skill_map(["bite", 240], ["parry", 210], ["sword", 240], ["qingming_jianlan", 240, "sword"]);
 this.on_damage = function (from, sh) {
     if (this.hp > 0 && sh > 0 && !this.zhi_done) {
         this.zhi_done = true;

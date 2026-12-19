@@ -5,7 +5,7 @@ this.set({
     desc: "一具用旧剑铸成的傀儡，浑身由废剑的断片拼成，缝隙里填着暗色的铁锈。它的双臂就是两柄阔剑，剑尖拖在地上，一路划出深深的沟痕。它行走时浑身的剑片互相摩擦，发出令人牙酸的声响。"
 });
 WORLD.XZ.monster(this, 570, "normal");
-this.skill_map(["bite", 570], ["parry", 540], ["qingming_jianjue", 570, "bite"]);
+this.skill_map(["bite", 570], ["parry", 540], ["sword", 570], ["qingming_jianjue", 570, "sword"]);
 this.on_attack_over = function (target, par, sh) {
     if (target && target.hp > 0 && sh > 0 && Math.random() < 0.22) {
         WORLD.XZ.debuff(target, "jiankui_po", "锉骨", 5000, { ds_per: -10 }, "被剑傀的剑片擦过膝骨：躲闪下降 10%");

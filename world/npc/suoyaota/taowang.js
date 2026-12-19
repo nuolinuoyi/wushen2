@@ -5,7 +5,7 @@ this.set({
     desc: "那是一头几乎有塔身宽的妖物，通体覆着漆黑的鳞甲，甲缝里渗着幽绿的妖火。它的双肩被两条断塔锁链洞穿，链头坠在石台上，每动一下都拖出长长的刺响。它的脸似人非人，眉骨上横着一道旧疤，那是当年玄都修士镇塔时留下的。它望着你，忽然笑了——那笑里有三百年被锁在塔顶的恨。"
 });
 WORLD.XZ.monster(this, 820, "lord");
-this.skill_map(["bite", 820], ["parry", 780], ["dodge", 780], ["force", 760], ["taotie_tuntian_shi", 820, "bite"], ["jiuyou_shitian", 820, "bite"], ["lieyun_qiangfa", 800, "bite"], ["jiuyou_wuying_shen", 780, "dodge"]);
+this.skill_map(["bite", 820], ["parry", 780], ["dodge", 780], ["force", 760], ["taotie_tuntian_shi", 820, "bite"], ["jiuyou_shitian", 820, "bite"], ["staff", 800], ["lieyun_qiangfa", 800, "staff"], ["jiuyou_wuying_shen", 780, "dodge"]);
 this.phase = 1;
 this.on_begin_fight = function () {
     this.send_room("<hir>镇塔妖王锁链一振，整座塔顶都在它脚下簌簌发抖！</hir>");

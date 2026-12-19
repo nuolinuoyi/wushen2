@@ -5,7 +5,7 @@ this.set({
     desc: "它终于停下了脚步，云雾散去，露出一张你熟悉到心惊的脸。它的兵刃、它的气息、它立在云上的姿态，全都是你一路走来的样子——只是它的眼睛里没有犹豫。它抬起兵刃，声音平静得像是从你自己喉咙里发出来的：「我替你走完剩下的路。」"
 });
 WORLD.XZ.monster(this, 1000, "lord");
-this.skill_map(["bite", 1000], ["parry", 960], ["dodge", 960], ["force", 960], ["qingming_wentian_jian", 1000, "bite"], ["liushuang_shisanjian", 1000, "bite"], ["taiwei_zuowang_jing", 960, "force"]);
+this.skill_map(["bite", 1000], ["parry", 960], ["dodge", 960], ["force", 960], ["sword", 1000], ["qingming_wentian_jian", 1000, "sword"], ["liushuang_shisanjian", 1000, "sword"], ["taiwei_zuowang_jing", 960, "force"]);
 this.phase = 1;
 this.on_begin_fight = function () {
     this.send_room("<hio>心魔抬手，一柄与你的兵刃一模一样的虚影凝在它掌心——它用的是剑，你的剑。</hio>");

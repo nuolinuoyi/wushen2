@@ -5,7 +5,7 @@ this.set({
     desc: "石室里的那尊披甲俑原来是活的。甲片下的身躯早已冻成了青黑色，唯有那双眼睛还在头盔的阴影里亮着，蓝得像两口深井。他手中那杆长戟的戟刃上，冻着几缕没化尽的白雾，像是从多年前那个雪夜一直飘到现在。他缓缓抬起戟，戟尖在石地上划出一道长长的白痕。"
 });
 WORLD.XZ.monster(this, 900, "boss");
-this.skill_map(["bite", 900], ["parry", 860], ["force", 860], ["hantian_zhang", 900, "bite"], ["chiwu_bumieshen", 860, "force"], ["chiwu_fenxuejing", 860, "force"]);
+this.skill_map(["bite", 900], ["parry", 860], ["force", 860], ["unarmed", 900], ["hantian_zhang", 900, "unarmed"], ["chiwu_bumieshen", 860, "force"], ["chiwu_fenxuejing", 860, "force"]);
 this.ji_n = 0;
 this.on_begin_fight = function () {
     WORLD.XZ.buff(this, "han_jia", "寒甲", 999999, { diff_sh: 25 }, "霜骸将军的寒甲：受到伤害减免 25%");

@@ -5,7 +5,7 @@ this.set({
     desc: "一具由旧书案木料拼成的人形傀儡，关节处用毛笔杆代替轴承，走一步便发出咯吱咯吱的轻响。它的右手握着一支与人同高的秃笔，笔毫早已磨平，笔尖却凝着一层浓墨，每写下一笔，空气里就多出一个悬空的黑字。"
 });
 WORLD.XZ.monster(this, 700, "normal");
-this.skill_map(["bite", 700], ["parry", 660], ["wanjuan_shubi", 700, "bite"]);
+this.skill_map(["bite", 700], ["parry", 660], ["wanjuan_shubi", 700, "parry"]);
 this.on_attack_over = function (target, par, sh) {
     if (target && target.hp > 0 && sh > 0 && Math.random() < 0.3) {
         let n = 0;

@@ -5,7 +5,7 @@ this.set({
     desc: "一具泡得发涨的高大身形，肩上还搭着当年扛货用的粗麻肩带，肩带深深勒进了肉里。他的皮肤被水泡成了青白色，手指却死死攥着一根船桅断下来的粗木，木头上还钉着生锈的铁钉。他不吼也不叫，只是闷着头，一步一步朝你压过来。"
 });
 WORLD.XZ.monster(this, 140, "normal");
-this.skill_map(["bite", 140], ["parry", 120], ["force", 120], ["qingming_jianjue", 140, "bite"]);
+this.skill_map(["bite", 140], ["parry", 120], ["force", 120], ["sword", 140], ["qingming_jianjue", 140, "sword"]);
 this.on_attack_over = function (target, par, sh) {
     if (sh > 0 && target.hp > 0 && Math.random() < 0.18 && target.force_skill) {
         WORLD.XZ.debuff(target, "chenzhong", "沉身", 6000, { ds_per: -8 }, "肩上如压沉木：躲闪下降 8%");

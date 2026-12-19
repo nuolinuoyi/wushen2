@@ -5,7 +5,7 @@ this.set({
     desc: "一个穿着洗得发白的幽泉教服的男人，教服左胸的「幽」字被人用刀划去，留下一道歪斜的疤。他脸色蜡黄，两只眼睛却亮得吓人，嘴里念念有词，翻来覆去只一句：「莲子熟了，莲子熟了……」"
 });
 WORLD.XZ.monster(this, 780, "normal");
-this.skill_map(["bite", 780], ["parry", 740], ["huxiao_shihun", 780, "bite"], ["langbei_shifa", 780, "parry"]);
+this.skill_map(["bite", 780], ["parry", 740], ["huxiao_shihun", 780, "bite"], ["langbei_shifa", 780, "bite"]);
 this.on_damage = function (from, sh) {
     if (this.hp > 0 && this.hp <= this.max_hp * 0.5 && !this.pan && this.environment) {
         this.pan = true;

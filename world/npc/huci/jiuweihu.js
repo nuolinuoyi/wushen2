@@ -5,7 +5,7 @@ this.set({
     desc: "它看起来只是一只幼狐，白得像是从雪里剜出来的一团。可它的身后铺着九条尾巴，每条尾巴尖上都燃着一簇绿火，九簇火一齐明灭，把整间阁楼映得忽青忽白。它抬起脸，一双眼睛弯成月牙，竟像是在笑。这笑不是对着你，是对着你身后某个你看不见的东西。"
 });
 WORLD.XZ.monster(this, 290, "boss");
-this.skill_map(["bite", 290], ["dodge", 260], ["parry", 260], ["force", 250], ["qingming_jianlan", 290, "bite"], ["qingluan_chengfeng", 260, "dodge"], ["qingming_tuna", 250, "force"]);
+this.skill_map(["bite", 290], ["dodge", 260], ["parry", 260], ["force", 250], ["sword", 290], ["qingming_jianlan", 290, "sword"], ["qingluan_chengfeng", 260, "dodge"], ["qingming_tuna", 250, "force"]);
 this.tail_count = 0;
 this.on_attack_over = function (target, par, sh) {
     if (!target || target.hp <= 0) return;

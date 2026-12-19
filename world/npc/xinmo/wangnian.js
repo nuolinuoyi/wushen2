@@ -5,7 +5,7 @@ this.set({
     desc: "一个披着华服的人影，衣袂曳地，周身的云气都为它让开一条路。它的脸上一直挂着一种笃定的笑，那笑让你觉得荒谬——又让你隐隐有些羡慕。它抬手一指，指尖所指处，云气自动凝成一条金光大道，道的尽头隐约有万丈霞光。"
 });
 WORLD.XZ.monster(this, 980, "normal");
-this.skill_map(["bite", 980], ["parry", 940], ["force", 940], ["qingming_wentian_jian", 980, "bite"], ["taiwei_wenxin_pian", 940, "force"]);
+this.skill_map(["bite", 980], ["parry", 940], ["force", 940], ["sword", 980], ["qingming_wentian_jian", 980, "sword"], ["taiwei_wenxin_pian", 940, "force"]);
 this.on_attack_over = function (target, par, sh) {
     if (target && target.hp > 0 && sh > 0 && Math.random() < 0.35) {
         target.add_status({ id: "wangnian", name: "妄念", duration: 6000, downside: true, no_diff: true, override: 2, desc: "被妄念所惑：无法凝聚心神施展绝招" });

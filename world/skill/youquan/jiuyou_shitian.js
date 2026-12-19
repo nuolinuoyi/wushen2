@@ -3,6 +3,13 @@ this.inherits(SKILL);
 this.id = "jiuyou_shitian";
 this.name = "九幽噬天";
 this.grade = 5;
+this.on_learn = function (me) {
+    if (!me.query_temp("tupo_ok_900")) {
+        me.notify("<hir>你翻开这本黑皮典籍，书页间渗出丝丝凉气，怎么翻都停在第一页。页眉上压着一行小字：「九叩未过，此卷不启。」</hir>");
+        return false;
+    }
+    return true;
+};
 this.can_enables = ["bite", "unarmed"];
 this.lianxi_level = 1;
 this.desc = "幽泉教镇教之典，非教主不得传。传说修到此典者，可将一身贪念尽数化作一头九幽凶兽的虚影，一口吞下对手半条命；「万魂一噬」更是群战之噩梦；而「不朽」二字，是这门噬法留给修行者最后的慈悲。";

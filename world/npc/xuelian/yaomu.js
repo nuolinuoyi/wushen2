@@ -5,7 +5,7 @@ this.set({
     desc: "她躺在莲瓣铺成的软榻上，身段像是用千万条莲茎细细织就的，皮肤泛着湿润的暗红。她的面孔是一朵倒开的血莲，莲瓣一层层地舒着，花心里那两只眼睛缓缓睁开时，带着一种极缓慢的、近乎慈悲的倦意。她抬手掩唇，指尖滴下的露水落在血池里，池中便开出一圈新的莲。"
 });
 WORLD.XZ.monster(this, 800, "boss");
-this.skill_map(["bite", 800], ["parry", 760], ["dodge", 760], ["force", 750], ["youquan_shihun_zhua", 800, "bite"], ["huxiao_shihun", 800, "bite"], ["taotie_tuntian_shi", 760, "parry"]);
+this.skill_map(["bite", 800], ["parry", 760], ["dodge", 760], ["force", 750], ["unarmed", 800], ["youquan_shihun_zhua", 800, "unarmed"], ["huxiao_shihun", 800, "bite"], ["taotie_tuntian_shi", 760, "bite"]);
 this.on_begin_fight = function () {
     WORLD.XZ.buff(this, "lianxin", "莲心不灭", 999999, { recover_per: 0 }, "莲心未毁：血莲妖母每回合自行回复气血，须先以绝招/技能伤害击破莲心（累计 3 次命中莲心）方可阻断");
     this.lianxin_hits = 0;

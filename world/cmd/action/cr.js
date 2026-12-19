@@ -300,6 +300,11 @@ function fb_over(me) {
         var unlock = me.query_temp("fb", 0);
         if (p >= 100) {
             me.set_temp("fbclear_" + (fb.parent.id || ""), 1);
+            if (fb.parent.next_unlock && me.query_temp("fb", 0) < fb.parent.next_unlock) {
+                me.set_temp("fb", fb.parent.next_unlock);
+                me.notify("<hig>完成度100%，前路再启，解锁新的副本。</hig>");
+                me.send('{type:"dialog",dialog:"jh",unlock:' + fb.parent.next_unlock + '}');
+            }
             if (me.query_temp("daily_fb") === fb.parent.id) me.set_temp("daily_clear", 1, UTIL.diff_time());
             let is_first_k = false;
             if (fb.parent.unlock_index) {

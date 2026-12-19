@@ -39,7 +39,14 @@ this.CHAINS = {
     feiye_toulin: "xuanqiu_qijue",
     xuanqiu_qijue: "wanhua_guiyuan_qi",
     fuling_suofa: "youquan_fuling_suo",
-    youquan_fuling_suo: "jiuyou_chanhun_suo"
+    youquan_fuling_suo: "jiuyou_chanhun_suo",
+    shuangtian_jimie_jian: "zhoutian_xingyun_jian",
+    taiwei_wenxin_pian: "jieyu_buzhou_jing",
+    chiwu_duanyue_zhenjie: "dameng_zhanchou_dao",
+    hantian_zhang: "fuhai_fantian_zhang",
+    qingtian_zhenyue_gun: "dinghai_hunyuan_gun",
+    talin_xunfeng_bu: "xingyun_huanying_bu",
+    liuxing_zhuiyue_zhen: "wanxiang_xingluo_qi"
 };
 
 this.check = function (me, oldId) {
@@ -51,8 +58,17 @@ this.check = function (me, oldId) {
     var nextBase = SKILL.get(nextId);
     if (!nextBase) return { ok: false, msg: "后一卷功法下落不明（数据缺失）。" };
     if (me.skills[nextId]) return { ok: false, msg: "你已习得「" + nextBase.name + "」，无需再进。" };
-    if (sk.level < BAL.jinjieSkillLv)
-        return { ok: false, msg: "「" + SKILL.get(oldId).name + "」火候未足（需 " + BAL.jinjieSkillLv + " 层，现 " + sk.level + " 层）。" };
+    if (nextBase.learn_condition && nextBase.learn_condition.skill) {
+        for (var sk0 in nextBase.learn_condition.skill) {
+            if (me.query_skill(sk0, 0) < nextBase.learn_condition.skill[sk0])
+                return { ok: false, msg: "你的" + (SKILL.get(sk0) ? SKILL.get(sk0).name : sk0) + "火候未足（需 " + nextBase.learn_condition.skill[sk0] + " 层）。" };
+        }
+    }
+    if (nextBase.on_learn && nextBase.on_learn(me) === false)
+        return { ok: false, msg: "「" + nextBase.name + "」尚不肯认你为主，先去了却它开出的条件。" };
+    var needSk = (nextBase.grade === 6) ? 900 : BAL.jinjieSkillLv;
+    if (sk.level < needSk)
+        return { ok: false, msg: "「" + SKILL.get(oldId).name + "」火候未足（需 " + needSk + " 层，现 " + sk.level + " 层）。" };
     var g = nextBase.grade;
     var needLv = BAL.jinjieLevel[g] || 200;
     if (me.level < needLv)

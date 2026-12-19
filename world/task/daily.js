@@ -4,7 +4,7 @@ this.id = "daily";
 
 this.create("task/daily");
 
-this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo"];
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu"];
 
 this.flavor = {
     zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
@@ -17,7 +17,13 @@ this.flavor = {
     xuelian: "幽泉渊底的血雾漫到了栈道上，再不收，渊口也藏不住。",
     shuanghaigu: "霜骸古道的风雪停了一日，雪下的马蹄声反而更近了。",
     xuandu: "玄都外城夜深时灯火自亮，南门祭台上的那位，又朝长街回了一次头。",
-    xinmo: "问天崖的劫云压得很低，崖上有人正等着看你心里那点东西。"
+    xinmo: "问天崖的劫云压得很低，崖上有人正等着看你心里那点东西。",
+    yujie: "内城玉阶的灯又亮起来了，石阶上的俑影比昨夜多站了一排。",
+    xiyuan: "西苑的草木长疯了，药香混着腥气一路飘到下风口，再没人管要出大事。",
+    bishui: "湖底的钟自己响了三声，岸边渔户的船底都结了一层薄冰。",
+    guanxing: "观星台的星图缺了一角，夜夜有星子从天上往下掉。",
+    huozhong: "旧京的余火还没灭，隔着十里都能看见城头上走动的影子。",
+    wentianlu: "通天古道的石阶又多了几级，有人在最高处站着，等你走上去。"
 };
 
 /* 当前可被除墟令指到的副本（已解锁、非组队限定） */

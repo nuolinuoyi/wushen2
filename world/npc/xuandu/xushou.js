@@ -5,7 +5,7 @@ this.set({
     desc: "一头形似狼却比狼大上两圈的兽，皮毛是灰黑色的，脊背上裂着一道口子，口子里透出幽蓝的光，随着它的心跳一明一灭。它没有眼睛，只有额头上一个深深的凹坑，凹坑里一团蓝光慢慢地转着。"
 });
 WORLD.XZ.monster(this, 940, "normal");
-this.skill_map(["bite", 940], ["dodge", 900], ["xueyue_wuhen", 940, "bite"]);
+this.skill_map(["bite", 940], ["dodge", 900], ["blade", 940], ["xueyue_wuhen", 940, "blade"]);
 this.on_damage = function (from, sh) {
     if (this.hp > 0 && from && from.hp > 0 && Math.random() < 0.22) {
         from.send_room("<hir>墟兽脊背裂口里喷出一缕幽蓝的光，缠上了$N的手臂。</hir>", this);

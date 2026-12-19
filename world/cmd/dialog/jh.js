@@ -250,7 +250,8 @@ const AREAS = {
 const FB_INDEX = {
     "zhulin": 0, "chenzhou": 1, "huci": 2, "shiliandong": 3,
     "heifan": 4, "jianzhong": 5, "moyan": 6, "xuelian": 7,
-    "shuanghaigu": 8, "xuandu": 9, "suoyaota": 10, "xinmo": 11
+    "shuanghaigu": 8, "xuandu": 9, "suoyaota": 10, "xinmo": 11,
+    "yujie": 12, "xiyuan": 13, "bishui": 14, "guanxing": 15, "huozhong": 16, "wentianlu": 17
 };
 var FBS = {};
 const JDS = { qingwu: 0, shuofeng: 1, xuandushi: 2 };

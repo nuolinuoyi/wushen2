@@ -5,7 +5,7 @@ this.set({
     desc: "墨面之上浮着一个没有五官的人形，通体由墨凝成，连轮廓都在不停地淌。它没有嘴，却有无数的字从它身上剥落，飘在半空绕成一道漩涡——那些字你都认得，可没有一个能连成一句通顺的话。它抬起手，掌心浮出一个斗大的「魇」字，黑得发亮。"
 });
 WORLD.XZ.monster(this, 740, "boss");
-this.skill_map(["bite", 740], ["parry", 700], ["force", 700], ["wanjuan_shubi", 740, "bite"], ["xuanqiu_buer_yu", 700, "parry"], ["taiwei_qingxin", 700, "force"]);
+this.skill_map(["bite", 740], ["parry", 700], ["force", 700], ["wanjuan_shubi", 740, "parry"], ["xuanqiu_buer_yu", 700, "parry"], ["taiwei_qingxin", 700, "force"]);
 this.cast_n = 0;
 this.on_attack_over = function (target, par, sh) {
     if (!target || target.hp <= 0) return;

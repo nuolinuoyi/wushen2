@@ -5,7 +5,7 @@ this.set({
     desc: "竹窟深处盘着一株人形的东西。她的身躯是一根被掏空了的老竹，竹节间垂下一缕缕灰白的须根，发似的披在肩上。面孔的位置是一团缓缓转动的白雾，雾里隐约浮着两张嘴唇，一张启着，一张抿着。她的一只手搭在洞壁上，手指是最细的竹枝，一动，满窟的竹叶便一齐沙沙作响。"
 });
 WORLD.XZ.monster(this, 70, "boss");
-this.skill_map(["bite", 70], ["dodge", 60], ["parry", 60], ["force", 60], ["qingming_jianjue", 70, "bite"], ["qingming_tuna", 60, "force"]);
+this.skill_map(["bite", 70], ["dodge", 60], ["parry", 60], ["force", 60], ["sword", 70], ["qingming_jianjue", 70, "sword"], ["qingming_tuna", 60, "force"]);
 this.hit_count = 0;
 this.summon = function (n) {
     if (!this.environment) return;
