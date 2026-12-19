@@ -1,0 +1,45 @@
+this.inherits(COMMAND);
+this.command = "wudao";
+this.allow_state = true;
+this.allow_fight = false;
+this.allow_busy = true;
+this.regex = /^(\S+)?(?:\s+(\d+))?$/;
+
+var WUDAO_KEYS = {
+    feng: "feng", gu: "gu", ji: "ji", ming: "ming", yan: "yan",
+    "锋": "feng", "固": "gu", "疾": "ji", "明": "ming", "衍": "yan"
+};
+
+this.WUDAO_DESC = {
+    feng: "锋——磨砺攻伐之本。每点悟道：外功伤害 +3%。",
+    gu: "固——凝实根骨之基。每点悟道：防御 +3%，气血 +3%。",
+    ji: "疾——轻身迅影之要。每点悟道：身法 +4%，命中 +2%。",
+    ming: "明——澄澈灵台之窍。每点悟道：悟性 +5%，修为获取 +2%。",
+    yan: "衍——广博内息之源。每点悟道：内力 +4%，绝招威能 +1%。"
+};
+
+this.enter = function (me, arg, num) {
+    var key = arg ? WUDAO_KEYS[arg] : null;
+    if (arg && !key) {
+        return me.notify("悟道五途为：锋、固、疾、明、衍。用法：wudao 查看，wudao 锋 [点数]。");
+    }
+    var pt = me.query_temp("wudao_pt", 0);
+    if (!key) {
+        var lines = [];
+        lines.push("<hig>—— 悟道录 ——</hig>");
+        lines.push("未用的悟道点：<hig>" + pt + "</hig>");
+        for (var k in this.WUDAO_DESC) {
+            lines.push(this.WUDAO_DESC[k] + "（已投 " + me.query_temp("wudao_" + k, 0) + " 点）");
+        }
+        lines.push("以 <wht>wudao 锋 1</wht> 的形式投入悟道点；道途一经择定，不可回头。");
+        for (var i = 0; i < lines.length; i++) me.notify(lines[i]);
+        return;
+    }
+    var n = parseInt(num || "1");
+    if (!n || n < 1) return me.notify("投入的悟道点数须为正整数。");
+    if (pt < n) return me.notify("你的悟道点不足（现有 " + pt + " 点）。");
+    me.add_temp("wudao_pt", -n);
+    me.add_temp("wudao_" + key, n);
+    me.recount();
+    return me.notify("<hig>你于「" + arg + "」之一道有所得，悟道点 -" + n + "，此道已投 " + me.query_temp("wudao_" + key, 0) + " 点。</hig>");
+}

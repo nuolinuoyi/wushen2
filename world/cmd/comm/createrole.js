@@ -62,7 +62,7 @@ this.enter = function (me, pars) {
     me.hp = me.max_hp;
     me.mp = me.max_mp;
     me.reg_time = parseInt(Date.now() / 60000);
-    me.set_objects(["eq/lv0/cloth", 1, 1]);
+    me.set_objects(["eq/zhulin/yi", 1, 1]);
     me.set_temp("new", 1);
     me.set_temp("sr", 1);
     me.set_temp("hy_ct", 50);

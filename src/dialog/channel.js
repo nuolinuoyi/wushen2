@@ -80,9 +80,9 @@ export default {
                 name = "帮派";
                 break;
             default:
-                name = ["闲聊", "闲聊", "闲聊", "<hiy>宗师</hiy>", "<HIZ>武圣</HIZ>", "<hio>武帝</hio>", "<ord>武神</ord>"][data.lv];
+                name = ["闲聊", "闲聊", "闲聊", "<hiy>宗师</hiy>", "<HIZ>大家</HIZ>", "<hio>巨擘</hio>", "<ord>问天者</ord>"][data.lv] || "闲聊";
                 if (data.lv6) {
-                    name = ["<ord>武神</ord>", "<ord>剑神</ord>", "<ord>刀皇</ord>", "<ord>兵主</ord>", "<ord>战神</ord>"][data.lv6];
+                    name = ["<ord>问天者</ord>", "<ord>剑宗</ord>", "<ord>刀宗</ord>", "<ord>器宗</ord>", "<ord>战宗</ord>"][data.lv6] || "闲聊";
                 }
                 break;
         }

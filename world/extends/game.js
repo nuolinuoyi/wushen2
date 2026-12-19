@@ -3,6 +3,8 @@
  * 所有等级、经验、战力曲线集中在此，扩展新档位只需调整 BAL 数据。
  */
 (function () {
+    // 怪物标记（原引擎漏设）：困难模式强化、副本机制判定都依赖此标记
+    if (typeof MONSTER !== "undefined" && !MONSTER.prototype.is_monster) MONSTER.prototype.is_monster = true;
     const STAGES = ["启灵", "凝真", "铸魂", "御虚", "合道", "问鼎", "太虚"];
     const CN = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
     const GRADE_NAME = ["根基", "绿品", "蓝品", "金品", "紫品", "橙品", "红品"];

@@ -217,6 +217,7 @@ NPC.CLONE = function (path) {
     return item;
 }
 NPC.GET = function (path) {
+    if (path && path.startsWith("npc/")) path = path.substr(4);
     let base = WORLD.NPC_STROE.get(path);
     if (!base) {
         base = BASE.CREATE(__PATH.NPC, path);

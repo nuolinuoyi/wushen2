@@ -82,6 +82,7 @@ CHARACTER.prototype.use_pfm = function (target, pfm, level, sktype) {
     return false;
 }
 CHARACTER.prototype.check_pfms = function (target) {
+    if (this.query_status && this.query_status('seal_pfm') > 0) return false;
     if (!this.auto_skills) this.init_pfms();
     if (!this.auto_skills) return false;
     this.attack_count = this.attack_count || this.pfm_rate || 3;

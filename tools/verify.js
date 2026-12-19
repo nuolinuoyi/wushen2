@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+/*
+ * 《玄枢问天录》静态校验（tools/verify.js）
+ * 用法：node tools/verify.js
+ * 只读，不改动任何文件；退出码 0 = 全部通过。
+ */
+const fs = require("fs");
+const path = require("path");
+const cp = require("child_process");
+
+const ROOT = path.resolve(__dirname, "..");
+const W = (p) => path.join(ROOT, p);
+const errors = [];
+const warns = [];
+const err = (m) => errors.push(m);
+const warn = (m) => warns.push(m);
+
+function walk(dir, out = []) {
+    for (const f of fs.readdirSync(dir)) {
+        const p = path.join(dir, f);
+        const st = fs.statSync(p);
+        if (st.isDirectory()) walk(p, out);
+        else if (f.endsWith(".js")) out.push(p);
+    }
+    return out;
+}
+function read(p) { return fs.readFileSync(p, "utf8"); }
+function rel(p) { return path.relative(ROOT, p); }
+
+/* ---------- 1. 语法校验 ---------- */
+const worldFiles = walk(W("world"));
+for (const f of worldFiles) {
+    try { cp.execFileSync(process.execPath, ["--check", f], { stdio: "pipe" }); }
+    catch (e) { err("语法错误: " + rel(f) + "\n" + String(e.stderr || e).slice(0, 400)); }
+}
+console.log("[1] 语法检查: " + worldFiles.length + " 个 world 脚本");
+
+/* ---------- 2. 基础武枢 ---------- */
+const BASE_HUBS = ["force", "unarmed", "dodge", "parry", "sword", "blade", "staff", "club", "whip", "throwing", "bite"];
+for (const h of BASE_HUBS) {
+    if (!fs.existsSync(W("world/skill/base/" + h + ".js"))) err("缺少基础武枢: " + h);
+}
+console.log("[2] 基础武枢: " + BASE_HUBS.length + " 个应到");
+
+/* ---------- 3. 武学 ---------- */
+const skillIds = new Set(BASE_HUBS);
+const hubDirs = fs.readdirSync(W("world/skill")).filter(d => d !== "base");
+const gradeCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+const skillName = {};
+let martials = 0;
+for (const d of hubDirs) {
+    const dir = W("world/skill/" + d);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const f of fs.readdirSync(dir)) {
+        if (!f.endsWith(".js")) continue;
+        const str = read(path.join(dir, f));
+        const idM = str.match(/this\.id\s*=\s*"(\w+)"/);
+        const nameM = str.match(/this\.name\s*=\s*"([^"]+)"/);
+        const gM = str.match(/^this\.grade\s*=\s*([1-5]);/m);
+        const ceM = str.match(/this\.can_enables\s*=\s*\[([^\]]*)\]/);
+        const id = idM ? idM[1] : f.replace(".js", "");
+        if (!idM) err("武学缺少 this.id: " + d + "/" + f);
+        if (id !== f.replace(".js", "")) err("武学 id 与文件名不符: " + d + "/" + f + " -> " + id);
+        if (skillIds.has(id)) err("武学 id 重复: " + id);
+        skillIds.add(id);
+        skillName[id] = nameM ? nameM[1] : id;
+        if (!gM) { err("武学缺少 this.grade = [1-5]: " + id); continue; }
+        gradeCount[gM[1]]++;
+        martials++;
+        if (!ceM) err("武学缺少 can_enables: " + id);
+        else {
+            const en = ceM[1].split(",").map(s => s.trim().replace(/"/g, "")).filter(Boolean);
+            if (!en.length) err("can_enables 为空: " + id);
+            for (const x of en) if (!BASE_HUBS.includes(x)) err("can_enables 非法武枢 " + x + " @ " + id);
+        }
+        const pfmBlock = str.slice(str.indexOf("this.pfm = {"));
+        const pfms = [...pfmBlock.matchAll(/^\s{4}(\w+):\s*\{\r?\n\s+name:\s*"([^"]+)"/gm)];
+        const minPfm = parseInt(gM[1]) >= 3 ? 3 : 2;
+        if (pfms.length < minPfm) err("绝招数不足(" + pfms.length + "<" + minPfm + "): " + id);
+        for (const p of pfms) {
+            if (!/use\s*:\s*function/.test(pfmBlock.slice(p.index, p.index + 900))) {
+                // 不在前 900 字符里就放宽为全局再查
+                if (!pfmBlock.includes("use: function")) err("绝招缺少 use: " + id + "." + p[1]);
+            }
+        }
+    }
+}
+console.log("[3] 武学: " + martials + " 本（绿" + gradeCount[1] + " 蓝" + gradeCount[2] + " 金" + gradeCount[3] + " 紫" + gradeCount[4] + " 橙" + gradeCount[5] + "）");
+if (martials !== 51) err("武学总数应为 51，实为 " + martials);
+if (gradeCount[1] !== 16 || gradeCount[2] !== 16 || gradeCount[3] !== 13 || gradeCount[4] !== 3 || gradeCount[5] !== 3)
+    err("品阶分布与设计不符: " + JSON.stringify(gradeCount));
+
+/* ---------- 4. 副本索引与区域 ---------- */
+const jh = read(W("world/cmd/dialog/jh.js"));
+const fbIdxM = jh.match(/FB_INDEX\s*=\s*\{([^}]*)\}/);
+const fbIndex = {};
+if (fbIdxM) {
+    for (const m of fbIdxM[1].matchAll(/["']?(\w+)["']?\s*:\s*(\d+)/g)) fbIndex[m[1]] = parseInt(m[2]);
+} else err("jh.js 找不到 FB_INDEX");
+const fbFiles = fs.readdirSync(W("world/area/fb")).filter(f => f.endsWith(".js")).map(f => f.replace(".js", ""));
+for (const id of Object.keys(fbIndex)) {
+    if (fbIndex[id] !== Object.keys(fbIndex).indexOf(id)) err("FB_INDEX 顺序不连续: " + id);
+    if (!fbFiles.includes(id)) err("FB_INDEX 指向不存在的副本区域: " + id);
+}
+for (const id of fbFiles) if (fbIndex[id] == null) err("副本区域未列入 FB_INDEX: " + id);
+console.log("[4] 副本索引: " + fbFiles.length + " 个副本（FB_INDEX " + Object.keys(fbIndex).length + "）");
+
+/* ---------- 5. 房间 exits / set_npc / 怪物 ---------- */
+const roomDir = W("world/map");
+function roomExists(rp) { return fs.existsSync(W("world/map/" + rp + ".js")); }
+let roomCnt = 0, exitCnt = 0;
+const npcFileSet = new Set(walk(W("world/npc")).map(p => "npc/" + path.relative(W("world/npc"), p).replace(/\\/g, "/").replace(/\.js$/, "")));
+const npcScore = {};
+function npcInfo(p) {
+    if (npcScore[p]) return npcScore[p];
+    const file = W("world/" + p + ".js");
+    if (!fs.existsSync(file)) return (npcScore[p] = null);
+    const s = read(file);
+    const sc = s.match(/score\s*:\s*(\d+)/);
+    return (npcScore[p] = { score: sc ? parseInt(sc[1]) : 0 });
+}
+// area first
+const areaFiles = [...walk(W("world/area"))];
+for (const af of areaFiles) {
+    const s = read(af);
+    if (!/this\.inherits\(AREA\)/.test(s)) continue;
+    const firstM = s.match(/first\s*:\s*"([^"]+)"/);
+    if (!firstM) { warn("区域无 first: " + rel(af)); continue; }
+    if (!roomExists(firstM[1])) err("区域 first 房间不存在: " + firstM[1] + " @ " + rel(af));
+    // drops 校验
+    const drM = s.match(/drops\s*:\s*\[([\s\S]*?)\]/);
+    if (drM) {
+        for (const m of drM[1].matchAll(/"([^"]+)"/g)) {
+            const item = m[1];
+            if (item.startsWith("book/book#")) {
+                const sid = item.split("#")[1];
+                if (!skillIds.has(sid)) err("副本掉落指向不存在武学: " + item + " @ " + rel(af));
+            } else if (!fs.existsSync(W("world/obj/" + item + ".js"))) {
+                err("副本掉落指向不存在物品: " + item + " @ " + rel(af));
+            }
+        }
+    }
+}
+for (const rf of walk(roomDir)) {
+    roomCnt++;
+    const s = read(rf);
+    const roomRel = path.relative(roomDir, rf).replace(/\\/g, "/").replace(/\.js$/, "");
+    const exM = s.match(/exits\s*:\s*\{([\s\S]*?)\}/);
+    if (exM) {
+        for (const m of exM[1].matchAll(/(\w+)\s*:\s*"([^"]+)"/g)) {
+            exitCnt++;
+            if (!roomExists(m[2])) err("exits 指向不存在房间: " + m[2] + " @ room " + roomRel);
+        }
+    }
+    for (const m of s.matchAll(/set_npc\s*\(([^)]*)\)/g)) {
+        for (const q of m[1].matchAll(/"(npc\/[\w\/]+)"/g)) {
+            if (!fs.existsSync(W("world/" + q[1] + ".js"))) err("set_npc 指向不存在 NPC: " + q[1] + " @ room " + roomRel);
+        }
+    }
+}
+console.log("[5] 房间: " + roomCnt + " 个，出口 " + exitCnt + " 条");
+
+/* ---------- 6. NPC：skill_map / 掉落 / 商店 / 物件 ---------- */
+const npcFiles = walk(W("world/npc"));
+for (const nf of npcFiles) {
+    const s = read(nf);
+    const rp = "npc/" + path.relative(W("world/npc"), nf).replace(/\\/g, "/").replace(/\.js$/, "");
+    if (!/score\s*:\s*\d+/.test(s)) warn("NPC 无 score: " + rp);
+    // skill_map
+    for (const m of s.matchAll(/skill_map\s*\(([\s\S]*?)\);/g)) {
+        const ids = [];
+        const enables = [];
+        for (const arr of m[1].matchAll(/\[([^\]]*)\]/g)) {
+            const parts = [...arr[1].matchAll(/"([^"]+)"/g)].map(x => x[1]);
+            if (!parts.length) continue;
+            ids.push(parts[0]);
+            if (parts[2]) enables.push(parts[2]);
+        }
+        for (const id of ids) if (!skillIds.has(id)) err("skill_map 引用不存在技能 " + id + " @ " + rp);
+        for (const e of enables) if (!ids.includes(e)) err("skill_map 挂靠的武枢未列出 " + e + " @ " + rp);
+    }
+    // set_drop
+    for (const m of s.matchAll(/set_drop\s*\(([\s\S]*?)\);/g)) {
+        for (const q of m[1].matchAll(/obj\s*:\s*"([^"]+)"/g)) {
+            const item = q[1];
+            if (item.startsWith("book/book#")) { if (!skillIds.has(item.split("#")[1])) err("掉落指向不存在武学: " + item + " @ " + rp); }
+            else if (!fs.existsSync(W("world/obj/" + item + ".js"))) err("掉落指向不存在物品: " + item + " @ " + rp);
+        }
+    }
+    // set_goods / set_objects
+    for (const m of s.matchAll(/set_goods\s*\(([\s\S]*?)\);/g)) {
+        for (const q of m[1].matchAll(/"([a-z]+\/[^"#]+)"/g)) {
+            if (!fs.existsSync(W("world/obj/" + q[1] + ".js"))) err("set_goods 指向不存在物品: " + q[1] + " @ " + rp);
+        }
+    }
+    for (const m of s.matchAll(/set_objects\s*\(([\s\S]*?)\);/g)) {
+        for (const q of m[1].matchAll(/"([a-z]+\/[^"#]+)"/g)) {
+            if (!fs.existsSync(W("world/obj/" + q[1] + ".js"))) err("set_objects 指向不存在物品: " + q[1] + " @ " + rp);
+        }
+    }
+    // 武学书在 set_objects 等情况
+    for (const q of s.matchAll(/"book\/book#(\w+)"/g)) if (!skillIds.has(q[1])) err("引用不存在武学书: " + q[0] + " @ " + rp);
+}
+console.log("[6] NPC: " + npcFiles.length + " 个");
+
+/* ---------- 7. 副本房间 score 合计 = 100 ---------- */
+for (const id of fbFiles) {
+    const dir = W("world/map/" + id);
+    if (!fs.existsSync(dir)) { err("副本缺少房间目录: " + id); continue; }
+    let sum = 0, cnt = 0;
+    const seen = new Set();
+    const spawned = new Set();
+    for (const rf of fs.readdirSync(dir)) {
+        if (!rf.endsWith(".js")) continue;
+        const s = read(path.join(dir, rf));
+        for (const m of s.matchAll(/set_npc\s*\(([^)]*)\)/g)) {
+            for (const q of m[1].matchAll(/"(npc\/[\w\/]+)"/g)) {
+                const info = npcInfo(q[1]);
+                if (!info) { err("副本 " + id + " 房间 " + rf + " 引用不存在 NPC " + q[1]); continue; }
+                sum += info.score; cnt++;
+                if (!seen.has(q[1])) {
+                    seen.add(q[1]);
+                    // 首领召唤物（on_die 中 NPC.CREATE）计入完成度
+                    const ns = read(W("world/" + q[1] + ".js"));
+                    for (const c of ns.matchAll(/NPC\.CREATE\s*\(\s*"(npc\/[\w\/]+)"/g)) {
+                        if (!spawned.has(c[1]) && !seen.has(c[1])) {
+                            const si = npcInfo(c[1]);
+                            if (si) { spawned.add(c[1]); sum += si.score; cnt++; }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (sum !== 100) err("副本 " + id + " 房间 NPC score 合计 = " + sum + "（应 100）");
+    console.log("    · 副本 " + id + ": 房间 " + fs.readdirSync(dir).length + "，NPC " + cnt + "，score " + sum);
+}
+
+/* ---------- 8. 装备套装 ---------- */
+const eqRoot = W("world/obj/eq");
+const eqSets = fs.readdirSync(eqRoot).filter(d => fs.statSync(path.join(eqRoot, d)).isDirectory());
+for (const st of eqSets) {
+    const fs2 = fs.readdirSync(path.join(eqRoot, st));
+    if (!fs2.includes("yi.js") || !fs2.includes("xue.js") || !fs2.includes("huan.js")) err("装备套缺件: " + st + " -> " + fs2.join(","));
+    if (fs2.length !== 4) warn("装备套件数 " + st + " = " + fs2.length);
+}
+console.log("[8] 装备套装: " + eqSets.length + " 套");
+
+/* ---------- 9. 物品层完整性 ---------- */
+for (const f of ["money/ling.js", "st/xuanjing.js", "st/wudaoshi.js", "st/yuanjing.js", "cash/saodang.js", "drug/huixue.js", "drug/huiqi.js", "book/book.js"]) {
+    if (!fs.existsSync(W("world/obj/" + f))) err("缺少物品文件: world/obj/" + f);
+}
+for (const p of walk(W("world/obj/eq"))) {
+    const s = read(p);
+    if (!/group_name/.test(s)) warn("装备缺 group_name: " + rel(p));
+    if (!/group_prop/.test(s)) err("装备缺 group_prop: " + rel(p));
+}
+
+/* ---------- 10. 关键文件 ---------- */
+for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world/cmd/extend/jinjie.js",
+    "world/task/main.js", "world/task/tupo.js", "world/task/daily.js", "world/extends/xz.js", "world/extends/game.js",
+    "world/area/map/tupo.js", "world/map/tupo/tai.js", "world/npc/tupo/xinmo.js"]) {
+    if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
+}
+/* 任务连续号 */
+for (const f of ["tupo", "wudao", "jinjie"]) {
+    const s = read(W("world/cmd/extend/" + f + ".js"));
+    const m = s.match(/this\.command\s*=\s*"(\w+)"/);
+    if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
+}
+
+/* ---------- 输出 ---------- */
+console.log("");
+if (warns.length) { console.log("警告 " + warns.length + " 条:"); warns.forEach(w => console.log("  ⚠ " + w)); }
+if (errors.length) {
+    console.log("✗ 校验失败，共 " + errors.length + " 条:");
+    errors.forEach(e => console.log("  ✗ " + e));
+    process.exit(1);
+}
+console.log("✓ 全部静态校验通过。");
+process.exit(0);

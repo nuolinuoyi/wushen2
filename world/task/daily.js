@@ -1,0 +1,102 @@
+/* 每日悬赏「除墟令」—— 每日 3 张，随机指向一处已解锁副本；讨平即归，回禀领赏。 */
+this.inherits(USERTASK);
+this.id = "daily";
+
+this.create("task/daily");
+
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo"];
+
+this.flavor = {
+    zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
+    chenzhou: "湫水渡口的客船每夜都亮灯，船上等着人把它的名字念完。",
+    huci: "狐火照野，荒祠里那位老住户的耐心快用尽了。",
+    shiliandong: "赤梧山试炼洞的熔岩又涨了一线，洞里那位石头做的东西在找能站到最后的人。",
+    heifan: "黑帆又在水面上晃了一夜，渡口的老船工连酒都没敢多喝。",
+    jianzhong: "玉京剑冢风大，断剑响了一宿，像是在催什么人来。",
+    moyan: "玄丘藏书阁的墨味又漏出来了，山长的脸色一日比一日沉。",
+    xuelian: "幽泉渊底的血雾漫到了栈道上，再不收，渊口也藏不住。",
+    shuanghaigu: "霜骸古道的风雪停了一日，雪下的马蹄声反而更近了。",
+    xuandu: "玄都外城夜深时灯火自亮，南门祭台上的那位，又朝长街回了一次头。",
+    xinmo: "问天崖的劫云压得很低，崖上有人正等着看你心里那点东西。"
+};
+
+/* 当前可被除墟令指到的副本（已解锁、非组队限定） */
+this.pool = function (me) {
+    var unlock = me.query_temp("fb", 0);
+    var out = [];
+    for (var i = 0; i < this.POOL.length; i++) {
+        var a = AREA.Get_FB(this.POOL[i]);
+        if (!a || a.is_multi) continue;
+        var need = a.unlock_index != null ? a.unlock_index : a.fb_index;
+        if (need <= unlock) out.push(a);
+    }
+    return out;
+};
+
+this.ensure = function (me) {
+    if (me.query_temp("daily_day")) return;
+    var list = this.pool(me);
+    if (!list.length) return;
+    var a = list[Math.floor(Math.random() * list.length)];
+    var ttl = UTIL.diff_time();
+    me.set_temp("daily_day", 1, ttl);
+    me.set_temp("daily_fb", a.id, ttl);
+    me.set_temp("daily_clear", 0, ttl);
+    var cnt = me.query_temp("daily_cnt", 0);
+    me.set_temp("daily_cnt", cnt, ttl);
+    me.notify("<hiy>【除墟令】今日新令已至：讨伐「" + a.name + "」。</hiy>");
+};
+
+this.query_title = function (me) {
+    var fb = me.query_temp("daily_fb");
+    var a = fb && AREA.Get_FB(fb);
+    var cnt = me.query_temp("daily_cnt", 0);
+    return "除墟令（今日 " + (cnt + 1) + "/3）· " + (a ? a.name : "待领令");
+};
+
+this.query_desc = function (me) {
+    var fb = me.query_temp("daily_fb");
+    var a = fb && AREA.Get_FB(fb);
+    if (!a) return "今日除墟令已尽，明日清晨再来观云渡的消息亭看看。";
+    var idx = a.fb_index || 0;
+    var s = (this.flavor[a.id] || "") + "\n";
+    s += "令旨：通关副本「<wht>" + a.name + "</wht>」一次（完成度 100%，普通难度即可）。\n";
+    if (me.query_temp("daily_clear")) s += "<hig>墟患已平，回任务栏领取悬赏。</hig>";
+    else s += "（可经江湖面板或 cr " + a.id + " 进入）\n";
+    s += "悬赏：玄晶 ×" + (30 + idx * 20) + "、灵石 ×" + (300 + idx * 400) + (idx >= 2 ? "、悟道石 ×1" : "") + "。";
+    return s;
+};
+
+this.query_state = function (me) {
+    if (!WORLD.is_server(me)) return 0;
+    this.ensure(me);
+    if (!me.query_temp("daily_fb")) return 0;
+    if (me.query_temp("daily_cnt", 0) >= 3) return 0;
+    return me.query_temp("daily_clear") ? 2 : 1;
+};
+
+this.on_finish = function (me) {
+    if (!WORLD.is_server(me)) return false;
+    var fb = me.query_temp("daily_fb");
+    var a = fb && AREA.Get_FB(fb);
+    if (!a) return false;
+    if (!me.query_temp("daily_clear")) {
+        me.notify("<hik>除墟令所指的「" + a.name + "」尚未伏诛。</hik>");
+        return false;
+    }
+    var idx = a.fb_index || 0;
+    var xj = 30 + idx * 20;
+    var money = 300 + idx * 400;
+    me.add_obj("st/xuanjing", xj);
+    me.add_money(money);
+    var msg = "玄晶 ×" + xj + "、灵石 ×" + money;
+    if (idx >= 2) { me.add_obj("st/wudaoshi", 1); msg += "、悟道石 ×1"; }
+    var cnt = me.query_temp("daily_cnt", 0) + 1;
+    var ttl = UTIL.diff_time();
+    me.set_temp("daily_cnt", cnt, ttl);
+    me.remove_temp("daily_day");
+    me.remove_temp("daily_fb");
+    me.remove_temp("daily_clear");
+    me.notify("<hiy>【除墟令】已缴令：「" + a.name + "」除名。赏：" + msg + "。（今日已缴 " + cnt + "/3）</hiy>");
+    return true;
+};

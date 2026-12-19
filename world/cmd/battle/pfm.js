@@ -49,7 +49,8 @@ this.enter = function (me, sk, pfmid) {
 
     var lv = me.query_skill(sp_skill.id, 0);
     if (is_ref) lv = parseInt(lv / 2);
-    if (me.mp < pfm.query_mp(me, lv)) {
+    var free_cnt = me.query_temp && me.query_temp("free_pfm", 0);
+    if (!free_cnt && me.mp < pfm.query_mp(me, lv)) {
         return me.notify("你的内力不够，无法使用" + name);
     }
     if (pfm.check && !pfm.check(me,
@@ -98,6 +99,10 @@ this.enter = function (me, sk, pfmid) {
 
     var isrelease = false;
 
+    if (me.query_status && me.query_status('seal_pfm') > 0) {
+        me.send_room("<red>$N试图出招，却发觉丹田被封、绝招使不出来。</red>\n");
+        return;
+    }
     if (me.query_prop('no_pfm')) {
 
         me.send_room("<red>$N释放技能" + pfm.name + "，但是没有产生任何效果。</red>\n");
@@ -118,7 +123,13 @@ this.enter = function (me, sk, pfmid) {
 
 
     if (isrelease) {
-        me.add_mp(-pfm.query_mp(me, lv) || 0);
+        let fc = me.query_temp && me.query_temp("free_pfm", 0);
+        if (fc > 0) {
+            me.set_temp("free_pfm", fc - 1);
+            me.notify("<hiw>问心余韵未散，此招不耗内力。</hiw>");
+        } else {
+            me.add_mp(-pfm.query_mp(me, lv) || 0);
+        }
         //释放成功才算释放时间
         // if (!pfm.use_type) {
         //     //保存目标被释放的技能

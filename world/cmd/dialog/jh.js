@@ -253,4 +253,4 @@ const FB_INDEX = {
     "shuanghaigu": 8, "xuandu": 9, "suoyaota": 10, "xinmo": 11
 };
 var FBS = {};
-const JDS = {};
+const JDS = { qingwu: 0, shuofeng: 1, xuandushi: 2 };

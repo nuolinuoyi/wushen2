@@ -45,7 +45,7 @@ class LoginPage extends Page {
        ${roles.template}
        ${news.template}
        ${createRole.template}
-        <div class="signinfo">©2017 武神传说 </div>
+        <div class="signinfo">©玄枢问天录 · 玄枢工作室 </div>
     </div>
 `;
 

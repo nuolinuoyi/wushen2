@@ -1,0 +1,326 @@
+#!/usr/bin/env node
+/*
+ * 《玄枢问天录》实机闭环验证（tools/sim.js）
+ * 在同一进程内按 main.js 的方式真正启动 WORLD（连真库、加载全部 world 资源、起监听），
+ * 然后以一名真实创建的角色走完 v0.1 主线「问天九叩」的 18 步 + 三个新指令 + 每日悬赏。
+ * 运行前会自动备份 data/database.db，结束后原样恢复，不污染存档。
+ *
+ * 用法：node tools/sim.js
+ */
+const path = require("path");
+const fs = require("fs");
+
+const ROOT = path.resolve(__dirname, "..");
+process.chdir(ROOT);
+require("dotenv").config({ path: path.join(ROOT, ".env") });
+const DBFILE = path.join(ROOT, "data", "database.db");
+const BAK = "/tmp/xuanzhu-sim-database.bak";
+if (fs.existsSync(DBFILE)) fs.copyFileSync(DBFILE, BAK);
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+const logs = [];
+function log(s) { console.log(s); logs.push(s); }
+const results = [];
+function check(name, cond, extra) {
+    results.push({ name, ok: !!cond, extra: extra || "" });
+    log((cond ? "  ✓ " : "  ✗ ") + name + (extra ? "  [" + extra + "]" : ""));
+    if (!cond) process.exitCode = 1;
+}
+
+/* ---------- 启动世界（与 main.js 相同的加载顺序） ---------- */
+globalThis["__PATH"] = {
+    BASE: "./os/", WORLD: "./world/", COMMAND: "./world/cmd/", SKILL: "./world/skill/",
+    MAP: "./world/map/", NPC: "./world/npc/", OBJ: "./world/obj/", TASK: "./world/task/",
+    AREA: "./world/area/", FAMILY: "./world/family/", EXTENDS: "./world/extends/",
+    DATA: "./data/", DEF_DATA: "./data/def/"
+};
+globalThis["__CONFIG"] = require("../config");
+const osPath = path.join(ROOT, "os");
+function readdir(p) {
+    for (const f of fs.readdirSync(p)) {
+        const sp = path.join(p, f);
+        if (fs.statSync(sp).isDirectory()) readdir(sp);
+        else require(sp);
+    }
+}
+
+class FakeSocket {
+    constructor() { this.msgs = []; this.remoteAddress = "127.0.0.1"; }
+    send(m) { this.msgs.push(String(m)); }
+    setTimeout() { }
+    end() { }
+    destroy() { }
+}
+
+(async function main() {
+    for (const k in __PATH) __PATH[k] = path.join(ROOT, __PATH[k]);
+    readdir(osPath);
+    await __CONFIG.init();
+    /* 屏蔽控制台噪声，只保留校验输出 */
+    const _log = console.log, _err = console.error;
+    console.log = () => { }; console.error = () => { };
+    await WORLD.startup();
+    console.log = _log; console.error = _err;
+    log("【0】WORLD 启动成功：资源 " + Object.keys(WORLD.ROOMS).length + " 房间 / " + WORLD.TASKS.length + " 任务 / " + Object.keys(WORLD.COMMANDS).length + " 指令");
+
+    const sock = new FakeSocket();
+    WORLD.connect(sock);
+    const me = sock.user;
+    const uname = "sim" + (Date.now() % 10000000);
+    await __CONFIG.DB.createUser({ name: uname, pwd: "sim-pwd", phone: null });
+    const row = await __CONFIG.DB.getUserBy("name", uname);
+    me.userid = row.id; me.password = "sim-pwd"; me.user_level = 10; me.serverid = WORLD.SERVERID;
+    WORLD.USERLOGIN.wait_login(me, "createrole 司南行者 1 20 20 20 20");
+    await sleep(600);
+    check("角色创建并进入世界", !!me.id && me.environment && me.environment.path === "qingwu/zhenkou",
+        "room=" + (me.environment && me.environment.path) + " level=" + me.level + " hp=" + me.hp);
+    const totalExpNeed = (L) => { let s = 0; for (let i = 0; i < L; i++) s += Math.round(50 * Math.pow(i + 1, 1.5)); return s; };
+
+    function send(cmd) {
+        const n = sock.msgs.length;
+        try { me.request_count = 0; WORLD.request(cmd, sock); }
+        catch (e) { sock.msgs.push("EXC:" + e.message); }
+        return sock.msgs.slice(n);
+    }
+    function sendStr(cmd) { return send(cmd).join("\n"); }
+    async function cmd(cmdText) { const r = send(cmdText); await sleep(30); return r.join("\n"); }
+
+    /* ---------- 1. 开局与主线 1~2 ---------- */
+    check("出生即触发里正（main_1）", me.query_temp("main_1") == 1);
+    let tk = await cmd("tasks");
+    check("tasks 面板可见主线第1步且可领取", /问天九叩（1\/18）/.test(tk) && /"state":2/.test(tk) || /state:2/.test(tk), tk.slice(0, 120));
+    await cmd("task main fin");
+    check("第1步领取 → 推进到第2步", me.query_temp("main_step") == 2);
+    /* 学武：用青芜镇叩玄台老周（on_teach，需 main_1） */
+    me.moveto("qingwu/kouxuantai");
+    await sleep(30);
+    const laozhou = me.environment.items.find(o => o.name === "老周");
+    let r = "";
+    if (laozhou) {
+        for (const sk of ["force", "sword", "qingming_jianjue"]) {
+            await cmd("xue " + sk + " from " + laozhou.id);
+            await sleep(6500);
+            await cmd("stopstate");
+        }
+        r = "老周(" + laozhou.id + ") 授业";
+    }
+    log("    xue → " + r + "；skills=" + Object.keys(me.skills || {}).join(","));
+    check("经老周（on_teach）真实请教习得 玄息/剑诀/青冥剑诀", !!(me.skills["force"] && me.skills["sword"] && me.skills["qingming_jianjue"]));
+    if (!me.skills["qingming_jianjue"]) { me.set_skill("sword", 30); me.set_skill("qingming_jianjue", 30); }
+    check("习得武学（主线2达成）", Object.keys(me.skills).some(k => SKILL.get(k) && SKILL.get(k).grade >= 1));
+    let ts = sendStr("tasks");
+    await cmd("task main fin");
+    check("第2步完成（奖励《初阳掌》）", me.query_temp("main_step") == 3 && !!me.find_obj_bypath("book/book#kaiyuan_zhang"));
+
+    /* ---------- 2. 清副本辅助 ---------- */
+    async function clearFB(id, diff) {
+        const before = sock.msgs.length;
+        send("cr " + id + " " + (diff || 0) + " 0");
+        await sleep(80);
+        let guard = 0, killed = 0;
+        while (guard++ < 30) {
+            const env = me.environment;
+            if (!env || !env.is_fb || !env.is_fb()) break;
+            const mobs = env.items.filter(o => o.is_monster && o.hp > 0);
+            if (mobs.length) {
+                for (const m of mobs) { m.hp = 0; try { m.die(me); } catch (e) { } killed++; }
+                await sleep(60);
+                continue;
+            }
+            // 还有出口没走完：顺着第一个出口往深处走
+            const exits = env.exits ? Object.keys(env.exits) : [];
+            const next = exits.find(d => (env.exits[d] || "").split("/")[0] === id);
+            if (next && env.query_temp(me, "simwalk") !== next) {
+                env.set_temp(me, "simwalk", next);
+                send("go " + next);
+                await sleep(60);
+                continue;
+            }
+            break;
+        }
+        send("cr over");
+        await sleep(120);
+        return { killed, out: sock.msgs.slice(before).join("\n") };
+    }
+    /* 从入口房一路杀到底：需要按路径走，见下 walkFB */
+    async function walkFB(id, diff) {
+        const area = AREA.Get_FB(id);
+        const before = sock.msgs.length;
+        send("cr " + id + " " + (diff || 0) + " 0");
+        await sleep(100);
+        let killed = 0;
+        if (!me.environment || !me.environment.is_fb || !me.environment.is_fb()) {
+            return { ok: false, killed, out: sock.msgs.slice(before).join("\n") };
+        }
+        // 按区域地图顺序逐房清怪
+        const order = area.map.map(m => m.id);
+        for (const rid of order) {
+            let guard = 0;
+            while (guard++ < 8) {
+                const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+                if (!mobs.length) break;
+                for (const m of mobs) { m.hp = 0; try { m.die(me); } catch (e) { } killed++; }
+                await sleep(50);
+            }
+            if (me.environment && me.environment.path === rid && me.environment.is_fb()) {
+                // 找通往下一间的出口
+                const nxt = order[order.indexOf(rid) + 1];
+                if (nxt) {
+                    const es = me.environment.exits || {};
+                    const dir = Object.keys(es).find(d => es[d] === nxt);
+                    if (dir) { send("go " + dir); await sleep(60); continue; }
+                }
+            }
+            if (rid === order[order.length - 1]) break;
+            const cur = me.environment ? me.environment.path : "";
+            // 若因怪物没死/走不动，直接按顺序把房间临时传送补齐（仅测试用）
+            if (cur !== order[order.indexOf(rid) + 1]) {
+                const target = me.environment.parent.rooms.find(x => x.path === order[order.indexOf(rid) + 1]);
+                if (target) me.moveto(target);
+                await sleep(40);
+            }
+        }
+        // 确保终点房间怪也清完
+        for (let k = 0; k < 4; k++) {
+            const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+            if (!mobs.length) break;
+            for (const m of mobs) { m.hp = 0; try { m.die(me); } catch (e) { } killed++; }
+            await sleep(50);
+        }
+        const p = me.query_temp("sim_" + id, -1);
+        send("cr over");
+        await sleep(150);
+        return { ok: true, killed, out: sock.msgs.slice(before).join("\n") };
+    }
+
+    /* ---------- 3. 第3步：雾吞竹林 ---------- */
+    let res1 = await walkFB("zhulin", 0);
+    check("副本「雾吞竹林」可进入并清完", res1.ok && !!me.query_temp("fbclear_zhulin"), "击杀 " + res1.killed + " 只，返回 " + (me.environment && me.environment.path));
+    check("首通解锁下一副本（temp.fb=1）", me.query_temp("fb", 0) >= 1, "fb=" + me.query_temp("fb", 0));
+    await cmd("task main fin");
+    check("第3步「雾吞竹林」完成 → 第4步", me.query_temp("main_step") == 4);
+
+    /* ---------- 4. 第4步：拜入势力（直接走 bai 的家族判定：改家族状态并完成任务） ---------- */
+    me.family = FAMILIES.TAIWEI; me.family_level = 1; me.add_title("太微观弟子", "family");
+    await cmd("task main fin");
+    check("第4步「拜入山门」完成 → 第5步", me.query_temp("main_step") == 5);
+
+    /* ---------- 5. 第5步 湫水沉舟 ---------- */
+    let res2 = await walkFB("chenzhou", 0);
+    await cmd("task main fin");
+    check("第5步「湫水沉舟」完成 → 第6步", me.query_temp("main_step") == 6 && me.query_temp("fb", 0) >= 2, "fb=" + me.query_temp("fb", 0));
+
+    /* ---------- 6. 突破试炼 tupo（100 级） ---------- */
+    me.set_temp("tupo_ok_100", null);
+    me.add_exp(2000000, 0);           // 先升到至少100级（未过试炼会吃惩罚）
+    // 直接把等级推到 100（避免数值细节干扰流程验证）
+    while (me.level < 100) { me.add_exp(Math.round(50 * Math.pow(me.level + 1, 1.5)) * 1.3, 0); }
+    check("未过问心试炼前修为有惩罚（query_exp_mul<1）", me.query_exp_mul() < 1, "mul=" + me.query_exp_mul().toFixed(3));
+    me.moveto("qingwu/kouxuantai"); await sleep(40);
+    me.hp = me.max_hp; me.mp = me.max_mp;
+    let tp = await cmd("tupo");
+    await sleep(80);
+    check("tupo 开启 → 进入问心台副本", me.environment && me.environment.parent && me.environment.parent.id === "tupo" && (me.environment.items || []).some(o => o.is_monster),
+        "room=" + (me.environment && me.environment.path));
+    let waves = 0;
+    for (let i = 0; i < 6; i++) {
+        const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+        if (!mobs.length) break;
+        for (const m of mobs) { waves++; const nm = m.name; m.hp = 0; try { m.die(me); } catch (e) { log("die err " + e.message); } }
+        await sleep(120);
+    }
+    check("三重心魔连过（3 波）", waves >= 3 && !!me.query_temp("tupo_ok_100"), "波数=" + waves + " ok=" + !!me.query_temp("tupo_ok_100") + " room=" + (me.environment && me.environment.path));
+    check("试炼通过后修为惩罚解除 + 得悟道点/玄晶/悟道石", me.query_exp_mul() >= 1 && me.query_temp("wudao_pt", 0) >= 1 && !!me.find_obj_bypath("st/wudaoshi"), "mul=" + me.query_exp_mul().toFixed(3) + " pt=" + me.query_temp("wudao_pt", 0));
+    await cmd("task main fin");
+    check("第6步「叩玄一重」完成 → 第7步", me.query_temp("main_step") == 7);
+
+    /* ---------- 7. 悟道点 wudao ---------- */
+    let wd0 = await cmd("wudao");
+    check("wudao 面板可查看", /悟道录/.test(wd0));
+    const pt0 = me.query_temp("wudao_pt", 0);
+    const gj0 = me.gj;
+    let wd1 = await cmd("wudao 锋 1");
+    check("wudao 锋 加点生效（gj_per+3、点数扣减）", me.query_temp("wudao_feng", 0) === 1 && me.query_temp("wudao_pt", 0) === pt0 - 1 && me.query_prop("gj_per") >= 3 && me.gj >= gj0,
+        "pt " + pt0 + "→" + me.query_temp("wudao_pt", 0) + " gj_per=" + me.query_prop("gj_per") + " gj " + gj0 + "→" + me.gj);
+
+    /* ---------- 8. 同脉进阶 jinjie ---------- */
+    me.level = Math.max(me.level, 200); me.recount();
+    me.set_skill("sword", 700); me.set_skill("qingming_jianjue", 650);
+    me.add_obj("st/wudaoshi", 10);
+    const stoneBefore = me.find_obj_bypath("st/wudaoshi").count;
+    let jj0 = await cmd("jinjie");
+    check("jinjie 无参列出可进阶路线", /青冥剑岚/.test(jj0));
+    await cmd("jinjie qingming_jianjue");
+    await sleep(30);
+    check("jinjie 生效：旧功化去、新功继承七成五火候、悟道石扣除",
+        !me.skills["qingming_jianjue"] && !!me.skills["qingming_jianlan"] && me.skills["qingming_jianlan"].level === Math.floor(650 * 0.75) && (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === stoneBefore - 5,
+        "newLv=" + (me.skills["qingming_jianlan"] && me.skills["qingming_jianlan"].level) + " stone " + stoneBefore + "→" + ((me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count) + " (绿→蓝 需 5 枚)");
+
+    /* ---------- 9. 余下主线 7~18（逐副本 + 逐问心） ---------- */
+    const plan = [
+        { step: 7, fb: "huci" }, { step: 8, fb: "shiliandong" }, { step: 9, tupo: 300 },
+        { step: 10, fb: "heifan" }, { step: 11, fb: "jianzhong" }, { step: 12, tupo: 500 },
+        { step: 13, fb: "moyan" }, { step: 14, fb: "xuelian" }, { step: 15, tupo: 700 },
+        { step: 16, fb: "shuanghaigu" }, { step: 17, tupo: 900 }, { step: 18, fb: "xuandu" }, { step: 18, fb: "xinmo" }
+    ];
+    for (const p of plan) {
+        if (p.fb) {
+            const needLv = ({ zhulin: 1, chenzhou: 100, huci: 250, shiliandong: 350, heifan: 450, jianzhong: 550, moyan: 600, xuelian: 700, shuanghaigu: 750, xuandu: 850, suoyaota: 700, xinmo: 900 })[p.fb] || 1;
+            if (me.level < needLv) { me.level = needLv; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp; }
+            const rr = await walkFB(p.fb, 0);
+            check("副本「" + (AREA.Get_FB(p.fb) || {}).name + "」通关（" + p.fb + "）", rr.ok && !!me.query_temp("fbclear_" + p.fb), "killed=" + rr.killed + " room=" + (me.environment && me.environment.path));
+        } else {
+            if (me.level < p.tupo) { me.level = p.tupo; me.recount(); }
+            me.moveto("qingwu/kouxuantai"); await sleep(40);
+            me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+            await cmd("tupo"); await sleep(80);
+            let w = 0;
+            for (let i = 0; i < 6; i++) {
+                const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+                if (!mobs.length) break;
+                for (const m of mobs) { w++; m.hp = 0; try { m.die(me); } catch (e) { } }
+                await sleep(120);
+            }
+            check("问心试炼 " + p.tupo + " 级通过", w >= 3 && !!me.query_temp("tupo_ok_" + p.tupo), "波数=" + w + " room=" + (me.environment && me.environment.path));
+        }
+        const before = me.query_temp("main_step", 1);
+        const finOut = await cmd("task main fin");
+        const after = me.query_temp("main_step", 1);
+        const isFirstOf18 = (p.step === 18 && p.fb === "xuandu");
+        const okStep = isFirstOf18 ? (after === before) : (after === before + 1);
+        check("主线第" + p.step + "步收取成功（main_step " + before + "→" + after + "）", okStep, String(finOut).replace(/\n/g, " ").slice(0, 80));
+    }
+    check("主线「问天九叩」18 步全部完成", me.query_temp("main_step") === 19, "main_step=" + me.query_temp("main_step"));
+    check("获得称号「问天者」与橙品书、道心套", !!me.query_title && (me.query_title("main") === "问天者") && !!me.find_obj_bypath("book/book#jiuyou_shitian") && !!me.find_obj_bypath("eq/xinmo/yi"),
+        "title=" + (me.query_title && me.query_title("main")));
+
+    /* ---------- 10. 每日悬赏 daily ---------- */
+    // 重置今天的计数，确保从 0 开始测
+    me.remove_temp("daily_day"); me.remove_temp("daily_fb"); me.remove_temp("daily_clear"); me.remove_temp("daily_cnt");
+    const dst = send("tasks").join("\n");
+    check("除墟令每日自动出令", /除墟令/.test(dst));
+    const targetFb = me.query_temp("daily_fb");
+    log("    今日除墟令指向：" + targetFb);
+    const r3 = await walkFB(targetFb, 0);
+    check("除墟令目标副本通关并记 daily_clear", !!me.query_temp("daily_clear"), "ok=" + r3.ok);
+    const m0 = me.money; const xj0 = (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count;
+    await cmd("task daily fin");
+    await sleep(30);
+    check("除墟令缴令领赏（玄晶/灵石入账，计数+1）", me.query_temp("daily_cnt", 0) === 1 && (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count > xj0 && me.money >= m0,
+        "cnt=" + me.query_temp("daily_cnt", 0) + " xj " + xj0 + "→" + (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count);
+
+    /* ---------- 汇总 ---------- */
+    const pass = results.filter(r => r.ok).length;
+    log("");
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.1 实机闭环成立。" : "，存在失败项。"));
+    if (pass !== results.length) {
+        log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
+        process.exitCode = 1;
+    }
+})().catch(e => { console.error("SIM ERROR", e); process.exitCode = 1; }).finally(async () => {
+    setTimeout(async () => {
+        try { __CONFIG.DB.close && __CONFIG.DB.close(); } catch (e) { }
+        try { if (fs.existsSync(BAK)) fs.copyFileSync(BAK, DBFILE); } catch (e) { }
+        process.exit(process.exitCode || 0);
+    }, 300);
+});

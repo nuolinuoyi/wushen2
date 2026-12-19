@@ -308,20 +308,20 @@ export default {
             const jsonStr = JSON.stringify(jsonObj, null, 2);
             if (window.android && typeof window.android.saveJsonFile === "function") {
                 // 传递文件名和JSON内容给安卓
-                window.android.saveJsonFile("武神扩展.json", jsonStr);
-                ReceiveMessage(`<cyn>扩展导出为本地文件【武神扩展.json】。</cyn>`);
+                window.android.saveJsonFile("玄枢扩展.json", jsonStr);
+                ReceiveMessage(`<cyn>扩展导出为本地文件【玄枢扩展.json】。</cyn>`);
             } else {
                 const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
                 a.href = url;
                 a.style.display = "none ";
-                a.download = '武神扩展.json';
+                a.download = '玄枢扩展.json';
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-                ReceiveMessage(`<cyn>扩展导出为本地文件【武神扩展.json】。</cyn>`);
+                ReceiveMessage(`<cyn>扩展导出为本地文件【玄枢扩展.json】。</cyn>`);
             }
         } catch (error) {
             console.error("保存JSON文件失败：", error);

@@ -1,8 +1,7 @@
 
 
-const STATS_SILDER1 = [["总榜", ''], ["武当派", 'wudang'], ["少林派", 'shaolin'], ["华山派", 'huashan'],
-["峨眉派", 'emei'], ["逍遥派", 'xiaoyao'], ["丐帮", 'gaibang'], ["杀手楼", 'shashou'],
-["无门无派", 'none']];
+const STATS_SILDER1 = [["总榜", ''], ["太微观", 'taiwei'], ["玄丘书院", 'xuanqiu'], ["赤梧山", 'chiwu'],
+["幽泉教", 'youquan'], ["无根客", 'none']];
 const STATS_SILDER2 = [
     ["武器", ""], ["衣服", "cloth"], ["鞋", "shoes"], ["头部", "head"],
     ["披风", "cape"], ["戒指", "ring"], ["项链", "necklace"], ["饰品", "jewels"],
@@ -125,9 +124,8 @@ export default {
 
     },
     fam_names: {
-        emei: "峨眉第", wudang: "武当第", huashan: "华山第",
-        xiaoyao: "逍遥第", gaibang: "丐帮第", shaolin: "少林第", shashou: "杀手第",
-        none: "散修第"
+        taiwei: "太微第", xuanqiu: "玄丘第", chiwu: "赤梧第", youquan: "幽泉第",
+        none: "无根客第"
     },
     create_tops: function (items, data) {
         var html = [];

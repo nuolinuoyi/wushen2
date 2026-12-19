@@ -83,7 +83,7 @@ class ServerPage extends Page {
       SERVERS.push({ id: 100, name: "本地测试1", ip: "127.0.0.1", port: 31300 });
     }
     var html = [];
-    var named = "武神传说2";
+    var named = "玄枢问天录";
     for (var i = 0; i < SERVERS.length; i++) {
       if (!istest && !islocal && SERVERS[i].istest) continue;
       html.push("<li class='role-item");

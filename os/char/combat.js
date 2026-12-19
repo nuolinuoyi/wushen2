@@ -15,6 +15,7 @@ CHARACTER.prototype.begin_attack = function (target, type) {
         if (this.attack_skill && this.attack_skill.on_beginfight) {
             this.attack_skill.on_beginfight(this, target);
         }
+        if (this.on_begin_fight) this.on_begin_fight(target, type);
         if (!this.fight_type) {
 
             if (this.attack_handler) clearTimeout(this.attack_handler);

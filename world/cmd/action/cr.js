@@ -299,6 +299,8 @@ function fb_over(me) {
         me.add_temp("fb_count_day", 1, UTIL.diff_time());
         var unlock = me.query_temp("fb", 0);
         if (p >= 100) {
+            me.set_temp("fbclear_" + (fb.parent.id || ""), 1);
+            if (me.query_temp("daily_fb") === fb.parent.id) me.set_temp("daily_clear", 1, UTIL.diff_time());
             let is_first_k = false;
             if (fb.parent.unlock_index) {
                 if (!me.team && diff === 0) {
@@ -345,6 +347,8 @@ function fb_over(me) {
         } else {
             me.notify("完成度未满100%，未能解锁下个副本。");
         }
+        if (diff === 1) { exp = Math.round(exp * 1.6); pot = Math.round(pot * 1.6); }
+        else if (diff === 2) { exp = Math.round(exp * 1.2); pot = Math.round(pot * 1.2); }
         me.add_exp(exp, pot);
         if ((!me.team || me.team[0] === me) && me.query_temp('fbbs', 0) === 1) {
             me.remove_temp('fbbs');

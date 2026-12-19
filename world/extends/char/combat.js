@@ -171,6 +171,7 @@ CHARACTER.prototype.do_attack = function (par) {
         }
         if (!par.no_append) {
             attackskill.on_attack_over && attackskill.on_attack_over(this, target, par, sh);
+            if (this.on_attack_over) this.on_attack_over(target, par, sh);
             this.force_skill.on_force_over &&
                 this.force_skill.on_force_over(this, target, par, sh);
         }
