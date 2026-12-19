@@ -6,8 +6,8 @@ this.allow_busy = true;
 this.regex = /^(\S+)?(?:\s+(\d+))?$/;
 
 var WUDAO_KEYS = {
-    feng: "feng", gu: "gu", ji: "ji", ming: "ming", yan: "yan",
-    "锋": "feng", "固": "gu", "疾": "ji", "明": "ming", "衍": "yan"
+    feng: "feng", gu: "gu", ji: "ji", ming: "ming", yan: "yan", shi: "shi",
+    "锋": "feng", "固": "gu", "疾": "ji", "明": "ming", "衍": "yan", "势": "shi"
 };
 
 this.WUDAO_DESC = {
@@ -15,13 +15,14 @@ this.WUDAO_DESC = {
     gu: "固——凝实根骨之基。每点悟道：防御 +3%，气血 +3%。",
     ji: "疾——轻身迅影之要。每点悟道：身法 +4%，命中 +2%。",
     ming: "明——澄澈灵台之窍。每点悟道：悟性 +5%，修为获取 +2%。",
-    yan: "衍——广博内息之源。每点悟道：内力 +4%，绝招威能 +1%。"
+    yan: "衍——广博内息之源。每点悟道：内力 +4%，绝招威能 +1%。",
+    shi: "势——审时度势之眼。每点悟道：暴击 +1%，暴击伤害 +3%。"
 };
 
 this.enter = function (me, arg, num) {
     var key = arg ? WUDAO_KEYS[arg] : null;
     if (arg && !key) {
-        return me.notify("悟道五途为：锋、固、疾、明、衍。用法：wudao 查看，wudao 锋 [点数]。");
+        return me.notify("悟道六途为：锋、固、疾、明、衍、势。用法：wudao 查看，wudao 锋 [点数]。");
     }
     var pt = me.query_temp("wudao_pt", 0);
     if (!key) {

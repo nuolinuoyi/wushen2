@@ -18,7 +18,7 @@ this.enter = function (player, skid, from) {
     var target = player;
     if (from == "help" || num_reg.test(from)) {
         let lv = parseInt(from);
-        return player.send(skill_base.query_desc(player, lv > 0 && lv < 3000 ? lv : 1000));
+        return player.send(skill_base.query_desc(player, lv > 0 && lv <= (WORLD.BAL ? WORLD.BAL.MAX_SKILL_LEVEL : 4000) ? lv : 1000));
     } else if (from) {
         target = player.find_obj(from, player.environment);
         if (!target && player.user_level > 1) {

@@ -1,10 +1,10 @@
-/* 秘籍 —— 用 book/book#<武学id> 创建。研读可提升对应武学熟练，最高至 2000 级。 */
+/* 秘籍 —— 用 book/book#<武学id> 创建。研读可提升对应武学熟练，最高至 4000 级。 */
 this.inherits(OBJ);
 this.set({
     unit: "本",
     name: "武功秘籍",
     desc: "一本武功秘籍",
-    max_level: 3000,
+    max_level: 4000,
     combined: true,
     value: 0
 });

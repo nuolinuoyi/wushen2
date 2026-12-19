@@ -4,7 +4,7 @@ this.id = "daily";
 
 this.create("task/daily");
 
-this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu"];
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu"];
 
 this.flavor = {
     zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
@@ -29,7 +29,13 @@ this.flavor = {
     leichi: "雷池上空那层紫云压得低极了，云里滚了一夜的闷雷，池水已经漫过铁堤三寸。",
     xuanpu: "悬圃的藤蔓垂到崖下了，满山的药香浓得呛人，听说苑子里有个佝偻的影子在夜里锄地。",
     ziwei: "紫微墟的七门又熄了一盏，夜里有星无云，满城的空巷都在呜呜地念着星名，念得人心里发空。",
-    duxu: "云海之上那方石台今夜格外亮，影子桥垂到了崖边——有人坐在台心，已经等了很久很久。"
+    duxu: "云海之上那方石台今夜格外亮，影子桥垂到了崖边——有人坐在台心，已经等了很久很久。",
+    xuhai: "云海尽处咸潮拍天，漂出去钓「渡」的浮槎又空着回来了三只，海上有位槎主正等着人上船。",
+    kunwu: "铜炉山的火三天没熄，山腰的铜铃一齐响，听说炉心那位铸山主刚刚开了一炉，正缺一块好料。",
+    fusang: "东海尽头有树生光，枝头的金乌整夜不宿，扶桑主在树下晒发，说晒干了就要去赶日头。",
+    juntian: "钧天阙的钟声一夜响到亮，九道石阶上的兵器声越来越近，阙主无音静坐殿中，说在听一曲没人听得见的歌。",
+    ruoshui: "弱水津的石碑又渗了一层水汽，渡口漂着的沫子底下，弱水君照了一夜的镜子，问过往的人还认不认得自己的影子。",
+    guixu: "万水归墟之处灯火一夜暗了三成，倒悬川的沉船排着队往上漂，归墟主寂提着一盏将熄的灯，在等最后一个把名字交出来的人。"
 };
 
 /* 当前可被除墟令指到的副本（已解锁、非组队限定） */

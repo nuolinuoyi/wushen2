@@ -21,7 +21,7 @@ this.enter = function (me, tid) {
     str.push("今日副本次数：", me.query_temp("fb_count_day", 0), "\n");
     str.push("悟道点：", me.query_temp("wudao_pt", 0), "（已分配：锋", me.query_temp("wudao_feng", 0),
         " 固", me.query_temp("wudao_gu", 0), " 疾", me.query_temp("wudao_ji", 0),
-        " 明", me.query_temp("wudao_ming", 0), " 衍", me.query_temp("wudao_yan", 0), "）\n");
+        " 明", me.query_temp("wudao_ming", 0), " 衍", me.query_temp("wudao_yan", 0), " 势", me.query_temp("wudao_shi", 0), "）\n");
     str.push("门派：", me.family ? me.family.name : "无", "\n");
     notifier.send(str.join(""));
 };

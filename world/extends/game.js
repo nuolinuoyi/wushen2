@@ -12,8 +12,8 @@
     const STAGE_COLOR = ["wht", "hig", "hic", "hiy", "hiz", "hio", "ord"];
 
     const BAL = WORLD.BAL = {
-        MAX_LEVEL: 3000,          // v0.3 上限（渡虚卷·铸魂境）；扩档时增加并把下方 STAGE 表补齐
-        MAX_SKILL_LEVEL: 3000,
+        MAX_LEVEL: 4000,          // v0.4 上限（御虚卷·御虚境）；扩档时增加并把下方 STAGE 表补齐
+        MAX_SKILL_LEVEL: 4000,
         STAGES, GRADE_NAME, GRADE_COLOR,
         // 战力基准 P(L) = (1+L/100)^2.4
         power(level) { return Math.pow(1 + Math.max(0, level) / 100, 2.4); },
@@ -70,12 +70,12 @@
         diffExpMul: 1.6,
         multiExpMul: 1.2,
         // 进阶消耗（悟道石）
-        jinjieCost: { 2: 5, 3: 12, 4: 25, 5: 40, 6: 60 },
-        jinjieLevel: { 2: 200, 3: 400, 4: 650, 5: 850, 6: 1500 },
+        jinjieCost: { 2: 5, 3: 12, 4: 25, 5: 40, 6: 90 },
+        jinjieLevel: { 2: 200, 3: 400, 4: 650, 5: 850, 6: 2200 }, // v0.4 起 6 阶（红品）门槛 2200 级 / 90 石
         jinjieSkillLv: 600,
         // 突破节点
-        tupoNodes: [100, 300, 500, 700, 900, 1000, 1100, 1300, 1500, 1700, 1900, 2000, 2100, 2300, 2500, 2700, 2900, 3000],
-        wudaoNames: { feng: "锋", gu: "固", ji: "疾", ming: "明", yan: "衍" }
+        tupoNodes: [100, 300, 500, 700, 900, 1000, 1100, 1300, 1500, 1700, 1900, 2000, 2100, 2300, 2500, 2700, 2900, 3000, 3100, 3300, 3500, 3700, 3900, 4000],
+        wudaoNames: { feng: "锋", gu: "固", ji: "疾", ming: "明", yan: "衍", shi: "势" }
     };
 
     WORLD.BAL.gradeName = function (grade) { return GRADE_NAME[grade] || GRADE_NAME[0]; };
@@ -200,6 +200,8 @@
             else if (key === "exp_per") v += (this.query_temp("wudao_ming", 0) || 0) * 2;
             else if (key === "mp_per") v += (this.query_temp("wudao_yan", 0) || 0) * 4;
             else if (key === "pfm_per") v += (this.query_temp("wudao_yan", 0) || 0) * 1;
+            else if (key === "bj_per") v += (this.query_temp("wudao_shi", 0) || 0) * 1;
+            else if (key === "add_bjsh_per") v += (this.query_temp("wudao_shi", 0) || 0) * 3;
         }
         return v;
     };
