@@ -488,17 +488,87 @@ class FakeSocket {
     check("悟道「势」面板说明已列出第六途", /势——审时度势之眼/.test(String(wdShi) + sendStr("wudao")));
     /* 同脉进阶 6 阶（红品）门槛：2200 级 / 90 石 */
     const BAL4 = WORLD.BAL || (WORLD.GAME && WORLD.GAME.BAL) || null;
-    check("v0.4 底座：MAX_LEVEL=4000、六阶进阶门槛 2200 级 / 90 石",
-        WORLD.BAL && WORLD.BAL.MAX_LEVEL === 4000 && WORLD.BAL.jinjieLevel[6] === 2200 && WORLD.BAL.jinjieCost[6] === 90,
+    check("v0.4 底座：六阶进阶门槛 2200 级 / 90 石（等级上限随卷次递增）",
+        WORLD.BAL && WORLD.BAL.MAX_LEVEL >= 4000 && WORLD.BAL.jinjieLevel[6] === 2200 && WORLD.BAL.jinjieCost[6] === 90,
         "MAX=" + (WORLD.BAL && WORLD.BAL.MAX_LEVEL) + " lv6=" + (WORLD.BAL && WORLD.BAL.jinjieLevel[6]) + " cost6=" + (WORLD.BAL && WORLD.BAL.jinjieCost[6]));
     /* 新增每日悬赏池已含 v0.4 六副本 */
     const dailyObj = (WORLD.TASKS || []).find(t => t.id === "daily");
     check("除墟令池已含 v0.4 六处副本", !!dailyObj && ["xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu"].every(id => (dailyObj.POOL || []).indexOf(id) >= 0) && !!dailyObj.flavor.guixu);
 
+    /* ---------- 14. v0.5 合道卷（4000–5000） ---------- */
+    let tk5 = sendStr("tasks");
+    check("任务栏出现第五卷「合道卷」", /合道卷（1\/12）/.test(tk5));
+    const plan5 = [
+        { step: 1, tupo: 4100 },
+        { step: 2, fb: "tianyuan", needLv: 4100 },
+        { step: 3, tupo: 4300 },
+        { step: 4, fb: "daye", needLv: 4150 },
+        { step: 5, tupo: 4500 },
+        { step: 6, fb: "hanqing", needLv: 4300 },
+        { step: 7, tupo: 4700 },
+        { step: 8, fb: "changye", needLv: 4450 },
+        { step: 9, tupo: 4900 },
+        { step: 10, fb: "wangyan", needLv: 4600 },
+        { step: 11, fb: "tianlv", needLv: 4800 },
+        { step: 12, tupo: 5000 }
+    ];
+    for (const p of plan5) {
+        if (p.fb) {
+            if (me.level < p.needLv) { me.level = p.needLv; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp; }
+            me.set_temp("ex_jl", 0); me.set_temp("ad_jl", 0);
+            const rr = await walkFB(p.fb, 0);
+            check("副本「" + (AREA.Get_FB(p.fb) || {}).name + "」通关（" + p.fb + "）", rr.ok && !!me.query_temp("fbclear_" + p.fb), "killed=" + rr.killed + (rr.ok ? "" : " out=" + (rr.out || "").slice(0, 300)));
+        } else {
+            if (me.level < p.tupo) { me.level = p.tupo; me.recount(); }
+            me.moveto("qingwu/kouxuantai"); await sleep(40);
+            me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+            await cmd("tupo"); await sleep(80);
+            let w = 0;
+            for (let i = 0; i < 6; i++) {
+                const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+                if (!mobs.length) break;
+                for (const m of mobs) { w++; m.hp = 0; try { m.die(me); } catch (e) { } }
+                await sleep(120);
+            }
+            check("问心试炼 " + p.tupo + " 级通过", w >= 3 && !!me.query_temp("tupo_ok_" + p.tupo), "波数=" + w);
+        }
+        const before = me.query_temp("main5_step", 1);
+        await cmd("task main5 fin");
+        const after = me.query_temp("main5_step", 1);
+        check("合道卷第" + p.step + "步收取（main5_step " + before + "→" + after + "）", after === before + 1, "step=" + before + "→" + after);
+    }
+    check("合道卷 12 步全部完成 + 称号「合道者」", me.query_temp("main5_step") === 13 && me.query_title && me.query_title("main5") === "合道者", "title=" + (me.query_title && me.query_title("main5")));
+    check("v0.5 新副本共 6 个均有通关标记", ["tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv"].every(id => !!me.query_temp("fbclear_" + id)));
+    check("合道卷新武学 15 本均已载入", ["yizi_luotian", "tunzi_shiyuan_jue", "tianxin_shoulu_jue", "bailian_cuifeng_qiang", "chunqiu_bixiao_zhang", "weibian_sanjue_suo", "tunye_shideng_jue", "shouye_zhangeng_dao", "dangtou_banghe_gun", "nianhua_yixiao_zhang", "tianlv_feigui", "xuanlv_duanzui_qiang", "taishang_buzheng_jing", "dayan_hedao_gun", "tianxian_suo"].every(id => !!SKILL.get(id)));
+    /* 合道卷橙品门槛：问心 4500 + 对应武枢 2800 */
+    check("合道卷橙品门槛：未过问心 4500 不可参悟（天律飞规/悬律断罪枪/太上不争经）",
+        SKILL.get("tianlv_feigui").do_learn(fakeNew) === false && SKILL.get("xuanlv_duanzui_qiang").do_learn(fakeNew) === false && SKILL.get("taishang_buzheng_jing").do_learn(fakeNew) === false);
+    me.set_skill("throwing", 1000); me.set_skill("staff", 1000); me.set_skill("parry", 1000);
+    check("合道卷橙品：武枢不足 2800 层即便过了 4500 问心也不可参悟",
+        SKILL.get("tianlv_feigui").do_learn(me) === false && SKILL.get("xuanlv_duanzui_qiang").do_learn(me) === false && SKILL.get("taishang_buzheng_jing").do_learn(me) === false);
+    me.set_skill("throwing", 2900); me.set_skill("staff", 2900); me.set_skill("parry", 2900);
+    check("合道卷橙品：问心 4500 + 对应武枢 2800 层，可参悟《天律飞规》《悬律断罪枪》《太上不争经》",
+        SKILL.get("tianlv_feigui").do_learn(me) && SKILL.get("xuanlv_duanzui_qiang").do_learn(me) && SKILL.get("taishang_buzheng_jing").do_learn(me));
+    /* 红品·卷上门槛：问心 5000 + 对应武枢 3000 */
+    check("红品·卷上：未过问心 5000 不可参悟（大衍合道棍/天宪索）",
+        SKILL.get("dayan_hedao_gun").do_learn(fakeNew) === false && SKILL.get("tianxian_suo").do_learn(fakeNew) === false);
+    me.set_skill("club", 1000); me.set_skill("whip", 1000);
+    check("红品·卷上：棍/索武枢不足 3000 层即便过了 5000 问心也不可参悟",
+        SKILL.get("dayan_hedao_gun").do_learn(me) === false && SKILL.get("tianxian_suo").do_learn(me) === false);
+    me.set_skill("club", 3100); me.set_skill("whip", 3100);
+    check("红品·卷上：问心 5000 + 对应武枢 3000 层，可参悟《大衍合道棍》《天宪索》",
+        SKILL.get("dayan_hedao_gun").do_learn(me) && SKILL.get("tianxian_suo").do_learn(me));
+    /* v0.5 底座 */
+    check("v0.5 底座：MAX_LEVEL=5000、问心节点含 5000",
+        WORLD.BAL && WORLD.BAL.MAX_LEVEL === 5000 && (WORLD.BAL.tupoNodes || []).indexOf(5000) >= 0,
+        "MAX=" + (WORLD.BAL && WORLD.BAL.MAX_LEVEL));
+    /* 除墟令池已含 v0.5 六副本 */
+    check("除墟令池已含 v0.5 六处副本", !!dailyObj && ["tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv"].every(id => (dailyObj.POOL || []).indexOf(id) >= 0) && !!dailyObj.flavor.tianlv);
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.4 实机闭环成立。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.5 实机闭环成立。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

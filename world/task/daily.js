@@ -4,7 +4,7 @@ this.id = "daily";
 
 this.create("task/daily");
 
-this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu"];
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu", "tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv"];
 
 this.flavor = {
     zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
@@ -35,7 +35,13 @@ this.flavor = {
     fusang: "东海尽头有树生光，枝头的金乌整夜不宿，扶桑主在树下晒发，说晒干了就要去赶日头。",
     juntian: "钧天阙的钟声一夜响到亮，九道石阶上的兵器声越来越近，阙主无音静坐殿中，说在听一曲没人听得见的歌。",
     ruoshui: "弱水津的石碑又渗了一层水汽，渡口漂着的沫子底下，弱水君照了一夜的镜子，问过往的人还认不认得自己的影子。",
-    guixu: "万水归墟之处灯火一夜暗了三成，倒悬川的沉船排着队往上漂，归墟主寂提着一盏将熄的灯，在等最后一个把名字交出来的人。"
+    guixu: "万水归墟之处灯火一夜暗了三成，倒悬川的沉船排着队往上漂，归墟主寂提着一盏将熄的灯，在等最后一个把名字交出来的人。",
+    tianyuan: "天元局的星子一夜之间落了三回，星坪上那个捡棋子的老童说，枰心那一位等得有些不耐烦了。",
+    daye: "大冶的风箱响了一整夜，炉膛的热气顺着地底冒到山外，听说炉心那一位又起了一炉锤——敲的是骨头。",
+    hanqing: "汗青的墨池又涨了一寸，断简林里那位抄书的老妪把整座简山翻了一遍，说是有半句总要人替她补全。",
+    changye: "长夜街上的灯又灭了两盏，更鼓数到第十九下还没停，无晓街头那位旅人问了一宿的天亮。",
+    wangyan: "忘言门内一片死寂，止水台沿的旧经文被风翻了一页，只翻了一页，便再没人肯出声。",
+    tianlv: "天律台的四十九级石阶今晨又亮了，悬律廊的素绢垂得极低，合道心那杆长秤一夜没偏过——秤主在等一个答得上话的人。"
 };
 
 /* 当前可被除墟令指到的副本（已解锁、非组队限定） */
