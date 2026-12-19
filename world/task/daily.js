@@ -4,7 +4,7 @@ this.id = "daily";
 
 this.create("task/daily");
 
-this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu"];
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu"];
 
 this.flavor = {
     zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
@@ -23,7 +23,13 @@ this.flavor = {
     bishui: "湖底的钟自己响了三声，岸边渔户的船底都结了一层薄冰。",
     guanxing: "观星台的星图缺了一角，夜夜有星子从天上往下掉。",
     huozhong: "旧京的余火还没灭，隔着十里都能看见城头上走动的影子。",
-    wentianlu: "通天古道的石阶又多了几级，有人在最高处站着，等你走上去。"
+    wentianlu: "通天古道的石阶又多了几级，有人在最高处站着，等你走上去。",
+    tianmen: "渡口的石碑又渗了一层水汽，河心的摆渡人在雾里问了一早上的「你要去哪里」。",
+    yunmeng: "云梦泽的雾漫过堤了，雾里那座城灯火通明，连镇上的孩子都说闻到了城里飘来的饭香。",
+    leichi: "雷池上空那层紫云压得低极了，云里滚了一夜的闷雷，池水已经漫过铁堤三寸。",
+    xuanpu: "悬圃的藤蔓垂到崖下了，满山的药香浓得呛人，听说苑子里有个佝偻的影子在夜里锄地。",
+    ziwei: "紫微墟的七门又熄了一盏，夜里有星无云，满城的空巷都在呜呜地念着星名，念得人心里发空。",
+    duxu: "云海之上那方石台今夜格外亮，影子桥垂到了崖边——有人坐在台心，已经等了很久很久。"
 };
 
 /* 当前可被除墟令指到的副本（已解锁、非组队限定） */

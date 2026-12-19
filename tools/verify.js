@@ -86,8 +86,8 @@ for (const d of hubDirs) {
     }
 }
 console.log("[3] 武学: " + martials + " 本（绿" + gradeCount[1] + " 蓝" + gradeCount[2] + " 金" + gradeCount[3] + " 紫" + gradeCount[4] + " 橙" + gradeCount[5] + " 红" + gradeCount[6] + "）");
-if (martials !== 66) err("武学总数应为 66，实为 " + martials);
-if (gradeCount[1] !== 16 || gradeCount[2] !== 20 || gradeCount[3] !== 17 || gradeCount[4] !== 6 || gradeCount[5] !== 5 || gradeCount[6] !== 2)
+if (martials !== 81) err("武学总数应为 81，实为 " + martials);
+if (gradeCount[1] !== 16 || gradeCount[2] !== 24 || gradeCount[3] !== 21 || gradeCount[4] !== 9 || gradeCount[5] !== 7 || gradeCount[6] !== 4)
     err("品阶分布与设计不符: " + JSON.stringify(gradeCount));
 /* 橙品/红品必须设有参悟门槛（on_learn） */
 for (const d of hubDirs) {
@@ -269,7 +269,7 @@ for (const p of walk(W("world/obj/eq"))) {
 
 /* ---------- 10. 关键文件 ---------- */
 for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world/cmd/extend/jinjie.js",
-    "world/task/main.js", "world/task/main2.js", "world/task/tupo.js", "world/task/daily.js", "world/extends/xz.js", "world/extends/game.js",
+    "world/task/main.js", "world/task/main2.js", "world/task/main3.js", "world/task/tupo.js", "world/task/daily.js", "world/extends/xz.js", "world/extends/game.js",
     "world/area/map/tupo.js", "world/map/tupo/tai.js", "world/npc/tupo/xinmo.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }

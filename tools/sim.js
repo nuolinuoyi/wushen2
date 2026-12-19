@@ -331,6 +331,7 @@ class FakeSocket {
     for (const p of plan2) {
         if (p.fb) {
             if (me.level < p.needLv) { me.level = p.needLv; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp; }
+            me.set_temp("ex_jl", 0); me.set_temp("ad_jl", 0); // 重置精力（长程实机脚本多次进出副本）
             const rr = await walkFB(p.fb, 0);
             check("副本「" + (AREA.Get_FB(p.fb) || {}).name + "」通关（" + p.fb + "）", rr.ok && !!me.query_temp("fbclear_" + p.fb), "killed=" + rr.killed);
         } else {
@@ -368,10 +369,64 @@ class FakeSocket {
         SKILL.get("zhoutian_xingyun_jian").do_learn(me) && SKILL.get("jieyu_buzhou_jing").do_learn(me));
     check("v0.2 新副本共 6 个均有通关标记", ["yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu"].every(id => !!me.query_temp("fbclear_" + id)));
 
+    /* ---------- 12. v0.3 渡虚卷（2000–3000） ---------- */
+    let tk3 = sendStr("tasks");
+    check("任务栏出现第三卷「渡虚卷」", /渡虚卷（1\/12）/.test(tk3));
+    const plan3 = [
+        { step: 1, tupo: 2100 },
+        { step: 2, fb: "tianmen", needLv: 2000 },
+        { step: 3, tupo: 2300 },
+        { step: 4, fb: "yunmeng", needLv: 2150 },
+        { step: 5, tupo: 2500 },
+        { step: 6, fb: "leichi", needLv: 2300 },
+        { step: 7, tupo: 2700 },
+        { step: 8, fb: "xuanpu", needLv: 2450 },
+        { step: 9, tupo: 2900 },
+        { step: 10, fb: "ziwei", needLv: 2600 },
+        { step: 11, fb: "duxu", needLv: 2800 },
+        { step: 12, tupo: 3000 }
+    ];
+    for (const p of plan3) {
+        if (p.fb) {
+            if (me.level < p.needLv) { me.level = p.needLv; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp; }
+            const rr = await walkFB(p.fb, 0);
+            check("副本「" + (AREA.Get_FB(p.fb) || {}).name + "」通关（" + p.fb + "）", rr.ok && !!me.query_temp("fbclear_" + p.fb), "killed=" + rr.killed + (rr.ok ? "" : " out=" + (rr.out || "").slice(0, 300)));
+        } else {
+            if (me.level < p.tupo) { me.level = p.tupo; me.recount(); }
+            me.moveto("qingwu/kouxuantai"); await sleep(40);
+            me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+            await cmd("tupo"); await sleep(80);
+            let w = 0;
+            for (let i = 0; i < 6; i++) {
+                const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+                if (!mobs.length) break;
+                for (const m of mobs) { w++; m.hp = 0; try { m.die(me); } catch (e) { } }
+                await sleep(120);
+            }
+            check("问心试炼 " + p.tupo + " 级通过", w >= 3 && !!me.query_temp("tupo_ok_" + p.tupo), "波数=" + w);
+        }
+        const before = me.query_temp("main3_step", 1);
+        await cmd("task main3 fin");
+        const after = me.query_temp("main3_step", 1);
+        check("渡虚卷第" + p.step + "步收取（main3_step " + before + "→" + after + "）", after === before + 1);
+    }
+    check("渡虚卷 12 步全部完成 + 称号「渡虚者」", me.query_temp("main3_step") === 13 && me.query_title && me.query_title("main3") === "渡虚者", "title=" + (me.query_title && me.query_title("main3")));
+    check("v0.3 新副本共 6 个均有通关标记", ["tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu"].every(id => !!me.query_temp("fbclear_" + id)));
+    check("渡虚卷橙品门槛：未过问心 2500 不可参悟（太初定柱棍/凌虚无影步）",
+        SKILL.get("taichu_dingzhu_gun").do_learn(fakeNew) === false && SKILL.get("lingxu_wuying_bu").do_learn(fakeNew) === false);
+    check("渡虚卷红品门槛：未过问心 3000 不可参悟（劫尽焚天刀/太一归墟印）",
+        SKILL.get("jiejin_fentian_dao").do_learn(fakeNew) === false && SKILL.get("taiyi_guixu_yin").do_learn(fakeNew) === false);
+    me.set_skill("blade", 2100); me.set_skill("unarmed", 2100);
+    check("红品·卷中：刀/掌武枢不足 2200 层即便过了 3000 问心也不可参悟",
+        SKILL.get("jiejin_fentian_dao").do_learn(me) === false && SKILL.get("taiyi_guixu_yin").do_learn(me) === false);
+    me.set_skill("blade", 2300); me.set_skill("unarmed", 2300); me.set_skill("club", 1700); me.set_skill("dodge", 1700);
+    check("红品·卷中：问心 3000 + 对应武枢 2200 层，可参悟《劫尽焚天刀》《太一归墟印》；橙品过 2500 问心 + 武枢 1600 可参悟《太初定柱棍》《凌虚无影步》",
+        SKILL.get("jiejin_fentian_dao").do_learn(me) && SKILL.get("taiyi_guixu_yin").do_learn(me) && SKILL.get("taichu_dingzhu_gun").do_learn(me) && SKILL.get("lingxu_wuying_bu").do_learn(me));
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.2 实机闭环成立。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.3 实机闭环成立。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

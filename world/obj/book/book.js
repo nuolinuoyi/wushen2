@@ -4,7 +4,7 @@ this.set({
     unit: "本",
     name: "武功秘籍",
     desc: "一本武功秘籍",
-    max_level: 2000,
+    max_level: 3000,
     combined: true,
     value: 0
 });
