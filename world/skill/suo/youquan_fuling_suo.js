@@ -20,7 +20,7 @@ this.pfm = {
             me.send_room("<hiz>$N手中$W无风自动，索身上泛起一层幽绿的光，一圈圈缠上$n的身，越收越紧。</hiz>", target);
             C.hit(me, target, { gj: me.gj * (0.95 + lv / 5200), attack_msg: "" });
             if (target.hp > 0) {
-                WORLD.XZ.mark(target, "fu", "缚", 5, "缚灵之索重重缠绕：每层降低攻击速度与躲闪", { ds_per: -6, gjsd_per: -3 });
+                WORLD.XZ.mark(target, "fu", "缚", 5, "幽泉缚灵索凉意入骨，一层层勒住腕踝：每层削身法与出手", { ds_per: -6, gjsd_per: -3 });
                 WORLD.XZ.dot(target, me, { id: "xz_fu_dot", name: "魂缠", dmg: Math.round(me.gj * 0.22), count: 3, every: 4000, desc: "魂缠：持续掉血", tick_msg: "<hiz>$N身上的缚灵索又收紧了一圈。</hiz>" });
             }
             me.end_attack(target);

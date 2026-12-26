@@ -5,7 +5,7 @@ this.name = "太微坐忘·问心篇";
 this.grade = 5;
 this.on_learn = function (me) {
     if (!me.query_temp("tupo_ok_900")) {
-        me.notify("<hir>你翻开秘籍，纸页上的字迹被一层薄霜似的微光盖着，怎么也看不真切。书脊上压着一行小字：「九叩未过，此卷不启。」</hir>");
+        me.notify("<hir>你展开卷轴，满纸小字都像隔着一层呵出的白气，看久了竟分不清是墨还是雾。卷尾只落着一句朱笔：「九百问心未叩，坐忘无门。」</hir>");
         return false;
     }
     return true;

@@ -85,6 +85,8 @@ CHARACTER.prototype.do_attack = function (par) {
     if (par.is_dodge) {
         sh = 0;
         this.send_combat((par.miss_msg || target.dodge_skill.query_dodge_action()) + "\n", target);
+        // v0.9：受击方闪避成功的通用钩子（试道碑·流影碑「借影」等闪避反击用）
+        if (target.on_dodged) target.on_dodged(this, par);
     } else {
 
         if (target.parry_skill.on_parry &&

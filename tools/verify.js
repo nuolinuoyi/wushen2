@@ -271,11 +271,13 @@ for (const p of walk(W("world/obj/eq"))) {
 for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world/cmd/extend/jinjie.js",
     "world/task/main.js", "world/task/main2.js", "world/task/main3.js", "world/task/main4.js", "world/task/main5.js", "world/task/main6.js", "world/task/main7.js", "world/task/tupo.js", "world/task/daily.js", "world/extends/xz.js", "world/extends/game.js",
     "world/area/map/tupo.js", "world/map/tupo/tai.js", "world/npc/tupo/xinmo.js",
-    "world/cmd/extend/gouji.js", "world/cmd/extend/wenxin.js", "world/extends/gouji.js", "world/task/season.js"]) {
+    "world/cmd/extend/gouji.js", "world/cmd/extend/wenxin.js", "world/extends/gouji.js", "world/task/season.js",
+    "world/cmd/extend/shidao.js", "world/extends/shidao.js", "world/npc/shidao/wufeng.js", "world/npc/shidao/liuying.js",
+    "world/npc/shidao/buzhou.js", "world/npc/shidao/changye.js", "world/npc/shidao/zhouliu.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");

@@ -40,7 +40,7 @@ this.enter = function (me, arg) {
     }
     if (!me.environment) return;
     if (me.environment.path !== "qingwu/kouxuantai") return me.notify("问心三变须回到青芜镇的叩玄台开启。石纹在这里，别处没有。");
-    if (me.hp < me.max_hp * 0.5) return me.notify("你气血未复，此刻问心，只是送死。先歇一歇罢。");
+    if (me.hp < me.max_hp * 0.5) return me.notify("你气息虚浮，伤痕还没养回去。这副模样去问心，问不出答案——先回去把血养足。");
     var base = ROOM.Get("tupo/tai");
     if (!base) return me.notify("问心台此刻被云雾锁住，请稍后再试。");
     var owner = me.query_teamid() + "wx";

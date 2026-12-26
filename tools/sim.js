@@ -898,10 +898,149 @@ class FakeSocket {
     /* 清理测试痕迹 */
     for (const k of ["season_period", "season_fb", "season_cnt", "season_r1", "season_r2", "season_r3"]) me.remove_temp(k);
 
+    /* ---------- 18. v0.9 试道碑·五碑问道（横向，不增等级） ---------- */
+    const SH = WORLD.SHIDAO;
+    check("v0.9 试道碑名录载入：五碑各具碑名/道影/碑意", !!SH && SH.ORDER.length === 5 && SH.ORDER.every(id => !!SH.INFO[id] && !!SH.INFO[id].ghost && !!SH.INFO[id].rule));
+    me.moveto("qingwu/kouxuantai"); await sleep(40);
+    me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+    let sdOut = await cmd("shidao");
+    check("shidao 查看：五碑名录与碑意俱在、进度 0/5",
+        ["无锋碑", "流影碑", "不周碑", "长夜碑", "百兵碑"].every(n => sdOut.indexOf(n) >= 0) && /已留名 0\/5/.test(sdOut),
+        (sdOut.match(/已留名[^<]*/) || [""])[0]);
+    me.moveto("guanyun/dukou"); await sleep(30);
+    sdOut = await cmd("shidao wufeng");
+    const sdOffHall = /叩玄台/.test(sdOut) && me.environment.path === "guanyun/dukou";
+    me.moveto("qingwu/kouxuantai"); await sleep(40); me.hp = me.max_hp; me.mp = me.max_mp;
+    check("不在叩玄台时开碑被拒", sdOffHall);
+    me.remove_temp("tupo_ok_300");
+    sdOut = await cmd("shidao wufeng");
+    me.set_temp("tupo_ok_300", 1);
+    check("未过 300 级问心则碑影不肯照人", /300/.test(sdOut) && me.environment.path === "qingwu/kouxuantai" && !me.query_temp("sd_ok_wufeng", 0));
+
+    const sdPt0 = me.query_temp("wudao_pt", 0);
+    const sdSt0 = (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count;
+    const sdXj0 = (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count;
+    const sdXjEach = SH.reward(7000).xj;
+    const sdOpen = async (id) => {
+        await cmd("shidao " + id); await sleep(90);
+        return (me.environment.items || []).filter(o => o.is_monster && o.trial_id === id)[0] || null;
+    };
+    const sdKill = async (m) => {
+        me.hp = me.max_hp; me.mp = me.max_mp;
+        m.hp = 0; try { m.die(me); } catch (e) { log("sd die err " + e.message); }
+        await sleep(130);
+    };
+
+    /* 1) 无锋碑：藏锋→回锋追击→出鞘 */
+    let s1 = await sdOpen("wufeng");
+    let wfOK = !!s1 && s1.name === "道影·无锋客" && s1.trial_lv === 7000 && s1.query_status("xz_sd_cangfeng") > 0;
+    let wfHuifeng = false, wfChuqiao = false;
+    if (s1) {
+        me.hp = me.max_hp;
+        s1.wufeng_n = 0;
+        s1.on_attack_over(me, {}, 1000);
+        s1.on_attack_over(me, {}, 1000);
+        const hpre = me.hp;
+        s1.on_attack_over(me, {}, 1000);
+        wfHuifeng = me.hp < hpre;
+        me.hp = me.max_hp;
+        s1.hp = Math.round(s1.max_hp * 0.45);
+        s1.on_damage(me, 123);
+        wfChuqiao = s1.query_status("xz_sd_chuqiao") > 0 && !s1.query_status("xz_sd_cangfeng");
+    }
+    check("无锋碑：道影·无锋客按 7000 级重塑，藏锋在身；每三击「回锋」追击；半血「出鞘」换势", wfOK && wfHuifeng && wfChuqiao,
+        "ok=" + wfOK + " 回锋=" + wfHuifeng + " 出鞘=" + wfChuqiao);
+    if (s1) await sdKill(s1);
+    check("无锋碑首胜：碑上留名 + 悟道点+1 / 悟道石+3 / 玄晶+" + sdXjEach + "，送回叩玄台",
+        me.query_temp("sd_ok_wufeng") === 1 && me.query_temp("wudao_pt", 0) === sdPt0 + 1 &&
+        (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === sdSt0 + 3 &&
+        (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count === sdXj0 + sdXjEach && me.environment.path === "qingwu/kouxuantai",
+        "room=" + (me.environment && me.environment.path) + " pt=" + me.query_temp("wudao_pt", 0));
+
+    /* 2) 流影碑：镜花高闪 + 闪避反击「借影」+ 影乱，6 秒冷却 */
+    let s2 = await sdOpen("liuying");
+    let lyOK = !!s2 && s2.name === "道影·踏影人" && s2.query_status("xz_sd_jinghua") > 0;
+    let lyCounter = false, lyCd = false;
+    if (s2) {
+        me.hp = me.max_hp; s2.yingfan_at = 0;
+        s2.on_dodged(me, {});
+        const h1 = me.hp;
+        lyCounter = h1 < me.max_hp && me.query_status("xz_sd_yingluan") > 0;
+        s2.on_dodged(me, {});
+        lyCd = me.hp === h1;
+    }
+    check("流影碑：道影·踏影人「镜花」在身；闪开一击触发「借影」反击并挂「影乱」，6 秒内不再连反", lyOK && lyCounter && lyCd,
+        "ok=" + lyOK + " 借影=" + lyCounter + " 冷却=" + lyCd);
+    if (s2) await sdKill(s2);
+    check("流影碑首胜：碑上留名 + 奖励入账", me.query_temp("sd_ok_liuying") === 1 && me.query_temp("wudao_pt", 0) === sdPt0 + 2 && me.environment.path === "qingwu/kouxuantai");
+
+    /* 3) 不周碑：负山 + 15% 反震 + 每五击「举碑」+ 碑压 */
+    let s3 = await sdOpen("buzhou");
+    let bzOK = !!s3 && s3.name === "道影·负碑客" && s3.query_status("xz_sd_fushan") > 0 && !!s3.query_temp("reflect") && Math.abs((s3.query_temp("reflect").pct || 0) - 0.15) < 1e-6;
+    let bzSlam = false;
+    if (s3) {
+        me.hp = me.max_hp; s3.fushan_n = 0;
+        for (let k = 0; k < 4; k++) s3.on_damage(me, 50);
+        const hpre = me.hp;
+        s3.on_damage(me, 50);
+        bzSlam = me.hp < hpre && me.query_status("xz_sd_beiya") > 0;
+    }
+    check("不周碑：道影·负碑客「负山」+反震 15%；第 5 击「举碑」重砸并挂「碑压」", bzOK && bzSlam, "ok=" + bzOK + " 举碑=" + bzSlam);
+    if (s3) await sdKill(s3);
+    check("不周碑首胜：碑上留名 + 奖励入账", me.query_temp("sd_ok_buzhou") === 1 && me.query_temp("wudao_pt", 0) === sdPt0 + 3 && me.environment.path === "qingwu/kouxuantai");
+
+    /* 4) 长夜碑：秉烛吸血 35% → 血残 40% 「烛尽」 */
+    let s4 = await sdOpen("changye");
+    let cyOK = !!s4 && s4.name === "道影·秉烛客" && s4.query_status("xz_sd_bingzhu") > 0;
+    let cyDrain = false, cyJin = false;
+    if (s4) {
+        s4.hp = Math.round(s4.max_hp * 0.5);
+        const hb4 = s4.hp;
+        s4.on_attack_over(me, null, 1000);
+        cyDrain = s4.hp - hb4 === Math.round(1000 * 0.35);
+        s4.hp = Math.round(s4.max_hp * 0.35);
+        s4.on_damage(me, 10);
+        cyJin = s4.query_status("xz_sd_zhujin") > 0 && !s4.query_status("xz_sd_bingzhu");
+    }
+    check("长夜碑：道影·秉烛客「秉烛」吸血 35%；血残 40% 转入「烛尽」", cyOK && cyDrain && cyJin, "ok=" + cyOK + " 吸血=" + cyDrain + " 烛尽=" + cyJin);
+    if (s4) await sdKill(s4);
+    check("长夜碑首胜：碑上留名 + 奖励入账", me.query_temp("sd_ok_changye") === 1 && me.query_temp("wudao_pt", 0) === sdPt0 + 4 && me.environment.path === "qingwu/kouxuantai");
+
+    /* 5) 百兵碑：四相轮转 */
+    let s5 = await sdOpen("zhouliu");
+    let zlOK = !!s5 && s5.name === "道影·周流客" && s5.query_status("xz_sd_xiang1") > 0;
+    let zlPhase = false;
+    if (s5) {
+        s5.hp = Math.round(s5.max_hp * 0.7);
+        s5.on_damage(me, 10);
+        const p2 = s5.query_status("xz_sd_xiang2") > 0 && !s5.query_status("xz_sd_xiang1");
+        s5.hp = Math.round(s5.max_hp * 0.2);
+        s5.on_damage(me, 10);
+        zlPhase = p2 && s5.query_status("xz_sd_xiang4") > 0 && s5.query_status("xz_sd_xiang3") === 0 && me.query_status("xz_sd_duoshi") > 0;
+    }
+    check("百兵碑：道影·周流客四相随失血轮转（剑→刀→枪→索），转相「夺势」", zlOK && zlPhase, "ok=" + zlOK + " 轮转=" + zlPhase);
+    if (s5) await sdKill(s5);
+    check("五碑齐胜：悟道点共 +5、悟道石共 +15、玄晶共 +" + (sdXjEach * 5) + "，得称号「五碑留痕」",
+        me.query_temp("sd_ok_zhouliu") === 1 && me.query_temp("wudao_pt", 0) === sdPt0 + 5 &&
+        (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === sdSt0 + 15 &&
+        (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count === sdXj0 + sdXjEach * 5 &&
+        me.query_title && me.query_title("shidao") === "五碑留痕" && SH.doneCount(me) === 5 &&
+        me.environment.path === "qingwu/kouxuantai",
+        "title=" + (me.query_title && me.query_title("shidao")) + " pt=" + me.query_temp("wudao_pt", 0));
+    /* 重复开碑：可再战，不再发奖 */
+    sdOut = await cmd("shidao wufeng"); await sleep(60);
+    check("已留名的碑可再开（提示不再发赏格）", /已刻着你的名字/.test(sdOut) && me.environment.parent && me.environment.parent.id === "tupo");
+    let s1b = (me.environment.items || []).filter(o => o.is_monster && o.trial_id === "wufeng")[0];
+    if (s1b) await sdKill(s1b);
+    check("重复开碑再胜不发奖、碑名不重复计", me.query_temp("wudao_pt", 0) === sdPt0 + 5 && SH.doneCount(me) === 5 && me.environment.path === "qingwu/kouxuantai",
+        "pt=" + me.query_temp("wudao_pt", 0) + " done=" + SH.doneCount(me));
+    sdOut = await cmd("shidao");
+    check("shidao 进度更新为 5/5", /已留名 5\/5/.test(sdOut));
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.8 实机闭环成立（含长线系统）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.9 实机闭环成立（含长线系统与试道碑）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;
