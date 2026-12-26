@@ -33,6 +33,7 @@ this.enter = function (me, arg, num) {
             lines.push(this.WUDAO_DESC[k] + "（已投 " + me.query_temp("wudao_" + k, 0) + " 点）");
         }
         lines.push("以 <wht>wudao 锋 1</wht> 的形式投入悟道点；道途一经择定，不可回头。");
+        lines.push("<wht>悟道点另可往玄枢盘铭刻十一枢印（gouji 查看）——那是横向的构筑，不占六途。</wht>");
         for (var i = 0; i < lines.length; i++) me.notify(lines[i]);
         return;
     }

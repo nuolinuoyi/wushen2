@@ -77,7 +77,10 @@
         if (dealt > 0 && from && from.hp > 0 && this.query_temp) {
             const rf = this.query_temp("reflect");
             if (rf && from.environment === this.environment) {
-                let back = Math.round(dealt * rf.pct);
+                // v0.8 修复：容错百分数与小数两种写法（部分首领写 pct: 18 意为 18%，旧代码按 1800% 反伤）
+                let ratio = Number(rf.pct) || 0;
+                if (ratio > 1) ratio = ratio / 100;
+                let back = Math.round(dealt * ratio);
                 if (back > 0) {
                     if (rf.id) this.remove_status(rf.id, true);
                     this.send_room("<hiy>$N护体玄光反震，" + (from.name || "对方") + "吃了一记反噬！</hiy>", from);

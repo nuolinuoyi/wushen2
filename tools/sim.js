@@ -714,10 +714,194 @@ class FakeSocket {
     check("归鹤套武器「归鹤套」(unarmed 型) 可装备且 query_weapon_type 为 unarmed", ghEquip && !!(me.query_weapon_type && me.query_weapon_type() === "unarmed"), "ghEquip=" + ghEquip + " wt=" + (me.query_weapon_type && me.query_weapon_type()));
     if (ghEquip) me.unequip(ghObj);
 
+    /* ---------- 17. v0.8 长线系统（玄枢盘 / 问心三变 / 赛季除墟令） ---------- */
+    const GJ = WORLD.GOUJI;
+    check("v0.8 玄枢盘模块载入：11 枢印 / 3 槽 / 3 系", !!GJ && Object.keys(GJ.HUBS).length === 11 && GJ.SLOTS.length === 3 && !!GJ.SYNC.bing && !!GJ.SYNC.qi && !!GJ.SYNC.ti);
+    const gjKeys = Object.keys(GJ.HUBS).map(k => "gj_mark_" + k).concat(["gj_slot1", "gj_slot2", "gj_slot3"]);
+    const gjOrigPt = me.query_temp("wudao_pt", 0);
+    for (const k of gjKeys) me.remove_temp(k);
+    me.set_temp("wudao_pt", 5);
+    const qgj0 = me.query_prop("gj_per"), qfy0 = me.query_prop("fy_per"), qhp0 = me.query_prop("hp_per"),
+        qbj0 = me.query_prop("bj_per"), qmz0 = me.query_prop("mz_per"), qds0 = me.query_prop("ds_per"), qdif0 = me.query_prop("diff_sh_per");
+    let gOut = await cmd("gouji");
+    check("gouji 查看：盘面列出十一枢印与三槽", /玄枢盘/.test(gOut) && /十一枢印/.test(gOut) && /天枢位/.test(gOut) && /地枢位/.test(gOut) && /人枢位/.test(gOut));
+    gOut = await cmd("gouji ke sword");
+    check("gouji ke sword：耗 1 悟道点铭刻剑诀印", me.query_temp("gj_mark_sword", 0) === 1 && me.query_temp("wudao_pt", 0) === 4, "pt=" + me.query_temp("wudao_pt", 0));
+    gOut = await cmd("gouji ke sword");
+    check("重复铭刻被拒且不再扣点", /早已铭刻/.test(gOut) && me.query_temp("wudao_pt", 0) === 4);
+    gOut = await cmd("gouji put 1 sword");
+    check("gouji put 1 sword：剑诀印入天枢位，盘面基础加成生效（攻+3%、命中+1%）",
+        me.query_temp("gj_slot1") === "sword" && me.query_prop("gj_per") === qgj0 + 3 && me.query_prop("mz_per") === qmz0 + 1,
+        "gj " + qgj0 + "→" + me.query_prop("gj_per") + " mz " + qmz0 + "→" + me.query_prop("mz_per"));
+    /* 本命共鸣：剑诀正挂着武学 → 基础翻倍 */
+    const enOk = me.enable_skill("sword", "qingming_jianlan");
+    me.recount();
+    const ntp = GJ.totalProps(me);
+    const nativeOn = GJ.isNative(me, "sword") === true && ntp.gj_per === 6 && ntp.mz_per === 2;
+    me.enable_skill("sword", null);
+    me.recount();
+    const otp = GJ.totalProps(me);
+    check("本命共鸣：该武枢挂着已习得武学时枢印基础加成×2，卸下后复原",
+        enOk === true && nativeOn && GJ.isNative(me, "sword") === false && otp.gj_per === 3 && otp.mz_per === 1,
+        "enable_skill=" + enOk + " native=" + nativeOn + " on=" + JSON.stringify(ntp) + " off=" + JSON.stringify(otp));
+    await cmd("gouji ke blade"); await cmd("gouji ke unarmed"); await cmd("gouji ke force");
+    check("再铭刻刀法/拳掌/玄息三印：剩余悟道点 1", me.query_temp("wudao_pt", 0) === 1 && me.query_temp("gj_mark_blade") === 1 && me.query_temp("gj_mark_unarmed") === 1 && me.query_temp("gj_mark_force") === 1);
+    await cmd("gouji put 2 blade"); await cmd("gouji put 3 unarmed");
+    let synNow = GJ.synergies(me).map(x => x.name);
+    let tpNow = GJ.totalProps(me);
+    check("天·地同为兵系 → 触发「兵鸣」（攻+6%、暴+3%），合计：攻+14、暴+7、命+1",
+        synNow.indexOf("兵鸣") >= 0 && synNow.indexOf("三才和鸣") < 0 && tpNow.gj_per === 14 && tpNow.bj_per === 7 && tpNow.mz_per === 1 &&
+        me.query_prop("gj_per") === qgj0 + 14 && me.query_prop("bj_per") === qbj0 + 7,
+        JSON.stringify(tpNow));
+    /* 三才和鸣：把天枢位换成气系的玄息印 → 气/兵/体各据一位 */
+    gOut = await cmd("gouji put 1 force");
+    synNow = GJ.synergies(me).map(x => x.name);
+    tpNow = GJ.totalProps(me);
+    check("玄息印换入天枢位 → 触发「三才和鸣」（攻防气血暴命各+4%），旧印换下",
+        me.query_temp("gj_slot1") === "force" && synNow.indexOf("三才和鸣") >= 0 && synNow.indexOf("兵鸣") < 0 &&
+        tpNow.gj_per === 9 && tpNow.fy_per === 4 && tpNow.hp_per === 6 && tpNow.bj_per === 8 && tpNow.mz_per === 4 && tpNow.diff_sh_per === 1 &&
+        me.query_prop("gj_per") === qgj0 + 9 && me.query_prop("hp_per") === qhp0 + 6 && me.query_prop("fy_per") === qfy0 + 4 && me.query_prop("mz_per") === qmz0 + 4,
+        JSON.stringify(tpNow));
+    /* 槽位等级门槛：临时降到 50 级，地/人位不可用 */
+    me.level = 50; me.recount();
+    gOut = await cmd("gouji put 2 sword");
+    check("槽位等级门槛：50 级时「地枢位」未开启，拒绝入盘", /尚未开启/.test(gOut) && me.query_temp("gj_slot2") === "blade", gOut.replace(/\{[^}]*\}/g, "").slice(0, 80));
+    me.level = 7000; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp;
+    gOut = await cmd("gouji off 3");
+    check("gouji off 3 卸下拳掌印 → 三才和鸣散去、盘面属性回落",
+        !me.query_temp("gj_slot3", "") && GJ.synergies(me).length === 0 && me.query_prop("gj_per") === qgj0 + 3 && me.query_prop("bj_per") === qbj0 + 2 && me.query_prop("hp_per") === qhp0 + 2,
+        "gj=" + me.query_prop("gj_per") + " bj=" + me.query_prop("bj_per"));
+    let infOut = sendStr("info");
+    check("info 速览出现玄枢盘一行", /玄枢盘：天枢:玄息印 地枢:刀法印 人枢:空/.test(infOut), (infOut.match(/玄枢盘[^\n]*/) || [""])[0]);
+    /* 收尾：清空盘面，恢复悟道点，不计入后续 */
+    for (const k of gjKeys) me.remove_temp(k);
+    me.set_temp("wudao_pt", gjOrigPt);
+    me.recount(); me.hp = me.max_hp; me.mp = me.max_mp;
+
+    /* —— 问心三变 —— */
+    me.moveto("qingwu/kouxuantai"); await sleep(40);
+    me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+    let wxOut = await cmd("wenxin");
+    check("wenxin 查看：列出逆澜/照影/噬心三变与进度", /问心三变/.test(wxOut) && /逆澜/.test(wxOut) && /照影/.test(wxOut) && /噬心/.test(wxOut) && /参透进度/.test(wxOut));
+    // 未通过的问心节点不可开变式
+    me.remove_temp("tupo_ok_100");
+    wxOut = await cmd("wenxin ni 100");
+    me.set_temp("tupo_ok_100", 1);
+    check("未通过的问心节点不可开问心变式", /尚未通过/.test(wxOut) && me.environment.path === "qingwu/kouxuantai");
+    async function wxKillWaves() {
+        let w = 0;
+        for (let i = 0; i < 8; i++) {
+            const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0 && o.init_trial);
+            if (!mobs.length) break;
+            for (const m of mobs) { w++; m.hp = 0; try { m.die(me); } catch (e) { log("wx die err " + e.message); } }
+            await sleep(130);
+        }
+        return w;
+    }
+    const ptW = me.query_temp("wudao_pt", 0);
+    const stoneW = (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count;
+    const xjW = (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count;
+    /* 照影·反 */
+    wxOut = await cmd("wenxin zhao 1000"); await sleep(80);
+    let wxm = (me.environment.items || []).filter(o => o.is_monster && o.init_trial);
+    let zm = wxm[0];
+    check("wenxin zhao 1000 开启：进入问心台副本，心魔为「照影」变（常驻镜光 + 反伤）",
+        wxm.length === 1 && zm.trial_variant === "zhao" && zm.trial_wave === 1 && zm.trial_node === 1000 && /照影/.test(zm.name) && zm.query_status("xz_wx_zhao") > 0 && !!zm.query_temp("reflect"),
+        wxm.length ? ("name=" + zm.name + " ref=" + JSON.stringify(zm.query_temp("reflect"))) : (wxOut.slice(0, 120)));
+    if (zm) {
+        zm.hp = zm.max_hp; me.hp = me.max_hp;
+        const dd = zm.damage(4000, me);
+        const lost = me.max_hp - me.hp;
+        check("照影反伤按 14% 结算（v0.8 修复反伤百分数写法，旧写法会按 1400% 反噬）",
+            dd > 0 && lost > 0 && Math.abs(lost - Math.round(dd * 0.14)) <= 2 && lost < dd, "dealt=" + dd + " back=" + lost);
+        me.hp = me.max_hp;
+    }
+    let wN = await wxKillWaves();
+    check("照影三波连过：记 wx_ok_1000_zhao，首通发 悟道点+1 / 悟道石+2 / 玄晶+500，并送回叩玄台",
+        wN >= 3 && me.query_temp("wx_ok_1000_zhao") === 1 && me.query_temp("wudao_pt", 0) === ptW + 1 &&
+        (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === stoneW + 2 && (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count === xjW + 500 &&
+        me.environment.path === "qingwu/kouxuantai",
+        "waves=" + wN + " pt " + ptW + "→" + me.query_temp("wudao_pt", 0) + " room=" + (me.environment && me.environment.path));
+    wxOut = await cmd("wenxin zhao 1000");
+    check("已参过的变式不再开启、也不重复发奖", /已经参过/.test(wxOut) && me.query_temp("wudao_pt", 0) === ptW + 1 && me.environment.path === "qingwu/kouxuantai");
+    /* 逆澜·疾 */
+    wxOut = await cmd("wenxin ni 1000"); await sleep(80);
+    wxm = (me.environment.items || []).filter(o => o.is_monster && o.init_trial);
+    check("wenxin ni 1000 开启：心魔为「逆澜」变（攻速 +30%、伤害 +10%）", wxm.length === 1 && wxm[0].trial_variant === "ni" && wxm[0].query_status("xz_wx_ni") > 0, wxm.length ? wxm[0].name : wxOut.slice(0, 80));
+    wN = await wxKillWaves();
+    check("逆澜三波连过：记 wx_ok_1000_ni 并再发一档奖励", wN >= 3 && me.query_temp("wx_ok_1000_ni") === 1 && me.query_temp("wudao_pt", 0) === ptW + 2, "waves=" + wN + " pt=" + me.query_temp("wudao_pt", 0));
+    /* 噬心·吞 */
+    wxOut = await cmd("wenxin shi 1000"); await sleep(80);
+    wxm = (me.environment.items || []).filter(o => o.is_monster && o.init_trial);
+    let sm = wxm[0];
+    let drainOk = false;
+    if (sm) {
+        sm.hp = Math.round(sm.max_hp * 0.5);
+        const hb = sm.hp;
+        sm.on_attack_over(me, null, Math.round(sm.gj));
+        drainOk = sm.hp > hb;
+    }
+    check("wenxin shi 1000 开启：心魔为「噬心」变（气血 +25%），命中夺血自补", wxm.length === 1 && sm.trial_variant === "shi" && sm.query_status("xz_wx_shi") > 0 && drainOk, wxm.length ? sm.name : wxOut.slice(0, 80));
+    wN = await wxKillWaves();
+    check("噬心三波连过：记 wx_ok_1000_shi，三变齐参透得第三档奖励（悟道点共 +3）",
+        wN >= 3 && me.query_temp("wx_ok_1000_shi") === 1 && me.query_temp("wudao_pt", 0) === ptW + 3 &&
+        (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === stoneW + 6, "waves=" + wN + " pt=" + me.query_temp("wudao_pt", 0));
+    wxOut = await cmd("wenxin");
+    check("wenxin 进度面板出现 1000 级三变全通标记 ✓✓✓", /1000:.*✓.*✓.*✓/.test(wxOut.replace(/<\w+>|<\/\w+>/g, "")), (wxOut.match(/1000:[^ ]*/) || [""])[0]);
+
+    /* —— 赛季除墟令 —— */
+    const STS = USERTASK.GET("season");
+    check("v0.8 赛季除墟令任务已注册（id=season）", !!STS && WORLD.TASKS.some(t => t.id === "season"));
+    for (const k of ["season_period", "season_fb", "season_cnt", "season_r1", "season_r2", "season_r3"]) me.remove_temp(k);
+    STS.ensure(me);
+    const sFb = me.query_temp("season_fb");
+    const sArea = sFb && AREA.Get_FB(sFb);
+    check("赛季除墟令入期：指派一处已解锁普通副本为墟眼，进度 0/6", !!sArea && !sArea.is_multi && me.query_temp("season_cnt", 0) === 0 && me.query_temp("season_period", 0) === STS.period(),
+        "fb=" + sFb + " period=" + STS.label(STS.period()));
+    let tkS = sendStr("tasks");
+    check("任务栏出现「赛季除墟令」", /赛季除墟令/.test(tkS) && /本期墟眼/.test(tkS));
+    const sOther = (STS.pool(me) || []).map(a => a.id).find(id => id !== sFb);
+    STS.on_clear(me, sOther);
+    check("非本期墟眼通关不记赛季进度", me.query_temp("season_cnt", 0) === 0, "other=" + sOther);
+    await cmd("task season fin");
+    check("进度未达时领取被拒", me.query_temp("season_r1", 0) === 0 && (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === stoneW + 6);
+    const sPt0 = me.query_temp("wudao_pt", 0), sXj0 = (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count, sSt0 = (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count;
+    me.set_temp("ex_jl", 0); me.set_temp("ad_jl", 0);
+    const sWalk = await walkFB(sFb, 0);
+    check("实打期眼副本一次 → fb_over 钩子记赛季进度 1/6", sWalk.ok && me.query_temp("season_cnt", 0) === 1, "cnt=" + me.query_temp("season_cnt", 0) + " walked=" + sWalk.killed);
+    await cmd("task season fin");
+    const sIdx = sArea.fb_index || 0;
+    check("领一档（1 次）：玄晶 +" + (40 + sIdx * 25) + "、悟道石 +1，进度保留可继续累计",
+        me.query_temp("season_r1", 0) === 1 && me.query_temp("season_r2", 0) === 0 &&
+        (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count === sXj0 + (40 + sIdx * 25) &&
+        (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === sSt0 + 1 && me.query_temp("season_cnt", 0) === 1,
+        "xj " + sXj0 + "→" + (me.find_obj_bypath("st/xuanjing") || { count: 0 }).count);
+    /* 直接补记到 6 次，验证二/三档一次领齐 */
+    me.set_temp("season_cnt", 6, STS.ttl());
+    await cmd("task season fin");
+    check("进度 6/6 一次领齐二、三档：悟道点 +1、悟道石共 +5（含一档）、三重标记全亮",
+        me.query_temp("season_r2", 0) === 1 && me.query_temp("season_r3", 0) === 1 &&
+        me.query_temp("wudao_pt", 0) === sPt0 + 1 && (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === sSt0 + 1 + 2 + 3 &&
+        STS.query_state(me) === 3,
+        "pt " + sPt0 + "→" + me.query_temp("wudao_pt", 0) + " state=" + STS.query_state(me));
+    await cmd("task season fin");
+    check("本期三档领尽后再次领取不再发奖", me.query_temp("wudao_pt", 0) === sPt0 + 1 && (me.find_obj_bypath("st/wudaoshi") || { count: 0 }).count === sSt0 + 6);
+    /* 换期：旧期号 → ensure 清零换新目标 */
+    me.set_temp("season_period", STS.period() - 1, 5000);
+    me.set_temp("season_cnt", 6, 5000);
+    me.set_temp("season_r1", 1, 5000);
+    STS.ensure(me);
+    check("换期后进度与三档标记清零、重发新墟眼（周常可循环）",
+        me.query_temp("season_period", 0) === STS.period() && me.query_temp("season_cnt", 0) === 0 &&
+        me.query_temp("season_r1", 0) === 0 && me.query_temp("season_r2", 0) === 0 && me.query_temp("season_r3", 0) === 0 && !!me.query_temp("season_fb"),
+        "period=" + me.query_temp("season_period", 0) + " cnt=" + me.query_temp("season_cnt", 0));
+    /* 清理测试痕迹 */
+    for (const k of ["season_period", "season_fb", "season_cnt", "season_r1", "season_r2", "season_r3"]) me.remove_temp(k);
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.7 实机闭环成立。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.8 实机闭环成立（含长线系统）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

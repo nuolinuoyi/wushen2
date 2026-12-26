@@ -22,6 +22,15 @@ this.enter = function (me, tid) {
     str.push("悟道点：", me.query_temp("wudao_pt", 0), "（已分配：锋", me.query_temp("wudao_feng", 0),
         " 固", me.query_temp("wudao_gu", 0), " 疾", me.query_temp("wudao_ji", 0),
         " 明", me.query_temp("wudao_ming", 0), " 衍", me.query_temp("wudao_yan", 0), " 势", me.query_temp("wudao_shi", 0), "）\n");
+    if (WORLD.GOUJI && WORLD.GOUJI.HUBS) {
+        var gjSlots = [];
+        for (var gi = 0; gi < WORLD.GOUJI.SLOTS.length; gi++) {
+            var gs = WORLD.GOUJI.SLOTS[gi];
+            var gh = WORLD.GOUJI.slotOf(me, gs.i);
+            gjSlots.push(gs.name.replace("位", "") + ":" + (gh ? WORLD.GOUJI.HUBS[gh].name : "空"));
+        }
+        str.push("玄枢盘：", gjSlots.join(" "), "（gouji 查看盘面）\n");
+    }
     str.push("门派：", me.family ? me.family.name : "无", "\n");
     notifier.send(str.join(""));
 };

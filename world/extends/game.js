@@ -202,6 +202,8 @@
             else if (key === "pfm_per") v += (this.query_temp("wudao_yan", 0) || 0) * 1;
             else if (key === "bj_per") v += (this.query_temp("wudao_shi", 0) || 0) * 1;
             else if (key === "add_bjsh_per") v += (this.query_temp("wudao_shi", 0) || 0) * 3;
+            // 玄枢盘（v0.8）：枢印基础 ×（本命共鸣×2） + 同系共鸣 + 三才和鸣
+            if (WORLD.GOUJI && WORLD.GOUJI.propOf) v += WORLD.GOUJI.propOf(this, key);
         }
         return v;
     };

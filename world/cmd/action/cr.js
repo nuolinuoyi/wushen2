@@ -306,6 +306,8 @@ function fb_over(me) {
                 me.send('{type:"dialog",dialog:"jh",unlock:' + fb.parent.next_unlock + '}');
             }
             if (me.query_temp("daily_fb") === fb.parent.id) me.set_temp("daily_clear", 1, UTIL.diff_time());
+            var stask = USERTASK.GET("season");
+            if (stask && stask.on_clear) stask.on_clear(me, fb.parent.id);
             let is_first_k = false;
             if (fb.parent.unlock_index) {
                 if (!me.team && diff === 0) {
