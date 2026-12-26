@@ -4,7 +4,7 @@ this.id = "daily";
 
 this.create("task/daily");
 
-this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu", "tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv", "changgeng", "wuyiguan", "zhaodan", "wangji", "wanren"];
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu", "tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv", "changgeng", "wuyiguan", "zhaodan", "wangji", "wanren", "xingjin", "kongsang", "bailu", "guihe", "wuhe"];
 
 this.flavor = {
     zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
@@ -47,7 +47,12 @@ this.flavor = {
     zhaodan: "照胆台的铜镜今晨起了一层薄雾，照影廊的立镜里影子排得比往日更齐，洗心池心的石碑上积了新水——照镜的人该到了。",
     wangji: "忘机渚的白芦一夜开满了半个沙洲，鸥盟滩的鸥鸟比往日聚得更多，忘机亭角那只铜铃轻响了三声——洲上的人还没忘干净。",
     wanren: "万仞壁的云层今晨压得很低，千尺栈上又落了新石，无字碑前的矮松被风压弯了半截——凿壁声停了片刻，像在等谁。",
-    wending: "问鼎台的九尊大鼎今晨一齐嗡鸣，九鼎阶的铜屑被风扫得发亮，问鼎心那尊两丈大鼎里盛的天光比往日更沉——钧主在等一个敢抛下名字的人。"
+    wending: "问鼎台的九尊大鼎今晨一齐嗡鸣，九鼎阶的铜屑被风扫得发亮，问鼎心那尊两丈大鼎里盛的天光比往日更沉——钧主在等一个敢抛下名字的人。",
+    xingjin: "星烬原上的灰昨夜又厚了一层，拾烬台那把铁镊子被谁放回了槽沿，半颗星坑底的火星一夜没熄——燧主在等一个肯把名字抛进火里的人。",
+    kongsang: "空桑林的青丝一夜之间漫过了三宿坡，蚕眠径里的哼唱低了下去，空桑心那枚巨茧的壳薄了一分——茧主在等一个肯在枝上睡一觉的人。",
+    bailu: "白露汀的雾今晨重得看不见芦梢，沾露滩的石盆又接满了一盆，穿林径陶碗里的芦叶翻了个面——霜主在等一个冻得起早的人。",
+    guihe: "归鹤岭的旧铃在西风里响了一夜，旧松径的白羽落了满地，振羽台那只断头石鹤的影子里多了一个人——松主在等一个肯坐下的人。",
+    wuhe: "无何乡的空白又往外漫了一线，空井巷的井绳转得比昨日快，无何心那口大井的井沿上，多了一道新磨的痕——空主在等一个还带着名字的人。"
 };
 
 /* 当前可被除墟令指到的副本（已解锁、非组队限定） */

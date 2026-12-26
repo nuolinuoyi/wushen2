@@ -621,10 +621,10 @@ class FakeSocket {
     check("问鼎卷橙品：对应问心 + 武枢达标，可参悟五本橙品",
         SKILL.get("wangji_wuxin_zhang").do_learn(me) && SKILL.get("wanren_chuanyun_qiang").do_learn(me) && SKILL.get("pengding_tunyuan_jue").do_learn(me) && SKILL.get("wending_zhanchendao").do_learn(me) && SKILL.get("jiuding_xuangang_suo").do_learn(me));
     /* v0.6 底座 */
-    check("v0.6 底座：MAX_LEVEL=6000、MAX_SKILL_LEVEL=6000、问心节点含 6000",
-        WORLD.BAL && WORLD.BAL.MAX_LEVEL === 6000 && WORLD.BAL.MAX_SKILL_LEVEL === 6000 && (WORLD.BAL.tupoNodes || []).indexOf(6000) >= 0,
+    check("v0.6 底座：MAX_LEVEL≥6000、MAX_SKILL_LEVEL≥6000、问心节点含 6000",
+        WORLD.BAL && WORLD.BAL.MAX_LEVEL >= 6000 && WORLD.BAL.MAX_SKILL_LEVEL >= 6000 && (WORLD.BAL.tupoNodes || []).indexOf(6000) >= 0,
         "MAX=" + (WORLD.BAL && WORLD.BAL.MAX_LEVEL) + " MAXSK=" + (WORLD.BAL && WORLD.BAL.MAX_SKILL_LEVEL));
-    check("v0.6 问心节点共 36 个（0–6000，每千级 6 个节点）", (WORLD.BAL.tupoNodes || []).length === 36, "len=" + (WORLD.BAL.tupoNodes || []).length);
+    check("v0.6 问心节点至少 36 个（0–6000，每千级 6 个节点）", (WORLD.BAL.tupoNodes || []).length >= 36, "len=" + (WORLD.BAL.tupoNodes || []).length);
     /* 除墟令池：收录五处普通 v0.6 副本，组队副本 wending 不入池 */
     check("除墟令池已含 v0.6 五处普通副本且组队副本问鼎台不入池", !!dailyObj && ["changgeng", "wuyiguan", "zhaodan", "wangji", "wanren"].every(id => (dailyObj.POOL || []).indexOf(id) >= 0) && !!dailyObj.flavor.wending && (dailyObj.POOL || []).indexOf("wending") < 0);
     check("问鼎台标记为组队副本（is_multi）", !!(AREA.Get_FB("wending") && AREA.Get_FB("wending").is_multi));
@@ -635,10 +635,89 @@ class FakeSocket {
     check("忘机套武器「忘机掌套」(unarmed 型) 可装备且 query_weapon_type 为 unarmed", zwEquip && !!(me.query_weapon_type && me.query_weapon_type() === "unarmed"), "zwEquip=" + zwEquip + " wt=" + (me.query_weapon_type && me.query_weapon_type()));
     if (zwEquip) me.unequip(zwObj);
 
+
+    /* ---------- 16. v0.7 太虚卷（6000–7000） ---------- */
+    let tk7 = sendStr("tasks");
+    check("任务栏出现第七卷「太虚卷」", /太虚卷（1\/12）/.test(tk7));
+    const plan7 = [
+        { step: 1, tupo: 6100 },
+        { step: 2, fb: "xingjin", needLv: 6000 },
+        { step: 3, tupo: 6300 },
+        { step: 4, fb: "kongsang", needLv: 6150 },
+        { step: 5, tupo: 6500 },
+        { step: 6, fb: "bailu", needLv: 6300 },
+        { step: 7, fb: "guihe", needLv: 6450 },
+        { step: 8, tupo: 6700 },
+        { step: 9, fb: "wuhe", needLv: 6600 },
+        { step: 10, tupo: 6900 },
+        { step: 11, fb: "taixu", needLv: 6800 },
+        { step: 12, tupo: 7000 }
+    ];
+    for (const p of plan7) {
+        if (p.fb) {
+            if (me.level < p.needLv) { me.level = p.needLv; me.recount(); me.hp = me.max_hp; me.mp = me.max_mp; }
+            me.set_temp("ex_jl", 0); me.set_temp("ad_jl", 0);
+            const rr = await walkFB(p.fb, 0);
+            check("副本「" + (AREA.Get_FB(p.fb) || {}).name + "」通关（" + p.fb + "）", rr.ok && !!me.query_temp("fbclear_" + p.fb), "killed=" + rr.killed + (rr.ok ? "" : " out=" + (rr.out || "").slice(0, 300)));
+        } else {
+            if (me.level < p.tupo) { me.level = p.tupo; me.recount(); }
+            me.moveto("qingwu/kouxuantai"); await sleep(40);
+            me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.fight_type = null;
+            await cmd("tupo"); await sleep(80);
+            let w = 0;
+            for (let i = 0; i < 6; i++) {
+                const mobs = (me.environment.items || []).filter(o => o.is_monster && o.hp > 0);
+                if (!mobs.length) break;
+                for (const m of mobs) { w++; m.hp = 0; try { m.die(me); } catch (e) { } }
+                await sleep(120);
+            }
+            check("问心试炼 " + p.tupo + " 级通过", w >= 3 && !!me.query_temp("tupo_ok_" + p.tupo), "波数=" + w);
+        }
+        const before7 = me.query_temp("main7_step", 1);
+        await cmd("task main7 fin");
+        const after7 = me.query_temp("main7_step", 1);
+        check("太虚卷第" + p.step + "步收取（main7_step " + before7 + "→" + after7 + "）", after7 === before7 + 1, "step=" + before7 + "→" + after7);
+    }
+    check("太虚卷 12 步全部完成 + 称号「太虚者」", me.query_temp("main7_step") === 13 && me.query_title && me.query_title("main7") === "太虚者", "title=" + (me.query_title && me.query_title("main7")));
+    check("v0.7 新副本共 6 个均有通关标记", ["xingjin", "kongsang", "bailu", "guihe", "wuhe", "taixu"].every(id => !!me.query_temp("fbclear_" + id)));
+    check("太虚卷新武学 15 本均已载入", ["shijin_jue", "kongzhi_zhang", "huijin_bu", "kongsang_jian", "bailu_chuanlin_qiang", "kongsang_yinsi_jing", "bailu_zhandao", "chenglu_jianxin_jing", "guihe_zhang", "wuhe_tunxu_jue", "wuhe_chansi_suo", "taixu_baoyi_jing", "taixu_yijian_jing", "dayan_wuliang_gun", "tianxian_wuji_suo"].every(id => !!SKILL.get(id)));
+    /* 太虚卷橙品门槛：问心 6700/6900 + 对应武枢 3900/4100 */
+    check("太虚卷橙品门槛：未过对应问心不可参悟（无何吞虚诀/无何缠丝索/太虚抱一经/太虚一剑经）",
+        SKILL.get("wuhe_tunxu_jue").do_learn(fakeNew) === false && SKILL.get("wuhe_chansi_suo").do_learn(fakeNew) === false && SKILL.get("taixu_baoyi_jing").do_learn(fakeNew) === false && SKILL.get("taixu_yijian_jing").do_learn(fakeNew) === false);
+    me.set_skill("bite", 1000); me.set_skill("whip", 1000); me.set_skill("force", 1000); me.set_skill("sword", 1000);
+    check("太虚卷橙品：武枢不足 3900/4100 层即便过了问心也不可参悟",
+        SKILL.get("wuhe_tunxu_jue").do_learn(me) === false && SKILL.get("wuhe_chansi_suo").do_learn(me) === false && SKILL.get("taixu_baoyi_jing").do_learn(me) === false && SKILL.get("taixu_yijian_jing").do_learn(me) === false);
+    me.set_skill("bite", 4000); me.set_skill("whip", 4200); me.set_skill("force", 4000); me.set_skill("sword", 4200);
+    check("太虚卷橙品：对应问心 + 武枢达标，可参悟四本橙品",
+        SKILL.get("wuhe_tunxu_jue").do_learn(me) && SKILL.get("wuhe_chansi_suo").do_learn(me) && SKILL.get("taixu_baoyi_jing").do_learn(me) && SKILL.get("taixu_yijian_jing").do_learn(me));
+    /* 太虚卷红·下卷门槛：问心 7000 + 对应武枢 4000（learn_condition） */
+    check("太虚卷红·下卷门槛：未过 7000 问心不可参悟（大衍无量棍/天宪无极索）",
+        SKILL.get("dayan_wuliang_gun").do_learn(fakeNew) === false && SKILL.get("tianxian_wuji_suo").do_learn(fakeNew) === false);
+    me.set_skill("club", 1000); me.set_skill("whip", 1000);
+    check("太虚卷红·下卷：武枢不足 4000 层即便过了 7000 问心也不可参悟",
+        SKILL.get("dayan_wuliang_gun").do_learn(me) === false && SKILL.get("tianxian_wuji_suo").do_learn(me) === false);
+    me.set_skill("club", 4100); me.set_skill("whip", 4100);
+    check("太虚卷红·下卷：问心 7000 + 对应武枢 4000 层，可参悟《大衍无量棍》《天宪无极索》",
+        SKILL.get("dayan_wuliang_gun").do_learn(me) && SKILL.get("tianxian_wuji_suo").do_learn(me));
+    /* v0.7 底座 */
+    check("v0.7 底座：MAX_LEVEL=7000、MAX_SKILL_LEVEL=7000、问心节点含 7000",
+        WORLD.BAL && WORLD.BAL.MAX_LEVEL === 7000 && WORLD.BAL.MAX_SKILL_LEVEL === 7000 && (WORLD.BAL.tupoNodes || []).indexOf(7000) >= 0,
+        "MAX=" + (WORLD.BAL && WORLD.BAL.MAX_LEVEL) + " MAXSK=" + (WORLD.BAL && WORLD.BAL.MAX_SKILL_LEVEL));
+    check("v0.7 问心节点共 42 个（0–7000，每千级 6 个节点）", (WORLD.BAL.tupoNodes || []).length === 42, "len=" + (WORLD.BAL.tupoNodes || []).length);
+    /* 除墟令池：收录五处普通 v0.7 副本，组队副本 taixu 不入池 */
+    check("除墟令池已含 v0.7 五处普通副本且组队副本太虚阙不入池", !!dailyObj && ["xingjin", "kongsang", "bailu", "guihe", "wuhe"].every(id => (dailyObj.POOL || []).indexOf(id) >= 0) && !!dailyObj.flavor.wuhe && (dailyObj.POOL || []).indexOf("taixu") < 0);
+    check("太虚阙标记为组队副本（is_multi）", !!(AREA.Get_FB("taixu") && AREA.Get_FB("taixu").is_multi));
+    /* 归鹤套（unarmed 型武器）可正常装备 */
+    me.add_obj("eq/guihe/zhang", 1);
+    let ghObj = me.find_obj_bypath("eq/guihe/zhang");
+    let ghEquip = ghObj ? (me.equip(ghObj) != false) : false;
+    check("归鹤套武器「归鹤套」(unarmed 型) 可装备且 query_weapon_type 为 unarmed", ghEquip && !!(me.query_weapon_type && me.query_weapon_type() === "unarmed"), "ghEquip=" + ghEquip + " wt=" + (me.query_weapon_type && me.query_weapon_type()));
+    if (ghEquip) me.unequip(ghObj);
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.6 实机闭环成立。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.7 实机闭环成立。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

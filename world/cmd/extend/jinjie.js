@@ -92,7 +92,19 @@ this.CHAINS = {
     bailian_cuifeng_qiang: "wanren_chuanyun_qiang",
     kouzhong_yangqi_pian: "baoyi_wending_jing",
     tunye_shideng_jue: "pengding_tunyuan_jue",
-    nianhua_yixiao_zhang: "wangji_wuxin_zhang"
+    nianhua_yixiao_zhang: "wangji_wuxin_zhang",
+    changgeng_zhui: "shijin_jue",
+    xingcha_duhai_bu: "huijin_bu",
+    zhending_jian_jing: "kongsang_jian",
+    baoyi_wending_jing: "kongsang_yinsi_jing",
+    shouye_zhangeng_dao: "bailu_zhandao",
+    zhaodan_jianxin_jing: "chenglu_jianxin_jing",
+    kongsang_jian: "taixu_yijian_jing",
+    kongsang_yinsi_jing: "taixu_baoyi_jing",
+    pengding_tunyuan_jue: "wuhe_tunxu_jue",
+    jiuding_xuangang_suo: "wuhe_chansi_suo",
+    dayan_hedao_gun: "dayan_wuliang_gun",
+    tianxian_suo: "tianxian_wuji_suo"
 };
 
 this.check = function (me, oldId) {
