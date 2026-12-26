@@ -82,7 +82,17 @@ this.CHAINS = {
     chiwu_lieyun_qiangu: "xuanlv_duanzui_qiang",
     kunlun_zhenque_jue: "taishang_buzheng_jing",
     taichu_dingzhu_gun: "dayan_hedao_gun",
-    futian_xidi_suo: "tianxian_suo"
+    futian_xidi_suo: "tianxian_suo",
+    zoubi_linyuan_bu: "xingcha_duhai_bu",
+    xingcha_duhai_bu: "wangji_oubu",
+    tongpao_dao: "wending_zhanchendao",
+    tianxin_shoulu_jue: "zhaodan_jianxin_jing",
+    weibian_sanjue_suo: "zhaodan_suo",
+    zhaodan_suo: "jiuding_xuangang_suo",
+    bailian_cuifeng_qiang: "wanren_chuanyun_qiang",
+    kouzhong_yangqi_pian: "baoyi_wending_jing",
+    tunye_shideng_jue: "pengding_tunyuan_jue",
+    nianhua_yixiao_zhang: "wangji_wuxin_zhang"
 };
 
 this.check = function (me, oldId) {

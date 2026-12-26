@@ -4,7 +4,7 @@ this.id = "daily";
 
 this.create("task/daily");
 
-this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu", "tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv"];
+this.POOL = ["zhulin", "chenzhou", "huci", "shiliandong", "heifan", "jianzhong", "moyan", "xuelian", "shuanghaigu", "xuandu", "xinmo", "yujie", "xiyuan", "bishui", "guanxing", "huozhong", "wentianlu", "tianmen", "yunmeng", "leichi", "xuanpu", "ziwei", "duxu", "xuhai", "kunwu", "fusang", "juntian", "ruoshui", "guixu", "tianyuan", "daye", "hanqing", "changye", "wangyan", "tianlv", "changgeng", "wuyiguan", "zhaodan", "wangji", "wanren"];
 
 this.flavor = {
     zhulin: "雾又浓了三分，镇南竹林里的东西该收了。",
@@ -41,7 +41,13 @@ this.flavor = {
     hanqing: "汗青的墨池又涨了一寸，断简林里那位抄书的老妪把整座简山翻了一遍，说是有半句总要人替她补全。",
     changye: "长夜街上的灯又灭了两盏，更鼓数到第十九下还没停，无晓街头那位旅人问了一宿的天亮。",
     wangyan: "忘言门内一片死寂，止水台沿的旧经文被风翻了一页，只翻了一页，便再没人肯出声。",
-    tianlv: "天律台的四十九级石阶今晨又亮了，悬律廊的素绢垂得极低，合道心那杆长秤一夜没偏过——秤主在等一个答得上话的人。"
+    tianlv: "天律台的四十九级石阶今晨又亮了，悬律廊的素绢垂得极低，合道心那杆长秤一夜没偏过——秤主在等一个答得上话的人。",
+    changgeng: "长庚渡的水面浮着碎星，星渡口的木牌又添了一道新痕，沉星滩那块陨石的光昨夜亮了半宿——撑舟翁说，该渡人了。",
+    wuyiguan: "无衣关的风沙小了一阵，关楼墙根的旧衣被谁叠得整整齐齐，同袍营的火堆一夜没熄——缝甲妇说，粥还温着。",
+    zhaodan: "照胆台的铜镜今晨起了一层薄雾，照影廊的立镜里影子排得比往日更齐，洗心池心的石碑上积了新水——照镜的人该到了。",
+    wangji: "忘机渚的白芦一夜开满了半个沙洲，鸥盟滩的鸥鸟比往日聚得更多，忘机亭角那只铜铃轻响了三声——洲上的人还没忘干净。",
+    wanren: "万仞壁的云层今晨压得很低，千尺栈上又落了新石，无字碑前的矮松被风压弯了半截——凿壁声停了片刻，像在等谁。",
+    wending: "问鼎台的九尊大鼎今晨一齐嗡鸣，九鼎阶的铜屑被风扫得发亮，问鼎心那尊两丈大鼎里盛的天光比往日更沉——钧主在等一个敢抛下名字的人。"
 };
 
 /* 当前可被除墟令指到的副本（已解锁、非组队限定） */

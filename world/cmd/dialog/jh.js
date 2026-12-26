@@ -254,7 +254,8 @@ const FB_INDEX = {
     "yujie": 12, "xiyuan": 13, "bishui": 14, "guanxing": 15, "huozhong": 16, "wentianlu": 17,
     "tianmen": 18, "yunmeng": 19, "leichi": 20, "xuanpu": 21, "ziwei": 22, "duxu": 23,
     "xuhai": 24, "kunwu": 25, "fusang": 26, "juntian": 27, "ruoshui": 28, "guixu": 29,
-    "tianyuan": 30, "daye": 31, "hanqing": 32, "changye": 33, "wangyan": 34, "tianlv": 35
+    "tianyuan": 30, "daye": 31, "hanqing": 32, "changye": 33, "wangyan": 34, "tianlv": 35,
+    "changgeng": 36, "wuyiguan": 37, "zhaodan": 38, "wangji": 39, "wanren": 40, "wending": 41
 };
 var FBS = {};
 const JDS = { qingwu: 0, shuofeng: 1, xuandushi: 2 };
