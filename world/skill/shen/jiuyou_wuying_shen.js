@@ -1,5 +1,6 @@
 /* 九幽无影身（蓝·遁身/索法·幽影）—— 无影之人，你打不着；影缚之人，你跑不了。 */
 this.inherits(SKILL);
+const C = WORLD.COMBAT;
 this.id = "jiuyou_wuying_shen";
 this.name = "九幽无影身";
 this.grade = 2;

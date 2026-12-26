@@ -47,6 +47,7 @@ const skillIds = new Set(BASE_HUBS);
 const hubDirs = fs.readdirSync(W("world/skill")).filter(d => d !== "base");
 const gradeCount = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
 const skillName = {};
+const skillFile = {};
 let martials = 0;
 for (const d of hubDirs) {
     const dir = W("world/skill/" + d);
@@ -64,6 +65,7 @@ for (const d of hubDirs) {
         if (skillIds.has(id)) err("武学 id 重复: " + id);
         skillIds.add(id);
         skillName[id] = nameM ? nameM[1] : id;
+        skillFile[id] = path.join(dir, f);
         if (!gM) { err("武学缺少 this.grade = [1-6]: " + id); continue; }
         gradeCount[gM[1]]++;
         martials++;
@@ -273,14 +275,61 @@ for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world
     "world/area/map/tupo.js", "world/map/tupo/tai.js", "world/npc/tupo/xinmo.js",
     "world/cmd/extend/gouji.js", "world/cmd/extend/wenxin.js", "world/extends/gouji.js", "world/task/season.js",
     "world/cmd/extend/shidao.js", "world/extends/shidao.js", "world/npc/shidao/wufeng.js", "world/npc/shidao/liuying.js",
-    "world/npc/shidao/buzhou.js", "world/npc/shidao/changye.js", "world/npc/shidao/zhouliu.js"]) {
+    "world/npc/shidao/buzhou.js", "world/npc/shidao/changye.js", "world/npc/shidao/zhouliu.js",
+    "world/cmd/extend/lianzhu.js", "world/extends/lianzhu.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
+}
+
+/* ---------- 10.5 连珠（v1.0）：起手续招必须真存在，且两式分属不同武枢 ---------- */
+{
+    const lz = read(W("world/extends/lianzhu.js"));
+    const combos = [...lz.matchAll(/id:\s*"(\w+)",\s*name:\s*"([^"]+)",\s*tier:\s*([123]),\s*\n\s*from:\s*"(\w+)\/(\w+)",\s*to:\s*"(\w+)\/(\w+)"/g)];
+    if (combos.length !== 22) err("连珠条数应为 22，实为 " + combos.length);
+    const seen = new Set();
+    const tierCnt = { 1: 0, 2: 0, 3: 0 };
+    const hubsUsed = new Set();
+    for (const m of combos) {
+        const [_, id, name, tier, fs_, fp, ts, tp] = m;
+        if (seen.has(id)) err("连珠 id 重复: " + id);
+        seen.add(id);
+        tierCnt[tier]++;
+        for (const pair of [[fs_, fp, "起手"], [ts, tp, "续招"]]) {
+            const [sid, pid, what] = pair;
+            if (!skillFile[sid]) { err("连珠「" + name + "」" + what + "指向不存在的武学: " + sid); continue; }
+            const body = read(skillFile[sid]);
+            if (!new RegExp("\\n\\s{4}" + pid + "\\s*:\\s*\\{").test(body.slice(body.indexOf("this.pfm"))))
+                err("连珠「" + name + "」" + what + "指向不存在的绝招: " + sid + "." + pid);
+            const ce = body.match(/this\.can_enables\s*=\s*\[([^\]]*)\]/);
+            if (ce) ce[1].split(",").map(x => x.trim().replace(/["']/g, "")).filter(Boolean).forEach(h => hubsUsed.add(h));
+        }
+        const fsBody = skillFile[fs_] ? read(skillFile[fs_]) : "";
+        const tsBody = skillFile[ts] ? read(skillFile[ts]) : "";
+        const en = (b) => {
+            const c = b.match(/this\.can_enables\s*=\s*\[([^\]]*)\]/);
+            return c ? c[1].split(",").map(x => x.trim().replace(/["']/g, "")).filter(Boolean) : [];
+        };
+        const a = en(fsBody), b2 = en(tsBody);
+        if (a.length && b2.length && a.some(h => b2.includes(h)))
+            err("连珠「" + name + "」两式可同属一个武枢（战时不可同时装备）: " + fs_ + " / " + ts_);
+        if (!/win:\s*\d+,\s*cd:\s*\d+/.test(lz.slice(lz.indexOf('id: "' + id + '"'), lz.indexOf('id: "' + id + '"') + 400)))
+            err("连珠「" + name + "」缺窗口或冷却");
+    }
+    for (const m of lz.matchAll(/id:\s*"(\w+)",\s*name:\s*"[^"]+",\s*tier:/g)) {
+        const i = lz.indexOf('id: "' + m[1] + '"');
+        const seg = lz.slice(i, i + 3000);
+        for (const f of ["text:", "solo:", "why:", "eff:", "apply("]) {
+            if (seg.indexOf(f) < 0) err("连珠「" + m[1] + "」缺少字段: " + f);
+        }
+    }
+    if (hubsUsed.size !== 11) err("连珠涉及的武枢应为 11 个，实为 " + hubsUsed.size);
+    if (tierCnt[1] !== 6 || tierCnt[2] !== 9 || tierCnt[3] !== 7) err("连珠层次分布不符: " + JSON.stringify(tierCnt));
+    console.log("[10.5] 连珠: " + combos.length + " 组（顺手" + tierCnt[1] + " 相生" + tierCnt[2] + " 通神" + tierCnt[3] + "），覆盖 " + hubsUsed.size + " 武枢");
 }
 
 /* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */
@@ -318,6 +367,54 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao"]) {
     }
     console.log("[11] NPC skill_map 挂载检查完毕");
 }
+
+/* ---------- 12. 战斗/工具接口调用审计 ----------
+ * 内容里写 C.xxx( 时，C 可能是 WORLD.COMBAT 也可能是 WORLD.XZ（两个门面长得像），
+ * 一旦写错名字，实机里就是 TypeError，静态却看不出来。这里把两个门面的键抽出来对账。 */
+function facadeKeys(file, marker) {
+    const lines = read(W(file)).split("\n");
+    const start = lines.findIndex(l => l.indexOf(marker) >= 0);
+    const keys = new Set();
+    if (start < 0) return keys;
+    for (let i = start + 1; i < lines.length; i++) {
+        const l = lines[i];
+        if (/^ {4}\}/.test(l)) break;
+        const m = l.match(/^ {8}([a-zA-Z_]\w*)\s*[(:]/);
+        if (m) keys.add(m[1]);
+    }
+    return keys;
+}
+const combatKeys = facadeKeys("world/extends/game.js", "WORLD.COMBAT = {");
+const xzKeys = facadeKeys("world/extends/xz.js", "WORLD.XZ = {");
+if (!combatKeys.size) err("接口审计: 未能从 game.js 抽到 COMBAT 键表");
+if (!xzKeys.size) err("接口审计: 未能从 xz.js 抽到 XZ 键表");
+for (const k of ["hit", "hits", "count", "take", "consume", "dot", "buff", "debuff", "heal", "mp", "killCheck"]) {
+    if (!combatKeys.has(k)) err("接口审计: COMBAT 缺少 " + k);
+}
+for (const k of ["gain", "take", "mark", "buff", "debuff", "dot", "enemies", "monster"]) {
+    if (!xzKeys.has(k)) err("接口审计: XZ 缺少 " + k);
+}
+const apiBad = {};
+for (const f of worldFiles) {
+    const src = read(f);
+    const isXZFile = /const C = WORLD\.XZ/.test(src);
+    for (const m of src.matchAll(/\bC\.([a-zA-Z_]\w*)\s*\(/g)) {
+        const name = m[1];
+        if (combatKeys.has(name) || xzKeys.has(name)) continue;
+        (apiBad[name] = apiBad[name] || new Set()).add(rel(f));
+    }
+    for (const m of src.matchAll(/WORLD\.COMBAT\.([a-zA-Z_]\w*)\s*\(/g)) {
+        if (!combatKeys.has(m[1])) (apiBad["COMBAT." + m[1]] = apiBad["COMBAT." + m[1]] || new Set()).add(rel(f));
+    }
+    for (const m of src.matchAll(/WORLD\.XZ\.([a-zA-Z_]\w*)\s*\(/g)) {
+        if (!xzKeys.has(m[1])) (apiBad["XZ." + m[1]] = apiBad["XZ." + m[1]] || new Set()).add(rel(f));
+    }
+    if (isXZFile) { /* 同一份键表，无需另算 */ }
+}
+for (const k in apiBad) {
+    err("接口审计: 调用了不存在的 " + k + "（" + [...apiBad[k]].slice(0, 4).join(", ") + "）");
+}
+console.log("[12] 战斗接口审计: COMBAT " + combatKeys.size + " 键 / XZ " + xzKeys.size + " 键，调用点全部对得上");
 
 /* ---------- 输出 ---------- */
 console.log("");

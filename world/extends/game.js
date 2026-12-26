@@ -157,6 +157,8 @@
             if (n > 0) target.remove_status(sid, true);
             return n;
         },
+        // 取走层数（与 consume 同义，内容侧两种写法都有）
+        take(target, sid) { return this.consume(target, sid); },
         heal(me, v) { if (me && me.hp > 0) return me.do_recover(Math.round(v)); return 0; },
         mp(me, v) { if (me) me.add_mp(Math.round(v)); },
         selfStack(me, sid, name, max, opt) {

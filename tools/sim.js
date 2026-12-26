@@ -1037,10 +1037,160 @@ class FakeSocket {
     sdOut = await cmd("shidao");
     check("shidao 进度更新为 5/5", /已留名 5\/5/.test(sdOut));
 
+    /* ---------- 19. v1.0 连珠·招式相衔（横向，不增等级） ---------- */
+    const LZ = WORLD.LIANZHU;
+    const lzTier = { 1: 0, 2: 0, 3: 0 };
+    const lzHubs = {};
+    for (const c of LZ.COMBOS) {
+        lzTier[c.tier]++;
+        for (const k of [c.from, c.to]) {
+            const sk = SKILL.get(k.split("/")[0]);
+            if (sk && sk.can_enables) sk.can_enables.forEach(h => { lzHubs[h] = 1; });
+        }
+    }
+    check("v1.0 连珠载入：22 组、三档 6/9/7、覆盖 11 武枢",
+        LZ.COMBOS.length === 22 && lzTier[1] === 6 && lzTier[2] === 9 && lzTier[3] === 7 && Object.keys(lzHubs).length === 11,
+        "tier=" + JSON.stringify(lzTier) + " hubs=" + Object.keys(lzHubs).length);
+    check("每条连珠都有起手/续招/窗口/冷却/缘起/承接/文案",
+        LZ.COMBOS.every(c => c.from && c.to && c.win > 0 && c.cd > 0 && c.why && c.eff && c.text && c.solo && typeof c.apply === "function"));
+
+    for (const k of ["lz_prev", "lz_prev_at", "lz_zhu"]) me.remove_temp(k);
+    for (const c of LZ.COMBOS) me.remove_temp("lz_ok_" + c.id);
+    for (const n of [5, 10, 15, 22]) me.remove_temp("lz_mile_" + n);
+    let lzOut = await cmd("lianzhu");
+    check("lianzhu 查看：22 条俱列、进度 0/22、三档分段",
+        /顺手/.test(lzOut) && /相生/.test(lzOut) && /通神/.test(lzOut) && /已串 0\/22/.test(lzOut) &&
+        ["一气接剑", "缠腕崩岳", "归鞘凝息", "更漏叩关", "血月照胆", "列律劝学"].every(n => lzOut.indexOf(n) >= 0),
+        (lzOut.match(/已串[^<]*/) || [""])[0]);
+    lzOut = await cmd("lianzhu 3");
+    check("lianzhu <序号> 详情：起手续招/窗口/缘起/承接俱在",
+        /缠腕崩岳/.test(lzOut) && /缘起/.test(lzOut) && /承接/.test(lzOut) && /秒/.test(lzOut));
+
+    /* 真机：进雾吞竹林，造一根打不死的枯竹桩，真用 perform 串两招 */
+    me.state = null; me.hp = me.max_hp; me.mp = me.max_mp;
+    await cmd("cr zhulin 0 0"); await sleep(180);
+    const lzRoom = me.environment;
+    let dummy = null;
+    NPC.CREATE("npc/zhulin/zhuyeyao", lzRoom, function (o) {
+        o.name = "枯竹桩"; o.max_hp = o.hp = 1e14; o.gj = 1; o.max_mp = o.mp = 1e9;
+        o.prop = { gj: 1, fy: 0, mz: 0, ds: 0, zj: 0 };
+        dummy = o;
+    });
+    await sleep(120);
+    me.set_skill("dodge", 200); me.set_skill("huijin_bu", 200);
+    me.set_skill("unarmed", 200); me.set_skill("youquan_shihun_zhua", 200);
+    me.set_skill("parry", 200); me.set_skill("wanjuan_shubi", 200);
+    me.set_skill("chunqiu_bixiao_zhang", 0);
+    await cmd("enable dodge huijin_bu");
+    await cmd("enable unarmed youquan_shihun_zhua");
+    let lzFight = !!dummy && !!me.environment && !me.environment.no_fight;
+    if (lzFight) { try { me.do_kill(dummy); } catch (e) { log("lz kill err " + e.message); } await sleep(120); lzFight = me.query_enemy() === dummy; }
+    me.mp = 1e9; me.hp = me.max_hp;
+    const lzP1 = await cmd("perform dodge.tahui");
+    check("战斗中以 perform 起手（踏灰）", lzFight && me.query_temp("pfm/dodge/tahui") > 0,
+        "fight=" + lzFight + " mp=" + me.mp + "/" + me.max_mp + " cd=" + me.query_temp("pfm/dodge/tahui", 0) + " lv=" + me.skills["huijin_bu"] + " en=" + (me.skills["dodge"] && me.skills["dodge"].enable_skill) + " out=" + JSON.stringify(lzP1).slice(0, 120));
+    await sleep(700);
+    me.mp = 1e9;
+    const lzP2 = await cmd("perform dodge.yanghui"); await sleep(700);
+    log("  · yanghui 回显：" + JSON.stringify(lzP2).slice(0, 120));
+    const lzZhu0 = me.query_temp("lz_zhu", 0);
+    const lzDummy0 = dummy ? dummy.hp : 0;
+    me.mp = 1e9;
+    await cmd("perform unarmed.shihun"); await sleep(300);
+    check("影里藏毒：perform 连上两式即触发【灰里藏毒】（首串记入、目标中毒、连珠+1）",
+        !!me.query_temp("lz_ok_huidu", 0) && !!dummy && dummy.query_status("lz_duyan_dot") > 0 &&
+        dummy.query_status("lz_duyan") > 0 && me.query_temp("lz_zhu", 0) === lzZhu0 + 1 && dummy.hp <= lzDummy0,
+        "ok=" + me.query_temp("lz_ok_huidu", 0) + " zhu=" + me.query_temp("lz_zhu", 0));
+
+    /* 窗口：超过 win 就不该接上 */
+    const firePair = (from, to, gap) => {
+        me.set_temp("lz_prev", from); me.set_temp("lz_prev_at", Date.now() - gap);
+        LZ.on_use(me, dummy, to.split("/")[0], to.split("/")[1], 200);
+    };
+    me.remove_temp("lz_ok_chanbeng"); me.remove_temp("lz_cd_chanbeng");
+    firePair("fuling_suofa/chanwan", "bengyue_zhang/bengyue", 20000);
+    check("超窗不接：20 秒后才出续招，缠腕崩岳不成立", !me.query_temp("lz_ok_chanbeng", 0));
+    firePair("fuling_suofa/chanwan", "bengyue_zhang/bengyue", 800);
+    check("窗内接上：0.8 秒后出续招，缠腕崩岳成立并给目标挂「缠腕未脱」",
+        !!me.query_temp("lz_ok_chanbeng", 0) && !!dummy && dummy.query_status("lz_chanwan2") > 0);
+    me.set_temp("lz_zhu", 0, 15000);
+    firePair("fuling_suofa/chanwan", "bengyue_zhang/bengyue", 800);
+    check("同一条连珠在冷却内不重复生", me.query_temp("lz_zhu", 0) === 0 && !!me.query_temp("lz_cd_chanbeng", 0));
+
+    /* NPC 不串珠子 */
+    if (dummy) {
+        LZ.on_use(dummy, me, "huijin_bu", "yanghui", 200);
+        check("连珠只对玩家生效（NPC 不留起手痕迹）", !dummy.query_temp("lz_prev", 0));
+    }
+
+    /* 连珠三叠：15 秒内串三珠 */
+    me.remove_temp("lz_sanzhu");
+    me.set_temp("lz_zhu", 0, 15000);
+    LZ.COMBOS.slice(0, 3).forEach(c => {
+        me.remove_temp("lz_cd_" + c.id);
+        firePair(c.from, c.to, 500);
+    });
+    const zhuBuff = me.query_status("lz_sanzhu");
+    check("三珠相衔引出【连珠三叠】（绝招威能+12%、攻击+6%）", zhuBuff > 0 || !!me.query_status("lz_sanzhu"), "zhu=" + me.query_temp("lz_zhu", 0));
+
+    /* 22 组全串：逐条走 on_use 真路径，最后拿称号 */
+    me.remove_temp("lz_sanzhu");
+    for (const c of LZ.COMBOS) {
+        me.remove_temp("lz_cd_" + c.id);
+        if (dummy && dummy.hp <= 0) dummy.hp = dummy.max_hp = 1e14;
+        firePair(c.from, c.to, 300);
+    }
+    check("22 组连珠逐条都能串成（承接 apply 无异常）", LZ.doneCount(me) === 22, "done=" + LZ.doneCount(me));
+    check("二十二式齐备：称号「连珠成串」入名下", me.query_title && me.query_title("lianzhu") === "连珠成串",
+        "title=" + (me.query_title && me.query_title("lianzhu")));
+    lzOut = await cmd("lianzhu");
+    check("图鉴进度与连珠印同步（22/22）", /已串 22\/22/.test(lzOut));
+    me.mp = me.max_mp;
+    const infoOut = await cmd("info");
+    check("info 面板出现连珠一行", /连珠：已串 22/.test(infoOut), JSON.stringify(infoOut).slice(0, 160));
+
+    /* ---------- 20. 全武学绝招实机冒烟：389 式逐招真跑一遍 ---------- */
+    const pfmBad = [];
+    let pfmRan = 0, pfmSkill = 0, pfmMinOne = 0;
+    for (const sid of Object.keys(WORLD.SKILLS)) {
+        const sk = WORLD.SKILLS[sid];
+        if (!sk || !sk.pfm) continue;
+        pfmSkill++;
+        const hub = (sk.can_enables && sk.can_enables[0]) || "unarmed";
+        let cnt = 0;
+        for (const key of Object.keys(sk.pfm)) {
+            const pf = sk.pfm[key];
+            if (!pf) continue;
+            cnt++; pfmRan++;
+            me.max_mp = 1e9; me.mp = 1e9; me.hp = me.max_hp;
+            me.release_time = 0; me.state = null;
+            if (dummy) { dummy.max_hp = dummy.hp = 1e14; me.enemy = [dummy]; }
+            try {
+                if (typeof pf.use === "function") pf.use(me, dummy, 4000, hub);
+                else if (pf.use) { /* 非函数形态，跳过 */ }
+            } catch (e) {
+                pfmBad.push(sid + "/" + key + ": " + e.message + " @" + String(e.stack || "").split("\n")[1]);
+            }
+        }
+        if (cnt >= 2) pfmMinOne++;
+    }
+    log("  · 绝招冒烟：技能 " + pfmSkill + " 门 / 绝招 " + pfmRan + " 式，异常 " + pfmBad.length + " 处");
+    if (pfmBad.length) log("    前若干：" + pfmBad.slice(0, 8).join(" | "));
+    check("全武学绝招冒烟：152 门 / 411 式全部无异常抛出（含资源层扣取与持续伤害）",
+        pfmSkill === 152 && pfmRan >= 400 && pfmBad.length === 0, "skill=" + pfmSkill + " pfm=" + pfmRan + " bad=" + pfmBad.length);
+    check("每门武学至少两式（构筑深度：不是一招吃遍天）", pfmMinOne === 152, "达标 " + pfmMinOne + "/152");
+
+    /* 收尾：出本、散桩 */
+    if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
+    try { me.end_fight(); } catch (e) { }
+    me.fight_type = 0; me.enemy = [];
+    await cmd("cr over"); await sleep(150);
+    for (const k of ["lz_prev", "lz_prev_at", "lz_zhu"]) me.remove_temp(k);
+
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v0.9 实机闭环成立（含长线系统与试道碑）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.0 实机闭环成立（含长线系统、试道碑与招式连珠）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

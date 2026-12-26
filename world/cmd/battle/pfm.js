@@ -150,7 +150,8 @@ this.enter = function (me, sk, pfmid) {
             me.attack_skill = sp_skill;
             me.remove_status('weapon', true);
         }
-
+        // v1.0 连珠：一招落地之后，看它能不能接上上一式（只对玩家生效，见 world/extends/lianzhu.js）
+        if (WORLD.LIANZHU) WORLD.LIANZHU.on_use(me, target, sp_skill.id, pfmid, lv);
     }
 
 }

@@ -31,6 +31,10 @@ this.enter = function (me, tid) {
         }
         str.push("玄枢盘：", gjSlots.join(" "), "（gouji 查看盘面）\n");
     }
+    if (WORLD.LIANZHU) {
+        str.push("连珠：已串 ", WORLD.LIANZHU.doneCount(me), "/", WORLD.LIANZHU.COMBOS.length,
+            "　连珠印 ", me.query_temp("lz_zhu", 0), "/3（lianzhu 查看）\n");
+    }
     str.push("门派：", me.family ? me.family.name : "无", "\n");
     notifier.send(str.join(""));
 };

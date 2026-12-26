@@ -1,5 +1,6 @@
 /* 幽影步（绿·遁身·幽影）—— 幽影一脉不问你去哪，只问你影子在哪。 */
 this.inherits(SKILL);
+const C = WORLD.COMBAT;
 this.id = "youying_bu";
 this.name = "幽影步";
 this.grade = 1;

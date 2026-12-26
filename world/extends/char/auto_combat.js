@@ -77,6 +77,8 @@ CHARACTER.prototype.use_pfm = function (target, pfm, level, sktype) {
         this.add_mp(-pfm.query_mp(this, level) || 0);
 
         this.set_temp("used_pfm", pfm.id, 20000);
+        // v1.0 连珠：自动出手走的是这一条路，同样要接上一式
+        if (WORLD.LIANZHU && pfm.id) WORLD.LIANZHU.on_use(this, target, pfm.id.split("/")[0], pfm.pid, level);
         return true;
     }
     return false;

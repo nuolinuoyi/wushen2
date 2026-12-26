@@ -49,6 +49,8 @@
             C.debuff(target, sid, name, ms, prop, { desc: desc || name });
         },
         // 当前战斗中的所有敌人
+        // 持续伤害（与 COMBAT.dot 同义，内容侧两种写法都有）
+        dot(target, from, opt) { return C.dot(target, from, opt); },
         enemies(me, max) {
             let arr = [];
             if (me.enemy) {

@@ -90,6 +90,17 @@ CHARACTER.prototype.query_setting = function (name) {
 }
 function splitmessage(me, text, type, target) {
     if (text.length < 3) return text;
+    // 兜底：某些状态/环境文案没有具体目标，仍可能出现 $n / $p / $i。
+    // 旧实现在这里直接 target.name 抛错，会把后半个效果（如收招、结算）整段吞掉。
+    if (!target) {
+        target = {
+            name: "对方",
+            call3: function () { return "对方"; },
+            call: function () { return "对方"; },
+            weapon_name: function () { return "手"; },
+            attack_part: null
+        };
+    }
     var str = [];
     var start = 0;
     for (var i = 0; i < text.length; i++) {

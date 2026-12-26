@@ -1,5 +1,6 @@
 /* 太微坐忘经（金·玄息·太微玄息）—— 坐忘者，忘形骸，忘利禄，唯留一气。 */
 this.inherits(SKILL);
+const C = WORLD.COMBAT;
 this.id = "taiwei_zuowang_jing";
 this.name = "太微坐忘经";
 this.grade = 3;

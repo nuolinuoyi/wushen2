@@ -362,7 +362,8 @@ CHARACTER.prototype.change_buff = function (buff, isadd, buff_count) {
         if (buff.ig_control) this.ig_control = buff.duration;
 
         if (buff.start_msg) {
-            this.send_room(buff.start_msg);
+            // 状态文案里的 $n / $p / $i 需要目标才能解析；此处默认取当前对手
+            this.send_room(buff.start_msg, this.query_enemy && this.query_enemy());
         }
         if (buff.is_busy) this.is_busy = buff.duration;
         if (buff.is_miss) this.is_miss = buff.duration;
