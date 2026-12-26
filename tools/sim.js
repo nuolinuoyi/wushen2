@@ -628,6 +628,12 @@ class FakeSocket {
     /* 除墟令池：收录五处普通 v0.6 副本，组队副本 wending 不入池 */
     check("除墟令池已含 v0.6 五处普通副本且组队副本问鼎台不入池", !!dailyObj && ["changgeng", "wuyiguan", "zhaodan", "wangji", "wanren"].every(id => (dailyObj.POOL || []).indexOf(id) >= 0) && !!dailyObj.flavor.wending && (dailyObj.POOL || []).indexOf("wending") < 0);
     check("问鼎台标记为组队副本（is_multi）", !!(AREA.Get_FB("wending") && AREA.Get_FB("wending").is_multi));
+    /* 忘机掌套（无兵刃型武器）可正常装备并识别为拳脚兵刃 */
+    me.add_obj("eq/wangji/zhang", 1);
+    let zwObj = me.find_obj_bypath("eq/wangji/zhang");
+    let zwEquip = zwObj ? (me.equip(zwObj) != false) : false;
+    check("忘机套武器「忘机掌套」(unarmed 型) 可装备且 query_weapon_type 为 unarmed", zwEquip && !!(me.query_weapon_type && me.query_weapon_type() === "unarmed"), "zwEquip=" + zwEquip + " wt=" + (me.query_weapon_type && me.query_weapon_type()));
+    if (zwEquip) me.unequip(zwObj);
 
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
