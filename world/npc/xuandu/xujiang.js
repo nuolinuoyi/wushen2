@@ -69,5 +69,6 @@ this.set_drop(
     { obj: "book/book#jiuyou_shitian", min: 1, max: 1, odds: 300 },
     { obj: "book/book#taiwei_wenxin_pian", min: 1, max: 1, odds: 300 },
     { obj: "st/wudaoshi", min: 1, max: 2, odds: 10000 },
-    { obj: "st/yuanjing", min: 1, max: 1, odds: 3000 }
+    { obj: "st/yuanjing", min: 1, max: 1, odds: 3000 },
+    { obj: "wen/jijia", min: 1, max: 1, odds: 1200 }
 );

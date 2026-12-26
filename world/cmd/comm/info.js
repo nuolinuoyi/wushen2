@@ -35,6 +35,13 @@ this.enter = function (me, tid) {
         str.push("连珠：已串 ", WORLD.LIANZHU.doneCount(me), "/", WORLD.LIANZHU.COMBOS.length,
             "　连珠印 ", me.query_temp("lz_zhu", 0), "/3（lianzhu 查看）\n");
     }
+    if (WORLD.QIWEN) {
+        var qwOn = WORLD.QIWEN.wens(me);
+        var qwNames = [];
+        for (var qwi = 0; qwi < qwOn.length; qwi++) qwNames.push(WORLD.QIWEN.BY_ID[qwOn[qwi]].name);
+        str.push("器纹：已得 ", WORLD.QIWEN.gotCount(me), "/", WORLD.QIWEN.LIST.length,
+            "　承纹 ", qwNames.length ? qwNames.join("·") : "无", "（qiwen 查看）\n");
+    }
     str.push("门派：", me.family ? me.family.name : "无", "\n");
     notifier.send(str.join(""));
 };

@@ -47,7 +47,8 @@ CHARACTER.prototype.auto_attack = function () {
                 sh = this.do_attack({
                     target: target,
                     gj: this.gj,
-                    mz: this.mz
+                    mz: this.mz,
+                    _normal: true   // v1.1：平砍标记，器纹只认这一记
                 });
             }
         }

@@ -148,6 +148,8 @@ CHARACTER.prototype.do_attack = function (par) {
                 target.send_combat(query_status_msg(target.hp, target.max_hp));
                 target.on_damage && target.on_damage(this, sh);
             }
+            // v1.1：受击方招架成功后的通用钩子（器纹·反腕等）
+            if (target.on_parried) target.on_parried(this, par);
         }
         else {
             if (sh > 0) {

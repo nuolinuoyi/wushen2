@@ -1180,6 +1180,339 @@ class FakeSocket {
         pfmSkill === 152 && pfmRan >= 400 && pfmBad.length === 0, "skill=" + pfmSkill + " pfm=" + pfmRan + " bad=" + pfmBad.length);
     check("每门武学至少两式（构筑深度：不是一招吃遍天）", pfmMinOne === 152, "达标 " + pfmMinOne + "/152");
 
+/* ---------- 21. v1.1 器纹·器物之纹（横向，不增等级、不增武学、不增副本） ---------- */
+    const QW = WORLD.QIWEN;
+    {
+        const QWcls = { feng: 0, shou: 0, qi: 0, ji: 0 };
+        const qwIdS = new Set(), qwNmS = new Set(), qwEfS = new Set();
+        for (const c of QW.LIST) { QWcls[c.cls]++; qwIdS.add(c.id); qwNmS.add(c.name); qwEfS.add(c.eff); }
+        check("v1.1 器纹载入：18 道（锋6 守5 气3 机4），id / 纹名 / 效果原文两两不重",
+            QW.LIST.length === 18 && QWcls.feng === 6 && QWcls.shou === 5 && QWcls.qi === 3 && QWcls.ji === 4 &&
+            qwIdS.size === 18 && qwNmS.size === 18 && qwEfS.size === 18 &&
+            QW.LIST.every(c => c.boss && c.fb && c.band && c.why.length >= 12 && c.eff.length >= 8),
+            "n=" + QW.LIST.length + " cls=" + JSON.stringify(QWcls));
+
+        let qwObjOK = 0;
+        for (const c of QW.LIST) {
+            try {
+                const o = OBJ.CREATE("wen/" + c.id);
+                if (o && o.qiwen === c.id && o.name === c.name + "纹" && o.transable && o.combined) qwObjOK++;
+            } catch (e) { log("  · 纹样 " + c.id + " 实例化失败: " + e.message); }
+        }
+        check("18 片纹样都能实例化：纹名 = 纹名+「纹」、带 this.qiwen、可堆叠可交易", qwObjOK === 18, "ok=" + qwObjOK);
+
+        /* qiwen / wudao 都是脱战指令（allow_fight=false）：先收刀验指令，随后再点木桩开打验机制 */
+        try { me.end_fight(); } catch (e) { }
+        me.fight_type = 0; me.enemy = []; me.state = null; me.release_time = 0;
+        if (dummy) {
+            dummy.fight_type = 0;
+            if (dummy.attack_handler) { try { clearTimeout(dummy.attack_handler); } catch (e) { } dummy.attack_handler = null; }
+        }
+
+        /* 清干净，从 0 开始看 */
+        for (const c of QW.LIST) me.remove_temp("qw_got_" + c.id);
+        for (const n of [6, 12, 18]) me.remove_temp("qw_mile_" + n);
+        let qwOut = await cmd("qiwen");
+        check("qiwen 查看：四类分段（锋/守/气/机）、18 道俱列、进度 0/18",
+            /〔锋〕/.test(qwOut) && /〔守〕/.test(qwOut) && /〔气〕/.test(qwOut) && /〔机〕/.test(qwOut) &&
+            /已得 0\/18/.test(qwOut) && ["空阙", "定场", "追魂", "虚锋", "器成纹满"].every(n => qwOut.indexOf(n) >= 0),
+            (qwOut.match(/已得[^<]*/) || [""])[0]);
+        qwOut = await cmd("qiwen kongque");
+        check("qiwen <纹名> 详情：来源首领/副本/等级带、缘起、应声俱在，未得时提示去处",
+            /竹魅母/.test(qwOut) && /雾吞竹林/.test(qwOut) && /缘起/.test(qwOut) && /应声/.test(qwOut) && /尚未得手/.test(qwOut));
+
+        /* —— 铭刻 / 洗去：真走指令 —— */
+        const xjCnt = () => { const o = me.find_obj_bypath("st/xuanjing"); return o ? o.count : 0; };
+        const wsCnt = () => { const o = me.find_obj_bypath("st/wudaoshi"); return o ? o.count : 0; };
+        const qwOldWeapon = me.equipment ? me.equipment[EQUIP_TYPE.WEAPON] : null;
+        me.add_obj("st/xuanjing", 5000);
+        me.add_obj("wen/kongque", 1);
+        me.add_obj("wen/huixiang", 1);
+        const qwWeapon = OBJ.CREATE("eq/bailu/dao");
+        me.add_obj(qwWeapon);
+        const xj0 = xjCnt();
+        qwOut = await cmd("qiwen ming 白露薄刀 空阙纹");
+        check("器纹铭刻（qiwen ming）：纹样入器（temp.qiwen）、耗玄晶 " + QW.PRICE + "、纹样消失、图鉴记已得",
+            QW.wensOn(qwWeapon) === "kongque" && xjCnt() === xj0 - QW.PRICE &&
+            !me.find_obj_bypath("wen/kongque") && me.query_temp("qw_got_kongque", 0) === 1,
+            "wen=" + QW.wensOn(qwWeapon) + " 耗=" + (xj0 - xjCnt()));
+        const xj1 = xjCnt();
+        qwOut = await cmd("qiwen ming 白露薄刀 空阙纹");
+        check("同一道纹不许重复铭刻（不再扣玄晶）", xjCnt() === xj1 && /已经承着/.test(qwOut));
+        qwOut = await cmd("qiwen ming 白露薄刀 回响纹");
+        check("一件器物只承一道纹：纹位被占时拒绝叠纹、不扣玄晶",
+            QW.wensOn(qwWeapon) === "kongque" && /先 qiwen xia/.test(qwOut) && xjCnt() === xj1);
+        qwOut = await cmd("qiwen xia 白露薄刀");
+        check("qiwen xia 洗去：纹位清空、耗玄晶 " + QW.WIPE + "、纹样不返",
+            QW.wensOn(qwWeapon) === null && xjCnt() === xj1 - QW.WIPE && !me.find_obj_bypath("wen/kongque"),
+            "xj=" + (xj1 - xjCnt()));
+        qwOut = await cmd("qiwen ming 白露薄刀 回响纹");
+        check("洗去后可改铭另一道纹（回响纹入器）", QW.wensOn(qwWeapon) === "huixiang", "wen=" + QW.wensOn(qwWeapon));
+
+        /* 穿上：器纹读的是「当前穿在身上的装备」 */
+        const qwInBag = QW.wens(me).indexOf("huixiang") < 0;
+        let qwEqOK = false;
+        try {
+            if (!me.equipment) me.equipment = [];
+            if (me.items.indexOf(qwWeapon) < 0) me.items.push(qwWeapon);
+            me.equip(qwWeapon);
+            qwEqOK = me.equipment[EQUIP_TYPE.WEAPON] === qwWeapon;
+        } catch (e) { log("  · 器纹武器穿戴异常 " + e.message); }
+        check("器纹只认穿在身上的：在包里不算，穿上即刻在身",
+            qwInBag && qwEqOK && QW.wens(me).indexOf("huixiang") >= 0 && /已得 2\/18/.test(await cmd("qiwen")),
+            "bag=" + qwInBag + " eq=" + qwEqOK + " wens=" + JSON.stringify(QW.wens(me)));
+        const qwDesc = qwWeapon.get_desc(me);
+        check("装备描述多一行「器纹·<名>：<效果>」", /器纹·回响/.test(qwDesc) && qwDesc.indexOf(QW.BY_ID.huixiang.eff) >= 0);
+        const qwInfo = await cmd("info");
+        check("info 面板出现器纹一行（已得 n/18 + 承纹）", /器纹：已得 2\/18/.test(qwInfo) && /承纹 回响/.test(qwInfo), (qwInfo.match(/器纹：[^（<]*/) || [""])[0]);
+        const qwWd = await cmd("wudao");
+        check("wudao 面板给出器纹指引", /器纹/.test(qwWd) && /qiwen/.test(qwWd));
+
+        /* —— 逐道验机制（直接走 Q 的四个时机函数，确定性） —— */
+        const wear = (id) => { if (!qwWeapon.temp) qwWeapon.temp = {}; if (id) qwWeapon.temp.qiwen = id; else delete qwWeapon.temp.qiwen; };
+        const qwPar = (extra) => Object.assign({ target: dummy, gj: me.gj, mz: me.mz, _normal: true }, extra || {});
+        const qwReset = () => {
+            QW.on_begin_fight(me, dummy);
+            if (dummy) {
+                for (const sid of ["qw_jijia", "qw_zha", "qw_dingchang"]) { try { dummy.remove_status(sid, true); } catch (e) { } }
+                dummy.max_hp = dummy.hp = 1e14; dummy.gj = 1; dummy.mz = 0; dummy.ds = 0; dummy.zj = 0; dummy.fy = 0;
+            }
+            me.state = null; me.release_time = 0;
+        };
+        /* 确保还在打木桩（第 20 段跑完绝招后局面可能已散） */
+        me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.release_time = 0;
+        if (!me.enemy) me.enemy = [];
+        if (dummy) { dummy.max_hp = dummy.hp = 1e14; dummy.fight_type = dummy.fight_type || 2; if (me.enemy.indexOf(dummy) < 0) me.enemy.unshift(dummy); }
+        if (!me.fight_type) { try { me.do_kill(dummy); } catch (e) { log("  · 器纹进战异常 " + e.message); } await sleep(160); }
+        if (me.enemy.indexOf(dummy) < 0) me.enemy.unshift(dummy);
+        me.hp = me.max_hp;
+
+        /* 锋 6 道 */
+        wear("kongque"); qwReset();
+        QW.after_attack(me, dummy, qwPar({ is_dodge: true }), 0);
+        let qp = qwPar(); QW.before_attack(me, qp);
+        check("锋·空阙：普攻被闪避后，下一记普攻必中且 +25%",
+            qp.no_dodge === true && Math.abs(qp.gj - me.gj * 1.25) < 1 && !me.query_temp("qw_kongque", 0),
+            "gj=" + qp.gj + "/" + me.gj);
+
+        wear("pozhao"); qwReset();
+        QW.after_attack(me, dummy, qwPar({ is_parry: true }), 0);
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("锋·破招：普攻被招架后，下一记普攻无视招架且 +15%",
+            qp.no_parry === true && Math.abs(qp.gj - me.gj * 1.15) < 1 && !me.query_temp("qw_pozhao", 0));
+
+        wear("shuangren"); qwReset(); me.hp = Math.round(me.max_hp * 0.8);
+        const hpS0 = me.hp, hpWant = Math.max(1, Math.round(hpS0 * 0.02));
+        qp = qwPar(); QW.before_attack(me, qp);
+        const hpLoss = hpS0 - me.hp;
+        check("锋·双刃：每记普攻自损当前气血 2%、该击 +14%",
+            Math.abs(qp.gj - me.gj * 1.14) < 1 && hpLoss === hpWant && me.hp > 0, "损=" + hpLoss + "/" + hpWant);
+        me.hp = Math.max(1, Math.round(me.max_hp * 0.05));
+        const hpLow = me.hp;
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("锋·双刃：气血不足 6% 时纹自敛（不自损、也不加伤）", me.hp === hpLow && qp.gj === me.gj);
+
+        wear("xuji"); qwReset();
+        for (let k = 0; k < 5; k++) QW.after_attack(me, dummy, qwPar({ iscirt: false }), 10);
+        QW.after_attack(me, dummy, qwPar({ iscirt: false }), 10);
+        const xuN = me.query_temp("qw_xu", 0);
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("锋·蓄刃：未暴击叠层（至多 5 层），下一记暴击率 +7%×层数",
+            xuN === 5 && Math.abs(qp.bj - (me.bj + 35)) < 1, "xu=" + xuN + " bj=" + qp.bj + " base=" + me.bj);
+        QW.after_attack(me, dummy, qwPar({ iscirt: true }), 100);
+        check("锋·蓄刃：一暴清零", !me.query_temp("qw_xu", 0));
+
+        wear("xufeng"); qwReset();
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("锋·虚锋：普攻穿透 30% 防御与减伤（走 diff_fy 通道，不加攻）", qp.diff_fy === 30 && qp.gj === me.gj);
+
+        /* 守 5 道 */
+        wear("jijia"); qwReset();
+        const shBase = me.diff_sh_per;
+        QW.on_damaged(me, dummy, 100); QW.on_damaged(me, dummy, 100); QW.on_damaged(me, dummy, 100);
+        const jjN = me.query_status("qw_jijia"), jjSh = +(me.diff_sh_per - shBase).toFixed(2);
+        QW.on_dodged(me, dummy, {});
+        check("守·积甲：每受一击叠一层（3 层在身，减伤 +7.5%），闪避成功清空",
+            jjN === 3 && jjSh === 7.5 && me.query_status("qw_jijia") === 0, "n=" + jjN + " sh+" + jjSh);
+
+        wear(null); qwReset();
+        const shBase2 = me.diff_sh_per;
+        wear("dingchang"); QW.on_begin_fight(me, dummy);
+        check("守·定场：开战即挂「定场」，减伤 +35%",
+            me.query_status("qw_dingchang") === 1 && Math.abs((me.diff_sh_per - shBase2) - 35) < 0.01,
+            "n=" + me.query_status("qw_dingchang") + " sh+" + (me.diff_sh_per - shBase2));
+
+        wear("fanwan"); qwReset(); me.hp = me.max_hp;
+        dummy.hp = dummy.max_hp = 1e14;
+        const fwHp0 = dummy.hp;
+        QW.on_parried(me, dummy, {});
+        const fwHp1 = dummy.hp;
+        QW.on_parried(me, dummy, {});
+        check("守·反腕：招架成功立即反手一记（必中），2 秒冷却内不再连发",
+            fwHp1 < fwHp0 && dummy.hp === fwHp1 && !!me.query_temp("qw_fanwan_cd", 0), "反手伤害=" + (fwHp0 - fwHp1));
+
+        wear("huxin"); qwReset();
+        me.hp = -10;
+        QW.on_damaged(me, dummy, 50);
+        const hxHp1 = me.hp, hxUsed = !!me.query_temp("qw_huxin_used", 0);
+        me.hp = -10;
+        QW.on_damaged(me, dummy, 50);
+        check("守·护心：每场第一次致命伤留 1 血并回 15% 气血，回头再死就不护了",
+            hxUsed && hxHp1 >= Math.round(me.max_hp * 0.15) && hxHp1 <= me.max_hp && me.hp <= 0,
+            "回血后=" + hxHp1 + "/" + me.max_hp + " 第二死=" + me.hp);
+        me.hp = me.max_hp;
+
+        wear("xuezhai"); qwReset();
+        dummy.hp = dummy.max_hp = 1e14;
+        const xzHp0 = dummy.hp;
+        for (let k = 0; k < 4; k++) QW.on_damaged(me, dummy, 40);
+        const zh4 = dummy.query_status("qw_zha");
+        QW.on_damaged(me, dummy, 40);
+        check("守·血债：受击给对手记一层「债」（至 5 层），满 5 层引爆 1.0×攻真伤并清层",
+            zh4 === 4 && dummy.query_status("qw_zha") === 0 && dummy.hp < xzHp0, "4层=" + zh4 + " 引爆伤害=" + (xzHp0 - dummy.hp));
+
+        /* 气 3 道 */
+        wear("huiqi"); qwReset();
+        me.mp = 0;
+        QW.on_dodged(me, dummy, {});
+        const mpHq = me.mp, mpHqWant = Math.min(me.max_mp, Math.round(me.max_mp * 0.04));
+        check("气·回气：闪避成功回复 4% 内力", mpHq === mpHqWant && mpHq >= 1, "mp=" + mpHq + "/" + me.max_mp);
+
+        wear("yinlei"); qwReset();
+        me.mp = 0;
+        QW.after_attack(me, dummy, qwPar({ iscirt: true }), 500);
+        const mpYl = me.mp, mpYlWant = Math.min(me.max_mp, Math.round(me.max_mp * 0.03));
+        check("气·饮雷：普攻暴击回复 3% 内力", mpYl === mpYlWant && mpYl >= 1, "mp=" + mpYl);
+        me.mp = me.max_mp;
+
+        wear("guiyuan"); qwReset();
+        me.hp = Math.round(me.max_hp * 0.3);
+        const hpGy0 = me.hp;
+        QW.on_kill(me, dummy);
+        const hpGyD = me.hp - hpGy0, hpGyWant = Math.round(me.max_hp * 0.08);
+        check("气·归元：击杀敌人回复 8% 气血", hpGyD >= hpGyWant - 1 && me.hp <= me.max_hp, "回=" + hpGyD + "/≥" + hpGyWant);
+        me.hp = me.max_hp;
+
+        /* 机 4 道 */
+        wear("huixiang"); qwReset();
+        QW.on_dodged(me, dummy, {});
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("机·回响：闪避成功后，下一记普攻必定暴击（cirt 判定为真且用掉）",
+            typeof qp.cirt === "function" && qp.cirt() === true && !me.query_temp("qw_huixiang", 0));
+
+        wear("manxue"); qwReset();
+        dummy.hp = dummy.max_hp = 1e14;
+        qp = qwPar(); QW.before_attack(me, qp);
+        const mxHi = Math.abs(qp.gj - me.gj * 1.18) < 1;
+        dummy.hp = Math.round(dummy.max_hp * 0.5);
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("机·满盈：目标气血 ≥85% 时普攻 +18%，半血以下不生效", mxHi && qp.gj === me.gj);
+        dummy.hp = dummy.max_hp;
+
+        /* 追魂：要有一个「场上的另一名敌人」 */
+        let qwD2 = null;
+        NPC.CREATE("npc/zhulin/zhuyeyao", me.environment, function (o) {
+            o.name = "旁桩"; o.max_hp = o.hp = 5e13; o.gj = 1; o.mz = 0; o.ds = 0; o.zj = 0; o.fy = 0;
+            qwD2 = o;
+        });
+        await sleep(110);
+        wear("zhuihun"); qwReset();
+        let zhHurt = 0;
+        if (qwD2) {
+            qwD2.fight_type = 2;
+            if (me.enemy.indexOf(qwD2) < 0) me.enemy.push(qwD2);
+            const d2hp0 = qwD2.hp;
+            QW.on_kill(me, dummy);
+            zhHurt = d2hp0 - qwD2.hp;
+        }
+        check("机·追魂：击杀后立即追打场上另一名敌人一记 0.8×攻（必中，且追完不卡原地）",
+            !!qwD2 && zhHurt > 0 && !me.query_temp("qw_zhuihun_busy", 0), "追伤=" + zhHurt);
+        if (qwD2) {
+            qwD2.hp = 0;
+            try { qwD2.die(me); } catch (e) { }
+            me.enemy = me.enemy.filter(e => e !== qwD2);
+        }
+
+        wear("dingyin"); qwReset();
+        qp = qwPar(); QW.before_attack(me, qp);
+        const dy1 = qp.no_dodge === true && typeof qp.cirt === "function" && qp.cirt() === true && !!me.query_temp("qw_dingyin_used", 0);
+        qp = qwPar(); QW.before_attack(me, qp);
+        check("机·定音：每场第一记普攻必中必暴；第二记归于寻常（一锤定音，只此一锤）",
+            dy1 && !qp.no_dodge && qp.cirt === undefined);
+
+        /* —— 引擎接线：真走 do_attack / auto_attack，看钩子是不是真的挂在原型上 —— */
+        wear("dingyin"); qwReset(); me.hp = me.max_hp; me.mp = me.max_mp;
+        dummy.max_hp = dummy.hp = 1e14; dummy.zj = 0; dummy.ds = 0;
+        const _qwOrigDo = CHARACTER.prototype.do_attack;
+        let qwCap = null;
+        CHARACTER.prototype.do_attack = function (par) {
+            const r = _qwOrigDo.call(this, par);
+            if (this === me && par && par._normal) qwCap = par;
+            return r;
+        };
+        let qwHitErr = null;
+        try { me.do_attack({ target: dummy, gj: me.gj, mz: me.mz, _normal: true }); } catch (e) { qwHitErr = e.message; }
+        CHARACTER.prototype.do_attack = _qwOrigDo;
+        check("引擎接线：真 do_attack 的平砍过 before_attack（定音首击必暴）与 after_attack（记已用）",
+            !qwHitErr && !!qwCap && qwCap.iscirt === true && me.query_temp("qw_dingyin_used", 0) === 1,
+            "err=" + qwHitErr + " cirt=" + (qwCap && qwCap.iscirt));
+
+        wear("dingyin"); qwReset(); me.hp = me.max_hp;
+        dummy.max_hp = dummy.hp = 1e14; dummy.zj = 0; dummy.ds = 0;
+        try { me.do_attack({ target: dummy, gj: me.gj, mz: me.mz }); } catch (e) { }
+        check("器纹只应平砍：不带 _normal 的出手（绝招追加段 / C.hit 等）不触发器纹",
+            !me.query_temp("qw_dingyin_used", 0));
+
+        wear("dingyin"); qwReset(); me.hp = me.max_hp;
+        dummy.max_hp = dummy.hp = 1e14; dummy.zj = 0; dummy.ds = 0;
+        const qwOldAuto = me.auto_pfm;
+        let qwAutoErr = null;
+        try {
+            me.auto_pfm = false;
+            if (me.attack_handler) { try { clearTimeout(me.attack_handler); } catch (e) { } me.attack_handler = null; }
+            me.auto_attack();
+            await sleep(120);
+            if (me.attack_handler) { try { clearTimeout(me.attack_handler); } catch (e) { } me.attack_handler = null; }
+        } catch (e) { qwAutoErr = e.message; }
+        me.auto_pfm = qwOldAuto;
+        check("auto_attack 的平砍确带 _normal：真跑一轮自动战斗即点亮定音首击",
+            !qwAutoErr && me.query_temp("qw_dingyin_used", 0) === 1,
+            "err=" + qwAutoErr + " used=" + me.query_temp("qw_dingyin_used", 0));
+
+        /* —— 里程碑 6 / 12 / 18 —— */
+        wear(null); qwReset(); me.hp = me.max_hp;
+        for (const c of QW.LIST) me.remove_temp("qw_got_" + c.id);
+        for (const n of [6, 12, 18]) me.remove_temp("qw_mile_" + n);
+        const pt0 = me.query_temp("wudao_pt", 0), xjM0 = xjCnt(), wsM0 = wsCnt();
+        for (let k = 0; k < 6; k++) me.set_temp("qw_got_" + QW.LIST[k].id, 1);
+        QW.milestone(me);
+        const m6ok = me.query_temp("qw_mile_6", 0) === 1 && xjCnt() === xjM0 + 300 && wsCnt() === wsM0 + 2;
+        for (let k = 6; k < 12; k++) me.set_temp("qw_got_" + QW.LIST[k].id, 1);
+        QW.milestone(me);
+        const m12ok = me.query_temp("qw_mile_12", 0) === 1 && me.query_temp("wudao_pt", 0) === pt0 + 1 && wsCnt() === wsM0 + 5;
+        for (let k = 12; k < 18; k++) me.set_temp("qw_got_" + QW.LIST[k].id, 1);
+        QW.milestone(me);
+        const m18ok = me.query_temp("qw_mile_18", 0) === 1 && me.query_temp("wudao_pt", 0) === pt0 + 3 && xjCnt() === xjM0 + 2700 &&
+            me.query_title && me.query_title("qiwen") === "器成纹满";
+        const xjM1 = xjCnt(), pt1 = me.query_temp("wudao_pt", 0);
+        QW.milestone(me);
+        check("器纹里程碑：6 道（悟道石+2 玄晶+300）/ 12 道（悟道点+1 悟道石+3）/ 18 道（悟道点+2 玄晶+2400 称号「器成纹满」），不重发",
+            m6ok && m12ok && m18ok && xjCnt() === xjM1 && me.query_temp("wudao_pt", 0) === pt1,
+            "6=" + m6ok + " 12=" + m12ok + " 18=" + m18ok + " title=" + (me.query_title && me.query_title("qiwen")));
+        try { me.end_fight(); } catch (e) { }
+        me.fight_type = 0; me.enemy = [];
+        qwOut = await cmd("qiwen");
+        check("图鉴进度与已得一齐（18/18）", /已得 18\/18/.test(qwOut), (qwOut.match(/已得[^<]*/) || [""])[0]);
+
+        /* 收尾：拆纹、还旧兵、清临时态 */
+        wear(null); qwReset();
+        try {
+            if (qwOldWeapon) { if (me.items.indexOf(qwOldWeapon) < 0) me.items.push(qwOldWeapon); me.equip(qwOldWeapon); }
+            if (me.items.indexOf(qwWeapon) >= 0) me.items.splice(me.items.indexOf(qwWeapon), 1);
+            if (me.recount) me.recount();
+        } catch (e) { log("  · 器纹收尾异常 " + e.message); }
+        me.hp = me.max_hp; me.mp = me.max_mp;
+    }
     /* 收尾：出本、散桩 */
     if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
     try { me.end_fight(); } catch (e) { }
@@ -1190,7 +1523,7 @@ class FakeSocket {
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.0 实机闭环成立（含长线系统、试道碑与招式连珠）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.1 实机闭环成立（含长线系统、试道碑、招式连珠与器物之纹）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

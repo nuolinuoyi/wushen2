@@ -276,11 +276,12 @@ for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world
     "world/cmd/extend/gouji.js", "world/cmd/extend/wenxin.js", "world/extends/gouji.js", "world/task/season.js",
     "world/cmd/extend/shidao.js", "world/extends/shidao.js", "world/npc/shidao/wufeng.js", "world/npc/shidao/liuying.js",
     "world/npc/shidao/buzhou.js", "world/npc/shidao/changye.js", "world/npc/shidao/zhouliu.js",
-    "world/cmd/extend/lianzhu.js", "world/extends/lianzhu.js"]) {
+    "world/cmd/extend/lianzhu.js", "world/extends/lianzhu.js",
+    "world/cmd/extend/qiwen.js", "world/extends/qiwen.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
@@ -330,6 +331,80 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzh
     if (hubsUsed.size !== 11) err("连珠涉及的武枢应为 11 个，实为 " + hubsUsed.size);
     if (tierCnt[1] !== 6 || tierCnt[2] !== 9 || tierCnt[3] !== 7) err("连珠层次分布不符: " + JSON.stringify(tierCnt));
     console.log("[10.5] 连珠: " + combos.length + " 组（顺手" + tierCnt[1] + " 相生" + tierCnt[2] + " 通神" + tierCnt[3] + "），覆盖 " + hubsUsed.size + " 武枢");
+}
+
+/* ---------- 10.6 器纹（v1.1）：纹 ↔ 纹样 ↔ 掉落 ↔ 首领 四向一致，钩子齐备 ---------- */
+{
+    const qw = read(W("world/extends/qiwen.js"));
+    const rows = [...qw.matchAll(/\{\s*\n\s*id:\s*"(\w+)",\s*name:\s*"([^"]+)",\s*cls:\s*"(feng|shou|qi|ji)",\s*boss:\s*"([^"]+)",\s*fb:\s*"([^"]+)",\s*band:\s*"([^"]+)",\s*\n\s*why:\s*"([^"]+)",\s*\n\s*eff:\s*"([^"]+)"/g)];
+    if (rows.length !== 18) err("器纹条数应为 18，实为 " + rows.length);
+    const clsCnt = { feng: 0, shou: 0, qi: 0, ji: 0 };
+    const seenId = new Set(), seenName = new Set(), seenEff = new Set(), seenWhy = new Set();
+    const oddsWant = (band) => {
+        const hi = parseInt(band.split(/[–\-~]/).pop(), 10);
+        if (hi <= 1000) return 1200;
+        if (hi <= 4000) return 1000;
+        return 900;
+    };
+    // 全库扫一遍带 wen/ 的掉落行，用来对账（多一个、少一个、重一个都要报）
+    const wenDrops = {};   // id -> [ {file, odds} ]
+    for (const p of walk(W("world/npc"))) {
+        const s = read(p);
+        for (const m of s.matchAll(/\{\s*obj:\s*"wen\/(\w+)",\s*min:\s*1,\s*max:\s*1,\s*odds:\s*(\d+)\s*\}/g)) {
+            (wenDrops[m[1]] = wenDrops[m[1]] || []).push({ file: rel(p), odds: parseInt(m[2], 10) });
+        }
+    }
+    for (const m of rows) {
+        const [_, id, name, cls, boss, fb, band, why, eff] = m;
+        if (seenId.has(id)) err("器纹 id 重复: " + id);
+        if (seenName.has(name)) err("器纹名重复: " + name);
+        if (seenEff.has(eff)) err("器纹效果原文重复（疑似换数）: " + id);
+        if (seenWhy.has(why)) err("器纹缘起重复: " + id);
+        seenId.add(id); seenName.add(name); seenEff.add(eff); seenWhy.add(why);
+        clsCnt[cls]++;
+        if (why.length < 12) err("器纹缘起过短: " + id);
+        // 纹样
+        const pf = W("world/obj/wen/" + id + ".js");
+        if (!fs.existsSync(pf)) { err("器纹缺纹样: " + id); continue; }
+        const ps = read(pf);
+        if (!new RegExp('name:\\s*"' + name + '纹"').test(ps)) err("纹样名与器纹名不符: " + id);
+        if (!new RegExp('this\\.qiwen\\s*=\\s*"' + id + '"').test(ps)) err("纹样缺 this.qiwen: " + id);
+        if (!/combined:\s*true/.test(ps) || !/transable:\s*true/.test(ps)) err("纹样须可堆叠可交易: " + id);
+        // 掉落：一位一纹，不重样，掉率对得上等级带
+        const ds = wenDrops[id] || [];
+        if (ds.length !== 1) { err("器纹 " + id + " 的掉落行应恰好 1 处，实为 " + ds.length); continue; }
+        if (ds[0].odds !== oddsWant(band)) err("器纹 " + id + " 掉率 " + ds[0].odds + " 与等级带 " + band + " 不符（应 " + oddsWant(band) + "）");
+        const bs = read(W(ds[0].file));
+        if (bs.indexOf('"' + boss + '"') < 0) {
+            const bn = boss.split("·").pop();
+            if (bs.indexOf(bn) < 0) err("器纹 " + id + " 的来源首领「" + boss + "」不在掉落文件 " + ds[0].file + " 里");
+        }
+    }
+    for (const id in wenDrops) {
+        if (!seenId.has(id)) err("有器纹掉落但没有登记进 LIST: " + id + "（" + wenDrops[id][0].file + "）");
+        if (wenDrops[id].length > 1) err("器纹 " + id + " 被多位首领掉落（应一位一纹）: " + wenDrops[id].map(x => x.file).join(", "));
+    }
+    if (clsCnt.feng !== 6 || clsCnt.shou !== 5 || clsCnt.qi !== 3 || clsCnt.ji !== 4)
+        err("器纹四类分布应为 锋6/守5/气3/机4，实为 " + JSON.stringify(clsCnt));
+    // 纹样目录里不许有多余文件
+    for (const f of fs.readdirSync(W("world/obj/wen"))) {
+        const id = f.replace(/\.js$/, "");
+        if (!seenId.has(id)) err("器纹目录有多余纹样: " + f);
+    }
+    // 引擎钩子
+    const ac = read(W("world/extends/char/auto_combat.js"));
+    if (!/_normal:\s*true/.test(ac)) err("auto_combat.js 的平砍未带 _normal 标记");
+    const cb = read(W("world/extends/char/combat.js"));
+    if (cb.indexOf("target.on_parried") < 0) err("combat.js 招架分支缺 target.on_parried 调用");
+    for (const k of ["before_attack", "after_attack", "on_dodged", "on_parried", "on_damaged", "on_begin_fight", "on_kill", "milestone"]) {
+        if (qw.indexOf("Q." + k + " =") < 0) err("qiwen.js 缺钩子函数: " + k);
+    }
+    if (qw.indexOf("on_resource_loaded") < 0) err("qiwen.js 未在 on_resource_loaded 安装钩子");
+    for (const k of ["kongque", "pozhao", "jianying", "shuangren", "xuji", "xufeng", "jijia", "dingchang", "fanwan", "huxin", "xuezhai", "huiqi", "yinlei", "guiyuan", "huixiang", "manxue", "zhuihun", "dingyin"]) {
+        if (qw.indexOf('id: "' + k + '"') < 0) err("qiwen.js 缺器纹: " + k);
+    }
+    if (!/if \(has\("kongque"\) && par\.is_dodge\)/.test(qw) && !/has\("kongque"\)\s*&&\s*par\.is_dodge/.test(qw)) err("qiwen.js 空阙未挂上被闪判定");
+    console.log("[10.6] 器纹: " + rows.length + " 道（锋" + clsCnt.feng + " 守" + clsCnt.shou + " 气" + clsCnt.qi + " 机" + clsCnt.ji + "），纹样/掉落/首领四向一致");
 }
 
 /* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */

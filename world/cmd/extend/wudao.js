@@ -35,6 +35,7 @@ this.enter = function (me, arg, num) {
         lines.push("以 <wht>wudao 锋 1</wht> 的形式投入悟道点；道途一经择定，不可回头。");
         lines.push("<wht>悟道点另可往玄枢盘铭刻十一枢印（gouji 查看）——那是横向的构筑，不占六途。</wht>");
         lines.push("<wht>招式之间另有「连珠」（lianzhu 查看）：起手接续招，串起三珠得【连珠三叠】。此事不吃悟道点，只吃你手里那两门功夫接不接得上。</wht>");
+        lines.push("<wht>器物之纹另成一路「器纹」（qiwen 查看）：只应平砍，不占悟道点、不抢绝招的乘区，是玄枢盘与连珠之外的第三条腿。</wht>");
         for (var i = 0; i < lines.length; i++) me.notify(lines[i]);
         return;
     }

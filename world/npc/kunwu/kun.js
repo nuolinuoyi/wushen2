@@ -46,5 +46,6 @@ this.set_drop(
     { obj: "book/book#duanbo_dinglang_qiang", min: 1, max: 1, odds: 900 },
     { obj: "st/wudaoshi", min: 3, max: 4, odds: 10000 },
     { obj: "st/xuanjing", min: 280, max: 360, odds: 4000 },
-    { obj: "st/yuanjing", min: 1, max: 1, odds: 600 }
+    { obj: "st/yuanjing", min: 1, max: 1, odds: 600 },
+    { obj: "wen/xuji", min: 1, max: 1, odds: 1000 }
 );

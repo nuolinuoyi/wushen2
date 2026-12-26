@@ -48,5 +48,6 @@ this.set_drop(
     { obj: "book/book#suoyue_qiankun_suo", min: 1, max: 1, odds: 500 },
     { obj: "book/book#dinghai_hunyuan_gun", min: 1, max: 1, odds: 350 },
     { obj: "st/wudaoshi", min: 2, max: 3, odds: 10000 },
-    { obj: "st/xuanjing", min: 110, max: 150, odds: 4000 }
+    { obj: "st/xuanjing", min: 110, max: 150, odds: 4000 },
+    { obj: "wen/fanwan", min: 1, max: 1, odds: 1000 }
 );
