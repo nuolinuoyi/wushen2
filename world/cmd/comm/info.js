@@ -43,5 +43,13 @@ this.enter = function (me, tid) {
             "　承纹 ", qwNames.length ? qwNames.join("·") : "无", "（qiwen 查看）\n");
     }
     str.push("门派：", me.family ? me.family.name : "无", "\n");
+    if (WORLD.XIANGHUO) {
+        var xhFam = WORLD.XIANGHUO.famOf(me);
+        if (xhFam) {
+            str.push("香火：", xhFam.name, "·", WORLD.XIANGHUO.tierWord(me), "　香火 ", WORLD.XIANGHUO.xh(me), "（xianghuo 查看）\n");
+        } else {
+            str.push("香火：未入山门（xianghuo 查看四家法旨）\n");
+        }
+    }
     notifier.send(str.join(""));
 };

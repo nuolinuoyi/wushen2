@@ -1513,6 +1513,275 @@ class FakeSocket {
         } catch (e) { log("  · 器纹收尾异常 " + e.message); }
         me.hp = me.max_hp; me.mp = me.max_mp;
     }
+    /* ---------- 22. v1.2 香火·师门供奉与「法旨」（横向：选定势力 → 独占长线；不增等级、不增武学、不增副本） ---------- */
+    const XH = WORLD.XIANGHUO;
+    {
+        /* —— 22.1 载入结构与素材实例化 —— */
+        const fids = ["TAIWEI", "XUANQIU", "CHIWU", "YOUQUAN"];
+        const tset = new Set(), gp = new Set(), gn = new Set(), fo = new Set(), zn = new Set();
+        let gxOK = true, gcnt = 0, fcnt = 0, zcnt = 0;
+        for (const id of fids) {
+            const f = XH.FAM[id];
+            if (!f) { gxOK = false; continue; }
+            if (!f.titles || f.titles.length !== 5 || !f.words || f.words.length !== 5) gxOK = false;
+            for (const t of (f.titles || [])) tset.add(t);
+            for (const g of f.gong) { gcnt++; gp.add(g.path); gn.add(g.name); }
+            if (f.gong.map(g => g.xh).join(",") !== "5,12,20") gxOK = false;
+            for (const x of f.foes) { fcnt++; fo.add(x.path); }
+            zn.add(f.zhiName); zcnt++;
+            if (typeof f.zhiDesc !== "function" || typeof f.zhi !== "function") gxOK = false;
+            if (!f.zhiWhy || f.zhiWhy.length < 40) gxOK = false;
+        }
+        check("v1.2 香火载入：4 家 × (5 阶名 / 5 场景句 / 3 贡物 / 2 宿敌 / 1 法旨)，20 阶名 / 12 贡物 / 8 宿敌 / 4 法旨名两两不重",
+            XH.TIERS.join(",") === "60,240,600,1400,2800" && XH.ZHI_PER_DAY === 3 && XH.GONG_CAP === 60 && XH.FOE_TIMES === 2 && XH.FOE_ADD === 30 &&
+            gxOK && tset.size === 20 && gp.size === 12 && gn.size === 12 && fo.size === 8 && zn.size === 4 && gcnt === 12 && fcnt === 8 && zcnt === 4,
+            "titles=" + tset.size + " gong=" + gp.size + " foes=" + fo.size + " zhi=" + zn.size);
+
+        let gObjOK = 0, gNameOK = 0, foeOK = 0;
+        for (const id of fids) {
+            const f = XH.FAM[id];
+            for (const g of f.gong) {
+                try {
+                    const o = OBJ.CREATE(g.path);
+                    if (o) { gObjOK++; if (o.name === g.name && o.combined) gNameOK++; }
+                } catch (e) { log("  · 贡物 " + g.path + " 实例化失败: " + e.message); }
+            }
+            for (const x of f.foes) {
+                try {
+                    const t = NPC.GET(x.path);
+                    if (t && t.path === x.path && t.name === x.name) foeOK++;
+                    else log("  · 宿敌模板不符 " + x.path + " path=" + (t && t.path) + " name=" + (t && t.name));
+                } catch (e) { log("  · 宿敌 " + x.path + " 取模板失败: " + e.message); }
+            }
+        }
+        check("12 样贡物都是真材料（实例化后名 / 可堆叠对得上），8 位宿敌都是真 NPC 模板（path / 名对得上）",
+            gObjOK === 12 && gNameOK === 12 && foeOK === 8, "gong=" + gNameOK + "/12 foe=" + foeOK + "/8");
+
+        /* 清干净，从 0 开始：先脱战，再验指令 */
+        try { me.end_fight(); } catch (e) { }
+        me.fight_type = 0; me.enemy = []; me.state = null; me.release_time = 0;
+        if (me.attack_handler) { try { clearTimeout(me.attack_handler); } catch (e) { } me.attack_handler = null; }
+        if (dummy) {
+            dummy.fight_type = 0;
+            if (dummy.attack_handler) { try { clearTimeout(dummy.attack_handler); } catch (e) { } dummy.attack_handler = null; }
+        }
+        if (!me.family || me.family.id !== "TAIWEI") me.family = FAMILIES.TAIWEI;
+        for (const k of ["xh", "xh_tier", "xh_bai", "xh_gong_day", "xh_foe_day", "xh_zhi_day", "xh_zhi_cd"]) me.remove_temp(k);
+        const cntOf = (p) => { const o = me.find_obj_bypath(p); return o ? o.count : 0; };
+        const wsC = () => cntOf("st/wudaoshi"), xjC = () => cntOf("st/xuanjing");
+        const ptC = () => me.query_temp("wudao_pt", 0) || 0;
+
+        /* —— 22.2 未入山门：能看到四家法旨，但朝拜 / 法旨都不成 —— */
+        const famSave = me.family;
+        me.family = FAMILIES.NONE;
+        let xhOut = await cmd("xianghuo");
+        const xhNoneBai = await cmd("xianghuo bai");
+        const xhNoneZhi = await cmd("xianghuo zhi");
+        check("未拜师时 xianghuo 给四家指引（四家法旨名俱列），朝拜 / 法旨皆拒，香火不动",
+            /尚未拜入山门/.test(xhOut) && ["一剑霜寒", "格物", "炉火纯青", "万蛊回魂"].every(n => xhOut.indexOf(n) >= 0) &&
+            xhNoneBai.indexOf("尚未拜入山门") >= 0 && xhNoneZhi.indexOf("尚未拜入山门") >= 0 && XH.xh(me) === 0);
+        me.family = famSave;
+
+        /* —— 22.3 面板（0 香火、门外） —— */
+        xhOut = await cmd("xianghuo");
+        check("xianghuo 面板：太微观 · 门外 · 下一阶 60 · 今日四项归零 · 三样贡物（出处俱在）· 两位宿敌 · 法旨未入阶 · 赏格表",
+            /香火·太微观/.test(xhOut) && /位阶 门外/.test(xhOut) && /需 60，尚缺 60/.test(xhOut) &&
+            /朝拜 未添/.test(xhOut) && /贡物 0\/60/.test(xhOut) && /除恶 0\/2/.test(xhOut) && /法旨 0\/3 次/.test(xhOut) &&
+            ["残剑魂晶", "墟核", "虚潮晶", "玉京剑冢（520–680）", "无面朝臣·阙", "槎主·漂", "法旨「一剑霜寒」", "尚未入阶", "升阶赏格"].every(s => xhOut.indexOf(s) >= 0),
+            (xhOut.match(/香火 \d+[^<]*/) || [""])[0].slice(0, 60));
+
+        /* —— 22.4 朝拜 —— */
+        xhOut = await cmd("xianghuo bai");
+        const xhBai2 = await cmd("xianghuo bai");
+        check("xianghuo bai 朝拜：每日一次 +8；当日再拜被拒且不再加",
+            XH.xh(me) === 8 && /香火 \+8/.test(xhOut) && xhBai2.indexOf("已经添过") >= 0 && XH.xh(me) === 8,
+            "xh=" + XH.xh(me));
+
+        /* —— 22.5 贡物：认物 / 扣物 / 折算 / 每日上限 60 / 升阶 —— */
+        xhOut = await cmd("xianghuo gong 残剑魂晶");
+        check("贡物：身上没有时不收（提示不够、香火不动）", /不够/.test(xhOut) && XH.xh(me) === 8 && !me.query_temp("xh_gong_day", 0));
+        me.add_obj("res/canjian_hunjing", 3);
+        xhOut = await cmd("xianghuo gong 残剑魂晶 2");
+        check("xianghuo gong <物> 2：+10 香火（5×2），扣 2 件、当日贡物计 10，献词随物而出",
+            XH.xh(me) === 18 && cntOf("res/canjian_hunjing") === 1 && me.query_temp("xh_gong_day", 0) === 10 && /玉京剑冢里断了的剑/.test(xhOut),
+            "xh=" + XH.xh(me) + " have=" + cntOf("res/canjian_hunjing") + " day=" + me.query_temp("xh_gong_day", 0));
+        const beforeX = XH.xh(me);
+        xhOut = await cmd("xianghuo gong 无字石");
+        check("外门贡物不收：玄丘的「无字石」供到太微观被拒（各家只认自家三样）", /不收/.test(xhOut) && XH.xh(me) === beforeX);
+
+        me.add_obj("res/xuchao_jing", 3);
+        xhOut = await cmd("xianghuo gong 虚潮晶 3");
+        check("贡物每日上限 60：剩 50 额度只容得下 2 件虚潮晶（+40），余下 1 件不扣",
+            XH.xh(me) === 58 && cntOf("res/xuchao_jing") === 1 && me.query_temp("xh_gong_day", 0) === 50 && /只容得下 2 件/.test(xhOut),
+            "xh=" + XH.xh(me) + " day=" + me.query_temp("xh_gong_day", 0) + " have=" + cntOf("res/xuchao_jing"));
+        xhOut = await cmd("xianghuo gong 虚潮晶 1");
+        check("剩 10 额度装不下 1 件虚潮晶（20）：拒绝且不扣物、香火不动",
+            /已计不进去/.test(xhOut) && XH.xh(me) === 58 && cntOf("res/xuchao_jing") === 1);
+
+        const wsA = wsC(), xjA = xjC(), ptA = ptC();
+        xhOut = await cmd("xianghuo gong 残剑魂晶");
+        check("香火过 60 即升一阶「添香道童」：发悟道石 +2、玄晶 +200（悟道点不动），升阶场景句出现，xh_tier=1",
+            XH.xh(me) === 63 && me.query_temp("xh_tier", 0) === 1 && wsC() === wsA + 2 && xjC() === xjA + 200 && ptC() === ptA &&
+            /香火升阶：1阶·添香道童/.test(xhOut) && /蒲团/.test(xhOut),
+            "xh=" + XH.xh(me) + " tier=" + me.query_temp("xh_tier", 0) + " ws+" + (wsC() - wsA) + " xj+" + (xjC() - xjA));
+        me.add_obj("res/canjian_hunjing", 2);
+        await cmd("xianghuo gong 残剑魂晶");
+        const gDayFull = me.query_temp("xh_gong_day", 0);
+        xhOut = await cmd("xianghuo gong 残剑魂晶");
+        check("贡物计到 60 整即止：当日第 5 件初档 +5 恰好补满，再来一件「已计满」被拒（不扣物）",
+            gDayFull === 60 && XH.xh(me) === 68 && /已计满/.test(xhOut) && cntOf("res/canjian_hunjing") === 1,
+            "day=" + gDayFull + " xh=" + XH.xh(me) + " have=" + cntOf("res/canjian_hunjing"));
+        if (cntOf("res/canjian_hunjing") > 0) me.remove_obj(me.find_obj_bypath("res/canjian_hunjing"), cntOf("res/canjian_hunjing"));
+        if (cntOf("res/xuchao_jing") > 0) me.remove_obj(me.find_obj_bypath("res/xuchao_jing"), cntOf("res/xuchao_jing"));
+
+        xhOut = await cmd("xianghuo");
+        check("升阶后面板：位阶 1阶·添香道童、法旨 1 阶之效（1.35 倍攻 · 暴击 +9%）、下一阶（执香弟子）预览 1.60 倍 · +12%、贡物 60/60、朝拜 已添",
+            /1阶·添香道童/.test(xhOut) && /1\.35 倍攻/.test(xhOut) && /暴击率 \+9%/.test(xhOut) && /1\.60 倍攻/.test(xhOut) &&
+            /暴击率 \+12%/.test(xhOut) && /贡物 60\/60/.test(xhOut) && /朝拜 已添/.test(xhOut));
+
+        /* —— 22.6 法旨（太微观·一剑霜寒）：脱战不宣 → 战中可宣 → 余音 → 每日三次 —— */
+        xhOut = await cmd("xianghuo zhi");
+        check("法旨只能在战斗中宣：脱战 zhi 被拒，不扣次数", /只在战斗中宣/.test(xhOut) && !me.query_temp("xh_zhi_day", 0));
+
+        me.hp = me.max_hp; me.mp = me.max_mp; me.state = null; me.release_time = 0;
+        if (!me.enemy) me.enemy = [];
+        dummy.max_hp = dummy.hp = 1e14; dummy.gj = 1; dummy.mz = 0; dummy.ds = 0; dummy.zj = 0; dummy.fy = 0;
+        dummy.fight_type = dummy.fight_type || 2;
+        /* 清掉前几段留在木桩 / 自己身上的 buff 与残余 DoT，免得旧伤在 3.3 秒的等待里混进来 */
+        try { dummy.clear_status(); } catch (e) { }
+        try { me.clear_status(); } catch (e) { }
+        if (me.enemy.indexOf(dummy) < 0) me.enemy.unshift(dummy);
+        if (!me.fight_type) { try { me.do_kill(dummy); } catch (e) { log("  · 香火进战异常 " + e.message); } await sleep(160); }
+        if (me.enemy.indexOf(dummy) < 0) me.enemy.unshift(dummy);
+        me.hp = me.max_hp; me.auto_pfm = false;
+        if (me.attack_handler) { try { clearTimeout(me.attack_handler); } catch (e) { } me.attack_handler = null; }
+
+        const xhInF0 = XH.xh(me);
+        const xhBaiF = await cmd("xianghuo bai");
+        const xhGongF = await cmd("xianghuo gong 残剑魂晶");
+        check("战斗中只许宣法旨：朝拜 / 贡物 战中皆拒，香火不动",
+            /战斗中添不了香/.test(xhBaiF) && /战斗中添不了香/.test(xhGongF) && XH.xh(me) === xhInF0);
+
+        const bjP0 = me.query_prop("bj_per");
+        const dHp0 = dummy.hp;
+        xhOut = await cmd("xianghuo zhi");
+        if (me.attack_handler) { try { clearTimeout(me.attack_handler); } catch (e) { } me.attack_handler = null; }
+        const dmgZ1 = dHp0 - dummy.hp;
+        check("太微观·一剑霜寒（1 阶）：必中必暴一剑（0.8 部位系数 × 1.5 暴击，实伤 ≥ 1.3×攻）、未夺命得「剑心」（暴击 +9%）、今日法旨 1/3",
+            dmgZ1 >= Math.round(me.gj * 1.3) && me.query_status("xh_jianxin") > 0 &&
+            Math.abs((me.query_prop("bj_per") - bjP0) - 9) < 0.01 && me.query_temp("xh_zhi_day", 0) === 1,
+            "dmg=" + dmgZ1 + " gj=" + Math.round(me.gj) + " bj+" + (me.query_prop("bj_per") - bjP0) + " day=" + me.query_temp("xh_zhi_day", 0));
+
+        const dHp1 = dummy.hp;
+        xhOut = await cmd("xianghuo zhi");
+        check("法旨余音 2.5 秒：连宣第二发被拒（不扣次数、不出伤害）",
+            /余音/.test(xhOut) && dummy.hp === dHp1 && me.query_temp("xh_zhi_day", 0) === 1,
+            "day=" + me.query_temp("xh_zhi_day", 0));
+        me.remove_temp("xh_zhi_cd");
+        await cmd("xianghuo zhi"); if (me.attack_handler) { clearTimeout(me.attack_handler); me.attack_handler = null; }
+        me.remove_temp("xh_zhi_cd");
+        await cmd("xianghuo zhi"); if (me.attack_handler) { clearTimeout(me.attack_handler); me.attack_handler = null; }
+        const dHp2 = dummy.hp;
+        xhOut = await cmd("xianghuo zhi");
+        check("每日三宣为限：第 3 发后当日第 4 发被拒（不扣、不出伤害）",
+            me.query_temp("xh_zhi_day", 0) === 3 && /已宣满 3 次/.test(xhOut) && dummy.hp === dHp2,
+            "day=" + me.query_temp("xh_zhi_day", 0));
+        me.remove_status("xh_jianxin", true);
+        check("剑心是 6 秒短 buff：散后暴击率回到原值（不常驻）",
+            Math.abs(me.query_prop("bj_per") - bjP0) < 0.01 && !me.query_status("xh_jianxin"),
+            "bj_per=" + me.query_prop("bj_per") + "/" + bjP0);
+
+        /* —— 22.7 其余三家法旨：机制各异 —— */
+        me.remove_temp("xh_zhi_day"); me.remove_temp("xh_zhi_cd");
+        me.family = FAMILIES.XUANQIU; me.set_temp("xh", 600);
+        const shP0 = me.query_prop("diff_sh_per"), zjP0 = me.query_prop("zj_per");
+        me.mp = 0;
+        xhOut = await cmd("xianghuo zhi");
+        if (me.attack_handler) { clearTimeout(me.attack_handler); me.attack_handler = null; }
+        const shD = me.query_prop("diff_sh_per") - shP0, zjD = me.query_prop("zj_per") - zjP0;
+        const mpD = me.mp, mpWant = Math.round(me.max_mp * 19 / 100);
+        check("玄丘·格物（3 阶）：16 秒内减伤 +21%、招架 +15%，并立回内力 19%（不减敌、不加伤）",
+            me.query_status("xh_gewu") > 0 && Math.abs(shD - 21) < 0.01 && Math.abs(zjD - 15) < 0.01 && Math.abs(mpD - mpWant) <= 2,
+            "sh+" + shD + " zj+" + zjD + " mp=" + mpD + "/" + mpWant);
+        me.remove_status("xh_gewu", true);
+        check("格物散 buff 后减伤 / 招架回原值", Math.abs(me.query_prop("diff_sh_per") - shP0) < 0.01 && Math.abs(me.query_prop("zj_per") - zjP0) < 0.01);
+
+        me.remove_temp("xh_zhi_day"); me.remove_temp("xh_zhi_cd");
+        me.family = FAMILIES.CHIWU; me.set_temp("xh", 2800);
+        const gjP0 = me.query_prop("gj_per"), sdP0 = me.query_prop("gjsd_per");
+        const gjAbs0 = me.gj, gjsdAbs0 = me.gjsd;
+        xhOut = await cmd("xianghuo zhi");
+        if (me.attack_handler) { clearTimeout(me.attack_handler); me.attack_handler = null; }
+        const gjD = me.query_prop("gj_per") - gjP0, sdD = me.query_prop("gjsd_per") - sdP0;
+        check("赤梧·炉火纯青（5 阶）：18 秒内攻击 +30%（gj 实涨）、攻速 +16%（gjsd 实降）",
+            me.query_status("xh_luhuo") > 0 && Math.abs(gjD - 30) < 0.01 && Math.abs(sdD - 16) < 0.01 && me.gj > gjAbs0 && me.gjsd <= gjsdAbs0,
+            "gj+" + gjD + "% gjsd+" + sdD + "% gj " + gjAbs0 + "→" + me.gj + " gjsd " + gjsdAbs0 + "→" + me.gjsd);
+        me.remove_status("xh_luhuo", true);
+
+        me.remove_temp("xh_zhi_day"); me.remove_temp("xh_zhi_cd");
+        me.family = FAMILIES.YOUQUAN; me.set_temp("xh", 300);
+        dummy.gj = 0; dummy.max_hp = dummy.hp = 1e14;
+        try { dummy.clear_status(); } catch (e) { }
+        me.hp = Math.round(me.max_hp * 0.5);
+        const hpY0 = me.hp, dHpY0 = dummy.hp, perY = Math.round(me.gj * 0.4);
+        xhOut = await cmd("xianghuo zhi");
+        if (me.attack_handler) { clearTimeout(me.attack_handler); me.attack_handler = null; }
+        const guN = dummy.query_status("xh_wangu");
+        await sleep(3300);
+        const dmgY = dHpY0 - dummy.hp, healY = me.hp - hpY0, healWant = Math.round(me.max_hp * 0.02);
+        check("幽泉·万蛊回魂（2 阶）：给对手种蛊（4 跳），3 秒后首跳真伤 = 0.4×攻，同跳为自己回 ≥2% 气血",
+            guN > 0 && dmgY >= perY - 1 && dmgY <= perY + 1 && healY >= healWant - 2 && me.hp <= me.max_hp,
+            "gu=" + guN + " dmg=" + dmgY + "/" + perY + " heal=" + healY + "/" + healWant);
+        try { dummy.remove_status("xh_wangu", true); } catch (e) { }
+        me.hp = me.max_hp;
+        dummy.gj = 1;
+
+        /* —— 22.8 顶阶：一路升到 5 阶（补发中间各阶赏格）+ 顶阶称号 + 顶阶面板 —— */
+        me.family = FAMILIES.TAIWEI;
+        const wsB = wsC(), xjB = xjC(), ptB = ptC();
+        me.set_temp("xh", 2800);
+        XH.checkup(me);
+        const t5ok = me.query_temp("xh_tier", 0) === 5 && wsC() === wsB + 5 && xjC() === xjB + 2800 && ptC() === ptB + 4 &&
+            me.query_title("xianghuo") === "太微观·玉京香主";
+        const wsB2 = wsC(), ptB2 = ptC(), xjB2 = xjC();
+        XH.checkup(me);
+        check("香火 2800 直升顶阶：补发 2–5 阶赏格（悟道石 +5、玄晶 +2800、悟道点 +4）与称号「太微观·玉京香主」，再 checkup 不重发",
+            t5ok && wsC() === wsB2 && ptC() === ptB2 && xjC() === xjB2,
+            "tier=" + me.query_temp("xh_tier", 0) + " ws+" + (wsC() - wsB) + " xj+" + (xjC() - xjB) + " pt+" + (ptC() - ptB) + " title=" + me.query_title("xianghuo"));
+        xhOut = await cmd("xianghuo");
+        check("顶阶面板：已至顶阶 · 法旨 5 阶之效（2.35 倍攻 · 暴击 +21%）· 五阶赏格俱打 ✓",
+            /已至顶阶/.test(xhOut) && /2\.35 倍攻/.test(xhOut) && /暴击率 \+21%/.test(xhOut) && (xhOut.match(/已领/g) || []).length === 5,
+            "已领=" + (xhOut.match(/已领/g) || []).length);
+        const infoOut = await cmd("info");
+        check("info 面板出现香火一行（太微观·5阶·玉京香主 + 香火数）",
+            /香火：太微观/.test(infoOut) && /玉京香主/.test(infoOut) && /香火 2800/.test(infoOut),
+            (infoOut.match(/香火：[^（<]*/) || [""])[0].slice(0, 40));
+
+        /* —— 22.9 除恶：击杀本门宿敌 +30（每日至多 2 次），真走 MONSTER.die 钩子 —— */
+        me.remove_temp("xh_foe_day"); me.remove_temp("xh_zhi_cd");
+        const xhF0 = XH.xh(me);
+        let foeA = null, foeB = null, foeC = null, foeD = null;
+        NPC.CREATE("npc/yujie/que", me.environment, function (o) { foeA = o; });
+        NPC.CREATE("npc/xuhai/piao", me.environment, function (o) { foeB = o; });
+        const foePathOK = !!foeA && foeA.path === "yujie/que" && !!foeB && foeB.path === "xuhai/piao";
+        if (foeA) { try { foeA.hp = 1; foeA.die(me); } catch (e) { log("  · 宿敌阙击杀异常 " + e.message); } }
+        const xhF1 = XH.xh(me);
+        if (foeB) { try { foeB.hp = 1; foeB.die(me); } catch (e) { log("  · 宿敌漂击杀异常 " + e.message); } }
+        const xhF2 = XH.xh(me);
+        check("除恶（真走 MONSTER.die 钩子）：杀无面朝臣·阙 +30、杀槎主·漂 +30，path 对得上，当日记 2/2",
+            foePathOK && xhF1 === xhF0 + 30 && xhF2 === xhF1 + 30 && me.query_temp("xh_foe_day", 0) === 2,
+            "path=" + foePathOK + " +" + (xhF1 - xhF0) + " +" + (xhF2 - xhF1) + " day=" + me.query_temp("xh_foe_day", 0));
+        NPC.CREATE("npc/yujie/que", me.environment, function (o) { foeC = o; });
+        if (foeC) { try { foeC.hp = 1; foeC.die(me); } catch (e) { log("  · 第三位宿敌击杀异常 " + e.message); } }
+        check("除恶每日至多计 2 次：第三位宿敌照样倒下，香火不再加", XH.xh(me) === xhF2 && me.query_temp("xh_foe_day", 0) === 2, "xh=" + XH.xh(me));
+        NPC.CREATE("npc/zhulin/zhuyeyao", me.environment, function (o) { foeD = o; });
+        if (foeD) { try { foeD.hp = 1; foeD.die(me); } catch (e) { log("  · 非宿敌击杀异常 " + e.message); } }
+        check("非本门宿敌不加香火（竹叶妖倒下，香火与除恶计次均不动）", XH.xh(me) === xhF2 && me.query_temp("xh_foe_day", 0) === 2);
+
+        /* 收尾：清掉本段临时态 */
+        for (const k of ["xh_zhi_cd", "xh_zhi_day"]) me.remove_temp(k);
+        me.hp = me.max_hp; me.mp = me.max_mp;
+    }
     /* 收尾：出本、散桩 */
     if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
     try { me.end_fight(); } catch (e) { }
@@ -1523,7 +1792,7 @@ class FakeSocket {
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.1 实机闭环成立（含长线系统、试道碑、招式连珠与器物之纹）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.2 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹与师门香火）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

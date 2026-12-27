@@ -277,11 +277,12 @@ for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world
     "world/cmd/extend/shidao.js", "world/extends/shidao.js", "world/npc/shidao/wufeng.js", "world/npc/shidao/liuying.js",
     "world/npc/shidao/buzhou.js", "world/npc/shidao/changye.js", "world/npc/shidao/zhouliu.js",
     "world/cmd/extend/lianzhu.js", "world/extends/lianzhu.js",
-    "world/cmd/extend/qiwen.js", "world/extends/qiwen.js"]) {
+    "world/cmd/extend/qiwen.js", "world/extends/qiwen.js",
+    "world/cmd/extend/xianghuo.js", "world/extends/xianghuo.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
@@ -405,6 +406,124 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzh
     }
     if (!/if \(has\("kongque"\) && par\.is_dodge\)/.test(qw) && !/has\("kongque"\)\s*&&\s*par\.is_dodge/.test(qw)) err("qiwen.js 空阙未挂上被闪判定");
     console.log("[10.6] 器纹: " + rows.length + " 道（锋" + clsCnt.feng + " 守" + clsCnt.shou + " 气" + clsCnt.qi + " 机" + clsCnt.ji + "），纹样/掉落/首领四向一致");
+}
+
+/* ---------- 10.7 香火（v1.2）：四家师门 ↔ 贡物 ↔ 宿敌 ↔ 法旨 四向一致 ---------- */
+{
+    const xm = read(W("world/extends/xianghuo.js"));
+    const xc = read(W("world/cmd/extend/xianghuo.js"));
+    const xi = read(W("world/cmd/comm/info.js"));
+    if (!/XH\.TIERS\s*=\s*\[60,\s*240,\s*600,\s*1400,\s*2800\]/.test(xm)) err("香火阶位门槛应为 [60, 240, 600, 1400, 2800]");
+    if (!/XH\.ZHI_PER_DAY\s*=\s*3/.test(xm)) err("法旨每日次数应为 3");
+    if (!/XH\.GONG_CAP\s*=\s*60/.test(xm)) err("贡物每日上限应为 60");
+    if (!/XH\.FOE_TIMES\s*=\s*2/.test(xm)) err("除恶每日计次应为 2");
+    if (!/XH\.FOE_ADD\s*=\s*30/.test(xm)) err("除恶香火应为 30");
+    if (xm.indexOf("MONSTER.prototype.die") < 0 || xm.indexOf("WORLD.on_resource_loaded") < 0) err("xianghuo.js 未在 on_resource_loaded 包装 MONSTER.die");
+    if (!/this\.command\s*=\s*"xianghuo"/.test(xc)) err("指令名不符: extend/xianghuo.js");
+    if (!/this\.allow_fight\s*=\s*true/.test(xc)) err("xianghuo 指令须 allow_fight = true（法旨要能战中宣）");
+    if (xi.indexOf("WORLD.XIANGHUO") < 0) err("info.js 未接香火一行");
+
+    // 副本首行：/* 副本 N：名（a–b） */ → {name, band}
+    const fbHead = {};
+    for (const f of fs.readdirSync(W("world/area/fb"))) {
+        const id = f.replace(/\.js$/, "");
+        const h = read(W("world/area/fb/" + f)).split("\n")[0];
+        const mm = h.match(/：\s*([^（(]+?)\s*[（(]([^）)]+)[）)]/);
+        if (mm) fbHead[id] = { name: mm[1].trim(), band: mm[2].trim() };
+    }
+    // res → 出产副本目录集合
+    const resFrom = {};
+    for (const p of walk(W("world/npc"))) {
+        const r = rel(p).split("/");
+        if (r.length < 4) continue;
+        const dir = r[2];
+        if (!fbHead[dir]) continue;
+        const s = read(p);
+        for (const m of s.matchAll(/res\/(\w+)/g)) (resFrom[m[1]] = resFrom[m[1]] || new Set()).add(dir);
+    }
+
+    const famIds = ["TAIWEI", "XUANQIU", "CHIWU", "YOUQUAN"];
+    const marks = famIds.map((id) => xm.indexOf('id: "' + id + '", name: "'));
+    const seen = { title: new Set(), gongPath: new Set(), gongName: new Set(), foe: new Set(), zhi: new Set(), text: new Set() };
+    let gongN = 0, foeN = 0;
+    const dupText = (t, where) => {
+        if (t.length < 8) return;
+        if (seen.text.has(t)) err("香火文案重复（疑似套模板）: " + t.slice(0, 16) + " @ " + where);
+        seen.text.add(t);
+    };
+    for (let k = 0; k < famIds.length; k++) {
+        const id = famIds[k];
+        if (marks[k] < 0) { err("xianghuo.js 缺师门: " + id); continue; }
+        const end = k + 1 < marks.length ? marks[k + 1] : xm.indexOf("XH.ORDER");
+        const b = xm.slice(marks[k], end);
+        // 阶名 5 个，全家不重
+        const tm = b.match(/titles:\s*\[([^\]]+)\]/);
+        const tArr = tm ? tm[1].split(",").map((s) => s.trim().replace(/^"|"$/g, "")) : [];
+        if (tArr.length !== 5) err(id + " 阶名应为 5 个，实为 " + tArr.length);
+        for (const t of tArr) { if (seen.title.has(t)) err("阶名重复: " + t); seen.title.add(t); }
+        // 升阶场景句 5 条
+        const wm = b.match(/words:\s*\[([\s\S]*?)\],\s*\n\s*gong:/);
+        const wArr = wm ? [...wm[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]) : [];
+        if (wArr.length !== 5) err(id + " 升阶场景句应为 5 条，实为 " + wArr.length);
+        for (const w of wArr) { if (w.length < 16) err(id + " 升阶场景句过短: " + w); dupText(w, id + ".words"); }
+        // 三样贡物：res 存在、名对得上、5/12/20 由轻到重、出处副本正当产它
+        const gs = [...b.matchAll(/\{ path: "res\/(\w+)", name: "([^"]+)", from: "([^"]+)", xh: (\d+), word: "([^"]+)"/g)];
+        if (gs.length !== 3) err(id + " 贡物应为 3 样，实为 " + gs.length);
+        const xs = gs.map((g) => parseInt(g[4], 10));
+        if (xs.join(",") !== "5,12,20") err(id + " 贡物香火应为 5,12,20，实为 " + xs.join(","));
+        for (const g of gs) {
+            const [, gid, gname, from, xh, word] = g;
+            gongN++;
+            if (!fs.existsSync(W("world/obj/res/" + gid + ".js"))) { err(id + " 贡物材料不存在: res/" + gid); continue; }
+            const rs = read(W("world/obj/res/" + gid + ".js"));
+            const rn = (rs.match(/name:\s*"([^"]+)"/) || [])[1];
+            if (rn !== gname) err(id + " 贡物名与材料不符: " + gname + " ≠ " + rn + "（res/" + gid + "）");
+            if (seen.gongPath.has(gid)) err("贡物材料被两家共用（应两家不重）: res/" + gid);
+            seen.gongPath.add(gid);
+            if (seen.gongName.has(gname)) err("贡物名重复: " + gname);
+            seen.gongName.add(gname);
+            if (word.length < 16) err(id + " 贡物献词过短: " + gid);
+            dupText(word, id + ".gong." + gid);
+            // 出处：from 里的名 + 等级带须与某个真在产它的副本对上
+            const hit = (resFrom[gid] ? [...resFrom[gid]] : []).filter((d) => from.indexOf(fbHead[d].name) >= 0 && from.indexOf(fbHead[d].band) >= 0);
+            if (!hit.length) err(id + " 贡物 " + gname + " 的出处「" + from + "」与其真实出产副本对不上（实产: " + [...(resFrom[gid] || [])].join(",") + "）");
+        }
+        // 两位宿敌：npc 存在、名对得上、副本名与等级带对得上、理由手写且不短
+        const fes = [...b.matchAll(/\{ path: "([\w\/]+)", name: "([^"]+)", fb: "([^"]+)", band: "([^"]+)",\s*\n\s*why: "([^"]+)"/g)];
+        if (fes.length !== 2) err(id + " 宿敌应为 2 位，实为 " + fes.length);
+        for (const f of fes) {
+            const [, fpath, fname, fb, band, why] = f;
+            foeN++;
+            if (seen.foe.has(fpath)) err("宿敌重复: " + fpath);
+            seen.foe.add(fpath);
+            const np = W("world/npc/" + fpath + ".js");
+            if (!fs.existsSync(np)) { err(id + " 宿敌 NPC 不存在: " + fpath); continue; }
+            const ns = read(np);
+            if (ns.indexOf('name: "' + fname + '"') < 0) err(id + " 宿敌名不符: " + fname + " @ " + fpath);
+            const fdir = fpath.split("/")[0];
+            if (!fbHead[fdir]) err(id + " 宿敌 " + fpath + " 不在任何副本目录下");
+            else {
+                if (fbHead[fdir].name !== fb) err(id + " 宿敌 " + fname + " 的副本名不符: " + fb + " ≠ " + fbHead[fdir].name);
+                if (fbHead[fdir].band !== band) err(id + " 宿敌 " + fname + " 的等级带不符: " + band + " ≠ " + fbHead[fdir].band);
+            }
+            if (why.length < 30) err(id + " 宿敌 " + fname + " 的理由过短");
+            dupText(why, id + ".foe." + fpath);
+        }
+        // 法旨
+        const zn = (b.match(/zhiName:\s*"([^"]+)"/) || [])[1];
+        if (!zn) err(id + " 缺法旨名");
+        else { if (seen.zhi.has(zn)) err("法旨名重复: " + zn); seen.zhi.add(zn); }
+        const zw = (b.match(/zhiWhy:\s*"([^"]+)"/) || [])[1];
+        if (!zw || zw.length < 40) err(id + " 法旨来历缺失或过短");
+        else dupText(zw, id + ".zhiWhy");
+        if (b.indexOf("zhiDesc: function (n)") < 0) err(id + " 缺 zhiDesc(n)");
+        if (b.indexOf("zhi: function (me, n)") < 0) err(id + " 缺法旨实现 zhi(me, n)");
+    }
+    if (gongN !== 12) err("贡物总条目应为 12，实为 " + gongN);
+    if (foeN !== 8) err("宿敌总条目应为 8，实为 " + foeN);
+    // 命令里的文案亦不得自我重复
+    for (const m of xc.matchAll(/"([^"\n]{10,})"/g)) if (/[\u4e00-\u9fff]/.test(m[1])) dupText(m[1], "xianghuo.cmd");
+    console.log("[10.7] 香火: 4 家 × (5 阶名 / 3 贡物 / 2 宿敌 / 1 法旨)，贡物 12 样不重、宿敌 8 位不重，出处与等级带逐一对上");
 }
 
 /* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */
