@@ -2464,6 +2464,251 @@ class FakeSocket {
         me.recount();
         me.hp = me.max_hp; me.mp = me.max_mp;
     }
+    /* ---------- 25. v1.5 壶天二期·嫁接（横向：砧木 / 接穗 / 双全 / 田录；不增等级、不增武学、不增副本） ---------- */
+    const H5 = WORLD.HUTIAN;
+    {
+        const h5Xj = () => { const o = me.find_obj_bypath("st/xuanjing"); return o ? o.count : 0; };
+        const h5Ws = () => { const o = me.find_obj_bypath("st/wudaoshi"); return o ? o.count : 0; };
+        const h5Seed = (id) => { const o = me.find_obj_bypath("seed/" + id); return o ? o.count : 0; };
+        const h5Warp = (i, mins) => me.set_temp("ht_p" + i + "_t", Date.now() - Math.round(mins * 60000));
+        const h5HasTitle = (name, type) => (me.titles || []).some(t => t.title === name && t.type === type);
+        const h5TodayIn = (arr) => arr.indexOf(H5.todayId()) >= 0 ? H5.DIQI : 0;
+        const h5Soil0 = H5.soil(me), h5Plots0 = H5.plots(me), h5Harv0 = H5.harv(me);
+        for (let i = 0; i < 6; i++) H5.clearPlot(me, i);
+        me.set_temp("ht_soil", 0); me.set_temp("ht_plots", 2);
+        me.remove_temp("ht_graft"); me.remove_temp("ht_twin");
+        me.add_obj("seed/zhuguo", 6); me.add_obj("seed/shiru", 1); me.add_obj("seed/qianji", 2); me.add_obj("seed/wangyou", 4);
+
+        /* —— 25.1 载入结构：熟时 = 主 + 穗×0.5（各按本地壤力折扣后取半），照料 = 主回＋穗回 —— */
+        check("v1.5 嫁接载入：GRAFT_TIME 0.5 / GRAFT_AT 0.25 / TWIN_XJ 2 / TWIN_TITLE_AT 5；薄壤朱果25＋忘忧草4→27 分；松壤朱果24＋牵机藤38→43 分；灵壤朱果22＋石乳芝48→46 分；宝壤玉髓稻9＋问心莲114→66 分；照料回数 1＋0=1 / 1＋1=2 / 1＋2=3 / 0＋3=3",
+            H5.GRAFT_TIME === 0.5 && H5.GRAFT_AT === 0.25 && H5.TWIN_XJ === 2 && H5.TWIN_TITLE_AT === 5 &&
+            H5.growMinsG(H5.byId("zhuguo"), 0, H5.byId("wangyou")) === 27 &&
+            H5.growMinsG(H5.byId("zhuguo"), 1, H5.byId("qianji")) === 43 &&
+            H5.growMinsG(H5.byId("zhuguo"), 2, H5.byId("shiru")) === 46 &&
+            H5.growMinsG(H5.byId("yusui"), 4, H5.byId("wenxin")) === 66 &&
+            H5.growMinsG(H5.byId("zhuguo"), 0, null) === 25 &&
+            H5.careTotal(H5.byId("zhuguo"), H5.byId("wangyou")) === 1 &&
+            H5.careTotal(H5.byId("zhuguo"), H5.byId("qianji")) === 2 &&
+            H5.careTotal(H5.byId("zhuguo"), H5.byId("shiru")) === 3 &&
+            H5.careTotal(H5.byId("yusui"), H5.byId("wenxin")) === 3 &&
+            H5.careStep(H5.byId("zhuguo"), H5.byId("shiru"), 1).word === "疏果" &&
+            H5.careStep(H5.byId("zhuguo"), H5.byId("shiru"), 2).word === "拭石" &&
+            H5.careStep(H5.byId("zhuguo"), H5.byId("shiru"), 3).word === "覆苔" &&
+            H5.careStep(H5.byId("yusui"), H5.byId("wenxin"), 1).word === "换水" &&
+            H5.careStep(H5.byId("yusui"), H5.byId("wenxin"), 2).word === "洗心" &&
+            H5.careStep(H5.byId("yusui"), H5.byId("wenxin"), 3).word === "叩莲",
+            "27/43/46/66=" + H5.growMinsG(H5.byId("zhuguo"), 0, H5.byId("wangyou")) + "/" + H5.growMinsG(H5.byId("zhuguo"), 1, H5.byId("qianji")) + "/" + H5.growMinsG(H5.byId("zhuguo"), 2, H5.byId("shiru")) + "/" + H5.growMinsG(H5.byId("yusui"), 4, H5.byId("wenxin")));
+
+        /* —— 25.2 空地无可接；刚播下就接还嫩 —— */
+        await cmd("hutian zhong 1 九转朱果");
+        const h5Wy0 = h5Seed("wangyou");
+        const h5Empty = await cmd("hutian jia 2 石乳芝");
+        const h5Young = await cmd("hutian jia 1 忘忧草");
+        check("空地块嫁接被拒「没有砧木可接」；刚播下就接被拒「砧木还嫩」（九转朱果须播种后 6 分 15 秒＝熟时四分之一），忘忧草籽一粒不扣",
+            h5Empty.indexOf("没有砧木可接") >= 0 && h5Young.indexOf("砧木还嫩") >= 0 && h5Young.indexOf("6 分 15 秒") >= 0 && h5Seed("wangyou") === h5Wy0,
+            "empty=" + h5Empty.slice(0, 30) + " wyΔ=" + (h5Seed("wangyou") - h5Wy0));
+
+        /* —— 25.3 同一味 / 壤力不够 / 身上没这味籽 —— */
+        const h5Sr0 = h5Seed("shiru");
+        const h5Same = await cmd("hutian jia 1 九转朱果");
+        const h5SoilLow = await cmd("hutian jia 1 石乳芝");
+        const h5NoSeed = await cmd("hutian jia 1 玉髓稻");
+        check("接穗三门拒：同一味（九转朱果接九转朱果）／壤力不够（石乳芝须灵壤，此地薄壤）／身上没籽（玉髓稻），三样都不落进地里",
+            h5Same.indexOf("同一味接不成") >= 0 && h5SoilLow.indexOf("只肯在灵壤以上长") >= 0 && h5SoilLow.indexOf("须壤力 2") >= 0 &&
+            h5NoSeed.indexOf("你身上没有玉髓稻籽") >= 0 && me.query_temp("ht_p0_g", null) === null && h5Seed("shiru") === h5Sr0,
+            "g=" + me.query_temp("ht_p0_g", null));
+
+        /* —— 25.4 抽节后接活：九转朱果 ⊕ 忘忧草（薄壤） —— */
+        h5Warp(0, 6.4);
+        const h5Jia1 = await cmd("hutian jia 1 忘忧草");
+        const st51 = H5.stateOf(me, 0);
+        check("抽节后嫁接成功（hutian jia 1 忘忧草）：耗 1 粒忘忧草籽，ht_p0_g = \"wangyou\"（字符串），熟时 27 分（25＋4 的一半）、照料 1 回（砧木 1 ＋ 接穗 0）；输出写明接活与两份账",
+            me.query_temp("ht_p0_g", null) === "wangyou" && h5Seed("wangyou") === h5Wy0 - 1 &&
+            st51.growMs === 27 * 60000 && st51.care === 1 && st51.g && st51.g.id === "wangyou" &&
+            h5Jia1.indexOf("接活了") >= 0 && h5Jia1.indexOf("27 分") >= 0 && h5Jia1.indexOf("1 回（砧木 1 回 ＋ 接穗 0 回）") >= 0,
+            "grow=" + (st51 && st51.growMs / 60000) + " care=" + (st51 && st51.care));
+        const h5Twice = await cmd("hutian jia 1 牵机藤");
+        check("一株只接一穗：已接过再想接（牵机藤）被拒「一株只接一穗」，籽不动、接穗不变",
+            h5Twice.indexOf("一株只接一穗") >= 0 && me.query_temp("ht_p0_g", null) === "wangyou" && h5Seed("qianji") === 2, h5Twice.slice(0, 46));
+
+        /* —— 25.5 面板显示嫁接株 —— */
+        const h5Panel = await cmd("hutian");
+        check("hutian 面板把嫁接株写成「九转朱果 ⊕ 忘忧草 · 生长中 …（照料 0/1）」，另有「嫁接」「双全」「田录」三行与 jia 用法",
+            h5Panel.indexOf("九转朱果 ⊕ 忘忧草") >= 0 && h5Panel.indexOf("（照料 0/1）") >= 0 &&
+            h5Panel.indexOf("嫁接：") >= 0 && h5Panel.indexOf("双全：") >= 0 && h5Panel.indexOf("嫁接收成 0 次 · 双全 0 次") >= 0 &&
+            h5Panel.indexOf("jia <地块> <接穗> 嫁接") >= 0,
+            (h5Panel.match(/第 1 块〕[^\n]{0,40}[^\n]*/) || [""])[0].slice(0, 90));
+
+        /* —— 25.6 照料门槛按嫁接后的总熟时与总回数摊：27 分 × 1/2 = 13 分 30 秒 —— */
+        h5Warp(0, 6.6);
+        const h5CareEarly = await cmd("hutian shui 1");
+        check("刚接活时照料被拒：第 1 回照料要在播种后 13 分 30 秒（27 分 ÷ 2）才做得",
+            h5CareEarly.indexOf("13 分 30 秒") >= 0, h5CareEarly.slice(0, 80));
+        h5Warp(0, 13.7);
+        const h5Care1 = await cmd("hutian shui 1");
+        const h5CareFull = await cmd("hutian shui 1");
+        check("13 分 42 秒：第 1 回照料走砧木的手艺——「砧木九转朱果『疏果』」（照料 1/1）；再 shui 被拒「已经照料足了（1/1）」",
+            h5Care1.indexOf("砧木九转朱果「疏果」") >= 0 && h5Care1.indexOf("（照料 1/1）") >= 0 && me.query_temp("ht_p0_c", 0) === 1 &&
+            h5CareFull.indexOf("已经照料足了（1/1）") >= 0, h5Care1.slice(0, 70));
+
+        /* —— 25.7 熟透收成：两味并收 + 双全 + 接木手 —— */
+        h5Warp(0, 27.2);
+        const h5Xj0 = h5Xj(), h5Ws0 = h5Ws();
+        const h5Dq1 = h5TodayIn(["zhuguo", "wangyou"]);
+        const h5Cut1 = await cmd("hutian shou 1");
+        check("收嫁接株（双全）：玄晶 ×" + (11 + h5Dq1) + "（朱果 8 ＋ 忘忧草 1 ＋ 双全 2 ＋ 地气 " + h5Dq1 + "）；田录 ht_graft 0→1、ht_twin 0→1，赐号「接木手」，地清空、接穗位一并清掉",
+            h5Xj() - h5Xj0 === 11 + h5Dq1 && h5Ws() - h5Ws0 === 0 &&
+            H5.graftCnt(me) === 1 && H5.twinCnt(me) === 1 && h5HasTitle("接木手", "hutian_graft") &&
+            me.query_temp("ht_p0_s", null) === null && me.query_temp("ht_p0_g", null) === null &&
+            h5Cut1.indexOf("嫁接株（砧木九转朱果 ⊕ 接穗忘忧草）") >= 0 && h5Cut1.indexOf("双全：两套照料都做足了，另得玄晶 ×2") >= 0 &&
+            h5Cut1.indexOf("并蒂同收") >= 0 && h5Cut1.indexOf("接木手") >= 0,
+            "xjΔ=" + (h5Xj() - h5Xj0) + " dq=" + h5Dq1);
+
+        /* —— 25.8 照料一回没做：只有两味各自的底档，不算双全 —— */
+        await cmd("hutian zhong 1 九转朱果");
+        h5Warp(0, 6.5);
+        await cmd("hutian jia 1 忘忧草");
+        h5Warp(0, 27.3);
+        const h5Xj1 = h5Xj(), h5Ws1 = h5Ws();
+        const h5Dq2 = h5TodayIn(["zhuguo", "wangyou"]);
+        const h5Cut2 = await cmd("hutian shou 1");
+        check("照料 0/1 就收：朱果未疏只结 3 玄晶、忘忧草 1，无 +2，不双全（输出无「双全」）；玄晶共 +" + (4 + h5Dq2) + "，ht_twin 不涨、ht_graft 2",
+            h5Xj() - h5Xj1 === 4 + h5Dq2 && h5Ws() - h5Ws1 === 0 &&
+            H5.graftCnt(me) === 2 && H5.twinCnt(me) === 1 &&
+            h5Cut2.indexOf("嫁接株（砧木九转朱果 ⊕ 接穗忘忧草）") >= 0 && h5Cut2.indexOf("双全") < 0,
+            "xjΔ=" + (h5Xj() - h5Xj1));
+
+        /* —— 25.9 没接穗的地走旧路：玉髓稻单株 —— */
+        me.add_obj("seed/yusui", 1);
+        await cmd("hutian zhong 2 玉髓稻");
+        const st59 = H5.stateOf(me, 1);
+        h5Warp(1, 12.2);
+        const h5Xj2 = h5Xj();
+        const h5Dq3 = h5TodayIn(["yusui"]);
+        const h5Cut3 = await cmd("hutian shou 2");
+        check("单株旧路一字未改：玉髓稻（薄壤）熟时仍 12 分、不必照料（care 0、g null）；收得玄晶 ×" + (2 + h5Dq3) + " ＋ 修为 2%（输出无「嫁接株」三字）",
+            st59.growMs === 12 * 60000 && st59.care === 0 && st59.g === null &&
+            h5Xj() - h5Xj2 === 2 + h5Dq3 && h5Cut3.indexOf("嫁接株") < 0 && h5Cut3.indexOf("修为 ") >= 0,
+            "grow=" + (st59 && st59.growMs / 60000) + " xjΔ=" + (h5Xj() - h5Xj2));
+
+        /* —— 25.10 嫁接株枯了：照旧只收一把碎叶 —— */
+        me.add_obj("seed/zhuguo", 1);
+        await cmd("hutian zhong 1 九转朱果");
+        h5Warp(0, 6.5);
+        await cmd("hutian jia 1 忘忧草");
+        h5Warp(0, 27 + 240 + 3);
+        const h5Xj3 = h5Xj(), h5G3 = H5.graftCnt(me);
+        const h5Dead = await cmd("hutian shou 1");
+        check("嫁接株过了过熟宽限（朱果宽限 240 分）照旧枯死：只收一把碎叶，玄晶不涨、田录不计、地清空（接穗位一并清掉）",
+            h5Dead.indexOf("过了时辰") >= 0 && h5Xj() === h5Xj3 && H5.graftCnt(me) === h5G3 &&
+            me.query_temp("ht_p0_s", null) === null && me.query_temp("ht_p0_g", null) === null,
+            h5Dead.slice(0, 46));
+
+        /* —— 25.11 玉髓稻（0 回）⊕ 问心莲（宝品 · 3 回）在宝壤：三回全是接穗的手艺 —— */
+        me.set_temp("ht_soil", 4);
+        me.add_obj("seed/wenxin", 1); me.add_obj("seed/yusui", 1);
+        await cmd("hutian zhong 1 玉髓稻");
+        h5Warp(0, 2.5);
+        const h5Jia11 = await cmd("hutian jia 1 问心莲");
+        const st511 = H5.stateOf(me, 0);
+        check("宝壤上「玉髓稻 ⊕ 问心莲」：熟时 9 ＋ 114÷2 = 66 分、照料 3 回全是接穗的（玉髓稻 0 回）；hutian jia 1 问心莲接活",
+            h5Jia11.indexOf("接活了") >= 0 && h5Jia11.indexOf("1 时 6 分") >= 0 && st511.growMs === 66 * 60000 && st511.care === 3 && st511.g && st511.g.id === "wenxin",
+            "grow=" + (st511 && st511.growMs / 60000));
+        h5Warp(0, 16.6);
+        const h5C1 = await cmd("hutian shui 1");
+        h5Warp(0, 33.2);
+        const h5C2 = await cmd("hutian shui 1");
+        h5Warp(0, 50);
+        const h5C3 = await cmd("hutian shui 1");
+        check("第 1 / 2 / 3 回（16 分 30 秒 / 33 分 / 49 分 30 秒）全是接穗问心莲的手段：换水 → 洗心 → 叩莲（照料 1/3 → 2/3 → 3/3）",
+            h5C1.indexOf("接穗问心莲「换水」") >= 0 && h5C1.indexOf("（照料 1/3）") >= 0 &&
+            h5C2.indexOf("接穗问心莲「洗心」") >= 0 && h5C2.indexOf("（照料 2/3）") >= 0 &&
+            h5C3.indexOf("接穗问心莲「叩莲」") >= 0 && h5C3.indexOf("（照料 3/3）") >= 0,
+            h5C3.slice(0, 70));
+        h5Warp(0, 66.3);
+        const h5Xj4 = h5Xj(), h5Ws4 = h5Ws();
+        const h5Dq4 = h5TodayIn(["yusui", "wenxin"]);
+        const h5ExpNeed = Math.round(WORLD.BAL.expNeed(me.level || 0) * 0.02);
+        const h5Cut11 = await cmd("hutian shou 1");
+        check("收「玉髓稻 ⊕ 问心莲」：玄晶 ×" + (4 + h5Dq4) + "（稻 2 ＋ 双全 2 ＋ 地气 " + h5Dq4 + "）＋ 悟道石 ×2（问心莲 3 回）＋ 修为 " + h5ExpNeed,
+            h5Xj() - h5Xj4 === 4 + h5Dq4 && h5Ws() - h5Ws4 === 2 && h5Cut11.indexOf("修为 " + h5ExpNeed) >= 0 && h5Cut11.indexOf("双全") >= 0,
+            "xjΔ=" + (h5Xj() - h5Xj4) + " wsΔ=" + (h5Ws() - h5Ws4));
+
+        /* —— 25.12 牵机藤当接穗（松壤）：借邻照样生效 —— */
+        me.set_temp("ht_soil", 1);
+        me.add_obj("seed/yusui", 1);
+        await cmd("hutian zhong 1 九转朱果");
+        await cmd("hutian zhong 2 玉髓稻");
+        h5Warp(1, 12);
+        h5Warp(0, 6.4);
+        const h5Jia12 = await cmd("hutian jia 1 牵机藤");
+        const st512 = H5.stateOf(me, 0);
+        check("松壤上「九转朱果 ⊕ 牵机藤」：熟时 24 ＋ 38÷2 = 43 分、照料 2 回（疏果 → 引藤）；接活",
+            h5Jia12.indexOf("接活了") >= 0 && st512.growMs === 43 * 60000 && st512.care === 2 && st512.g && st512.g.id === "qianji",
+            "grow=" + (st512 && st512.growMs / 60000));
+        h5Warp(0, 14.5);
+        const h5D1 = await cmd("hutian shui 1");
+        h5Warp(0, 29);
+        const h5D2 = await cmd("hutian shui 1");
+        h5Warp(0, 43.3);
+        const st512b = H5.stateOf(me, 1);
+        const h5Xj5 = h5Xj(), h5Ws5 = h5Ws();
+        const h5Dq5 = h5TodayIn(["zhuguo", "qianji"]);
+        const h5Cut12 = await cmd("hutian shou 1");
+        check("第 1 回「砧木九转朱果『疏果』」、第 2 回「接穗牵机藤『引藤』」；收时邻地玉髓稻已熟待收 → 接穗牵机藤借邻 +6：玄晶 ×" + (26 + h5Dq5) + "（朱果 8 ＋ 牵机藤 10＋6 ＋ 双全 2 ＋ 地气 " + h5Dq5 + "），出借邻文案",
+            h5D1.indexOf("砧木九转朱果「疏果」") >= 0 && h5D2.indexOf("接穗牵机藤「引藤」") >= 0 &&
+            st512b && st512b.st === "ripe" && h5Xj() - h5Xj5 === 26 + h5Dq5 && h5Ws() - h5Ws5 === 0 &&
+            h5Cut12.indexOf("藤丝顺着风搭到邻株上") >= 0 && h5Cut12.indexOf("嫁接株（砧木九转朱果 ⊕ 接穗牵机藤）") >= 0,
+            "xjΔ=" + (h5Xj() - h5Xj5) + " nb=" + (st512b && st512b.st));
+        await cmd("hutian qing 2");
+
+        /* —— 25.13 双全满 5 度 → 并蒂翁 —— */
+        me.set_temp("ht_soil", 0);
+        me.set_temp("ht_twin", 4); me.set_temp("ht_graft", 4);
+        await cmd("hutian zhong 1 九转朱果");
+        h5Warp(0, 6.4);
+        const h5Jia13 = await cmd("hutian jia 1 忘忧草");
+        const st513 = H5.stateOf(me, 0);
+        check("忘忧草（0 回）当接穗「九转朱果 ⊕ 忘忧草」：熟时 25 ＋ 4÷2 = 27 分、照料仍 1 回（砧木的疏果）",
+            h5Jia13.indexOf("接活了") >= 0 && st513.growMs === 27 * 60000 && st513.care === 1, "grow=" + (st513 && st513.growMs / 60000));
+        h5Warp(0, 13.7);
+        const h5E1 = await cmd("hutian shui 1");
+        h5Warp(0, 27.2);
+        const h5Xj6 = h5Xj();
+        const h5Dq6 = h5TodayIn(["zhuguo", "wangyou"]);
+        const h5Cut13 = await cmd("hutian shou 1");
+        check("收「九转朱果 ⊕ 忘忧草」：玄晶 ×" + (11 + h5Dq6) + "（朱果 8 ＋ 忘忧草 1 ＋ 双全 2 ＋ 地气 " + h5Dq6 + "）；双全第 5 度 → 赐号「并蒂翁」，ht_twin 5、ht_graft 5",
+            h5E1.indexOf("砧木九转朱果「疏果」") >= 0 && h5Xj() - h5Xj6 === 11 + h5Dq6 &&
+            H5.twinCnt(me) === 5 && H5.graftCnt(me) === 5 && h5HasTitle("并蒂翁", "hutian_twin") && h5Cut13.indexOf("并蒂翁") >= 0,
+            "xjΔ=" + (h5Xj() - h5Xj6) + " twin=" + H5.twinCnt(me));
+
+        /* —— 25.14 面板田录计数 —— */
+        const h5Panel2 = await cmd("hutian");
+        check("终局面板田录：嫁接收成 5 次 · 双全 5 次",
+            h5Panel2.indexOf("嫁接收成 5 次 · 双全 5 次") >= 0,
+            (h5Panel2.match(/嫁接收成[^<]*/) || [""])[0]);
+
+        /* —— 25.15 被拒 / 缺参的嫁接手不带引擎的「什么？」 —— */
+        me.add_obj("seed/zhuguo", 1); me.add_obj("seed/yusui", 1);
+        await cmd("hutian zhong 1 九转朱果");
+        const h5Bad1 = await cmd("hutian jia");
+        const h5Bad2 = await cmd("hutian jia 1");
+        const h5Bad3 = await cmd("hutian jia 9 石乳芝");
+        const h5Bad4 = await cmd("hutian jia 1 龙肝凤髓");
+        const h5Bad5 = await cmd("hutian jie 1 玉髓稻");
+        const h5Noise = [h5Empty, h5Young, h5Same, h5SoilLow, h5NoSeed, h5Twice, h5CareEarly, h5Bad1, h5Bad2, h5Bad3, h5Bad4, h5Bad5];
+        check("被拒 / 缺参的嫁接手只回自家一句，不夹带引擎的「什么？」；别名 jie 照认（还嫩时走同一道门槛）",
+            h5Noise.every(t => t.indexOf("什么？") < 0) && h5Bad1.indexOf("用法：hutian jia") >= 0 && h5Bad2.indexOf("用法：hutian jia") >= 0 &&
+            h5Bad3.indexOf("你只有 2 块地") >= 0 && h5Bad4.indexOf("这味接穗") >= 0 && h5Bad5.indexOf("砧木还嫩") >= 0,
+            h5Noise.filter(t => t.indexOf("什么？") >= 0).length + "/" + h5Noise.length + " 带噪声");
+
+        /* —— 25.16 收尾：清地、复原壶天旧账 —— */
+        for (let i = 0; i < 6; i++) H5.clearPlot(me, i);
+        me.set_temp("ht_soil", h5Soil0); me.set_temp("ht_plots", h5Plots0);
+        me.set_temp("ht_harv", h5Harv0);
+        me.remove_temp("ht_graft"); me.remove_temp("ht_twin");
+        me.hp = me.max_hp; me.mp = me.max_mp;
+    }
     /* 收尾：出本、散桩 */
     if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
     try { me.end_fight(); } catch (e) { }
@@ -2474,7 +2719,7 @@ class FakeSocket {
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.4 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火、壶天灵田与骨铭词条）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.5 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火、壶天灵田与嫁接、骨铭词条）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;

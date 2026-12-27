@@ -13,10 +13,11 @@
  *   照料  hutian shui     每味灵植要照料 0..3 回，且要「应时」（第 k 回须在生长期 k/(care+1) 之后）
  *   收获  hutian shou     熟后至过熟宽限之内可收，过熟即老、只收得一把碎叶
  *   拔除  hutian qing     腾地（未熟 / 已熟 / 已枯皆可，不返种子）
+ *   嫁接  hutian jia      壶天二期：把另一味的芽片嵌进正在长的砧木，一株两味（熟时多担半份、照料做两套、收成并收）
  *
  * 存档口径：format_temp 只认数字 / 字符串 / {e,v}，所以地块状态全拆成扁平 temp：
  *   ht_plots / ht_soil / ht_harv
- *   ht_p{i}_s（种 id）· ht_p{i}_t（播种毫秒时间戳）· ht_p{i}_c（已照料次数）
+ *   ht_p{i}_s（种 id）· ht_p{i}_t（播种毫秒时间戳）· ht_p{i}_c（已照料次数）· ht_p{i}_g（接穗种 id，v1.5）
  */
 (function () {
     const H = WORLD.HUTIAN = {};
@@ -27,6 +28,16 @@
     H.SOIL_TIME = 6;        // 每级壤力熟时 −6%
     H.TITLE = "壶中主人";    // 壤力满阶（仙壤）所赐
     H.TITLE_TYPE = "hutian";
+
+    /* v1.5 嫁接（稼接）：只在嫁接株上生效，单株旧路径一字不动 */
+    H.GRAFT_TIME = 0.5;      // 嫁接株熟时 = 主株熟时 + 接穗熟时 × 0.5
+    H.GRAFT_AT = 0.25;       // 砧木抽节：主株熟时过了 1/4 才接得活
+    H.TWIN_XJ = 2;           // 双全（主穗两套照料都做足）：另给玄晶 ×2
+    H.TWIN_TITLE_AT = 5;     // 双全满 5 次赐「并蒂翁」
+    H.TITLE_GRAFT = "接木手"; // 头一回收到嫁接株
+    H.TITLE_GRAFT_TYPE = "hutian_graft";
+    H.TITLE_TWIN = "并蒂翁";
+    H.TITLE_TWIN_TYPE = "hutian_twin";
 
     /* 壤力 0..5 */
     H.SOIL_NAMES = ["薄壤", "松壤", "灵壤", "宝壤", "玉壤", "仙壤"];
@@ -213,6 +224,41 @@
     /* 第 k 回照料（k 从 1 起）最早可在播种后多久做 */
     H.careAt = function (seed, soil, k) { return H.growMs(seed, soil) * k / (seed.care + 1); };
 
+    /* ---- v1.5 嫁接换算（sub 为接穗，传 null 即旧版单株） ---- */
+    /* 接穗：ht_p{i}_g；认得的、且与主株不同味才作数 */
+    H.graftAt = function (me, i) {
+        var gid = me.query_temp("ht_p" + i + "_g", null);
+        if (!gid) return null;
+        var sub = H.byId(gid);
+        if (!sub) return null;
+        var m = H.plotAt(me, i);
+        if (!m || m.seed.id === sub.id) return null;
+        return sub;
+    };
+    /* 熟时：主株熟时 + 接穗熟时 × GRAFT_TIME（无接穗即主株熟时） */
+    H.growMsG = function (seed, soil, sub) {
+        var base = H.growMs(seed, soil);
+        if (!sub) return base;
+        return base + Math.round(H.growMs(sub, soil) * H.GRAFT_TIME);
+    };
+    H.growMinsG = function (seed, soil, sub) { return Math.round(H.growMsG(seed, soil, sub) / 60000); };
+    /* 照料总回数：主回 + 穗回 */
+    H.careTotal = function (seed, sub) { return seed.care + (sub ? sub.care : 0); };
+    /* 第 k 回照料的应时门槛（按嫁接后的总熟时与总回数摊） */
+    H.careAtG = function (seed, soil, sub, k) { return H.growMsG(seed, soil, sub) * k / (H.careTotal(seed, sub) + 1); };
+    /* 第 k 回照料的手段名与文案：主株的在前，接穗的在后 */
+    H.careStep = function (seed, sub, k) {
+        if (k <= seed.care) return { word: seed.careWords[k - 1] || "照料", line: seed.careLines[k - 1] || "" };
+        if (sub) {
+            var j = k - seed.care - 1;
+            return { word: sub.careWords[j] || "照料", line: sub.careLines[j] || "" };
+        }
+        return { word: "照料", line: "" };
+    };
+    /* 田录两个计数 */
+    H.graftCnt = function (me) { return Math.floor(Number(me.query_temp("ht_graft", 0)) || 0); };
+    H.twinCnt = function (me) { return Math.floor(Number(me.query_temp("ht_twin", 0)) || 0); };
+
     /* 今日地气所钟的一味：按东八区自然日 7 味轮值 */
     H.todayId = function () {
         var day = Math.floor((Date.now() + 8 * 3600 * 1000) / 86400000);
@@ -251,12 +297,14 @@
         var p = H.plotAt(me, i);
         if (!p) return null;
         var soil = H.soil(me);
-        var gms = H.growMs(p.seed, soil);
+        var sub = H.graftAt(me, i);
+        var gms = H.growMsG(p.seed, soil, sub);
         var ripeAt = p.t + gms;
         var endAt = ripeAt + p.seed.keep * 60000;
         var st = now < ripeAt ? "grow" : (now <= endAt ? "ripe" : "withered");
         return {
-            i: i, seed: p.seed, t: p.t, c: p.c, soil: soil,
+            i: i, seed: p.seed, t: p.t, c: p.c, soil: soil, g: sub,
+            care: H.careTotal(p.seed, sub),
             growMs: gms, ripeAt: ripeAt, endAt: endAt, st: st,
             left: Math.max(0, ripeAt - now), over: Math.max(0, now - ripeAt), grace: Math.max(0, endAt - now)
         };
@@ -266,6 +314,7 @@
         me.remove_temp("ht_p" + i + "_s");
         me.remove_temp("ht_p" + i + "_t");
         me.remove_temp("ht_p" + i + "_c");
+        me.remove_temp("ht_p" + i + "_g");
     };
 
     function cnt(me, path) {
@@ -401,6 +450,7 @@
         me.set_temp("ht_p" + i + "_s", seed.id);
         me.set_temp("ht_p" + i + "_t", Date.now());
         me.remove_temp("ht_p" + i + "_c");
+        me.remove_temp("ht_p" + i + "_g");
         var mins = H.growMins(seed, soil);
         me.notify("<hig>你把" + seed.name + "籽按进第 " + (i + 1) + " 块地。" + (soil ? "壤气一涌，土面浮起一层细润的光，" : "") + "约 " + mins + " 分钟后可收" + (seed.care ? "；生长期内还要照料 " + seed.care + " 回（hutian shui " + (i + 1) + "）" : "") + "。</hig>");
         return true;
@@ -422,23 +472,24 @@
             return false;
         }
         var seed = st.seed;
-        if (!seed.care) {
-            me.notify("<hik>" + seed.name + "不用人操心，让它自己长就是了。</hik>");
+        var nm = st.g ? (seed.name + " ⊕ " + st.g.name) : seed.name;
+        if (!st.care) {
+            me.notify("<hik>" + nm + "不用人操心，让它自己长就是了。</hik>");
             return false;
         }
         if (st.st === "ripe") {
-            me.notify("<hik>" + seed.name + "已经熟了，照料不进去了——hutian shou " + (i + 1) + " 收了吧。</hik>");
+            me.notify("<hik>" + nm + "已经熟了，照料不进去了——hutian shou " + (i + 1) + " 收了吧。</hik>");
             return false;
         }
         if (st.st === "withered") {
-            me.notify("<hik>" + seed.name + "已经老了，浇水也救不回来——hutian qing " + (i + 1) + " 拔了吧。</hik>");
+            me.notify("<hik>" + nm + "已经老了，浇水也救不回来——hutian qing " + (i + 1) + " 拔了吧。</hik>");
             return false;
         }
-        if (st.c >= seed.care) {
-            me.notify("<hik>" + seed.name + "已经照料足了（" + st.c + "/" + seed.care + "），余下的只等时辰。</hik>");
+        if (st.c >= st.care) {
+            me.notify("<hik>" + nm + "已经照料足了（" + st.c + "/" + st.care + "），余下的只等时辰。</hik>");
             return false;
         }
-        var needAt = H.careAt(seed, st.soil, st.c + 1);
+        var needAt = H.careAtG(seed, st.soil, st.g, st.c + 1);
         var elapsed = now - st.t;
         if (elapsed < needAt) {
             me.notify("<hik>还不到时候：第 " + (st.c + 1) + " 回照料要在播种后 " + H.fmtSpan(needAt) + " 才做得（还差 " + H.fmtSpan(needAt - elapsed) + "）。</hik>");
@@ -446,9 +497,76 @@
         }
         var c2 = st.c + 1;
         me.set_temp("ht_p" + i + "_c", c2);
-        var word = seed.careWords[c2 - 1] || "照料";
-        var line = seed.careLines[c2 - 1] || "";
-        me.notify("<hig>你为" + seed.name + "「" + word + "」：" + line + "（照料 " + c2 + "/" + seed.care + "）</hig>");
+        var step = H.careStep(seed, st.g, c2);
+        if (st.g && c2 > seed.care) {
+            me.notify("<hig>你为嫁接株（" + nm + "）的接穗" + st.g.name + "「" + step.word + "」：" + step.line + "（照料 " + c2 + "/" + st.care + "）</hig>");
+        } else if (st.g) {
+            me.notify("<hig>你为嫁接株（" + nm + "）的砧木" + seed.name + "「" + step.word + "」：" + step.line + "（照料 " + c2 + "/" + st.care + "）</hig>");
+        } else {
+            me.notify("<hig>你为" + seed.name + "「" + step.word + "」：" + step.line + "（照料 " + c2 + "/" + st.care + "）</hig>");
+        }
+        return true;
+    };
+
+    /* 嫁接（v1.5）：把另一味的芽片嵌进正在长的砧木
+       门槛：生长中 · 本季未接 · 另一味 · 接穗须壤力 · 身上有 1 粒接穗籽 · 主株熟时过了 1/4（砧木抽节） */
+    H.jia = function (me, plotNo, key) {
+        if (!H.gate(me)) return false;
+        var i = Math.floor(Number(plotNo)) - 1;
+        var plots = H.plots(me);
+        if (!(i >= 0 && i < plots)) {
+            me.notify("<hik>你只有 " + plots + " 块地（第 1 .. " + plots + " 块）。</hik>");
+            return false;
+        }
+        var now = Date.now();
+        var st = H.stateOf(me, i, now);
+        if (!st) {
+            me.notify("<hik>第 " + (i + 1) + " 块地空着，没有砧木可接。</hik>");
+            return false;
+        }
+        var seed = st.seed;
+        if (st.st === "ripe") {
+            me.notify("<hik>第 " + (i + 1) + " 块地的" + seed.name + "已经熟了，接不进去了——hutian shou " + (i + 1) + " 收了吧。</hik>");
+            return false;
+        }
+        if (st.st === "withered") {
+            me.notify("<hik>第 " + (i + 1) + " 块地的" + seed.name + "已经老了，接不活了——hutian qing " + (i + 1) + " 拔了吧。</hik>");
+            return false;
+        }
+        if (st.g) {
+            me.notify("<hik>第 " + (i + 1) + " 块地这株已经嫁接过一回了（接穗" + st.g.name + "）——一株只接一穗。</hik>");
+            return false;
+        }
+        var sub = H.find(key);
+        if (!sub) {
+            me.notify("<hik>没有「" + String(key || "").trim() + "」这味接穗——hutian 看看七味灵植。</hik>");
+            return false;
+        }
+        if (sub.id === seed.id) {
+            me.notify("<hik>同一味接不成——嫁接要的是两样的根底，" + seed.name + "接不了" + sub.name + "。</hik>");
+            return false;
+        }
+        var soil = H.soil(me);
+        if (soil < sub.soil) {
+            me.notify("<hik>接穗" + sub.name + "只肯在" + H.SOIL_NAMES[sub.soil] + "以上长（须壤力 " + sub.soil + "）；你这片地还是「" + H.SOIL_NAMES[soil] + "」。</hik>");
+            return false;
+        }
+        if (cnt(me, "seed/" + sub.id) < 1) {
+            me.notify("<hik>你身上没有" + sub.name + "籽——hutian mai " + sub.name + " 买了再来接。</hik>");
+            return false;
+        }
+        var needAt = Math.round(H.growMs(seed, soil) * H.GRAFT_AT);
+        var elapsed = now - st.t;
+        if (elapsed < needAt) {
+            me.notify("<hik>砧木还嫩：" + seed.name + "的熟时过了四分之一（播种后 " + H.fmtSpan(needAt) + "）才接得活，还差 " + H.fmtSpan(needAt - elapsed) + "。</hik>");
+            return false;
+        }
+        take(me, "seed/" + sub.id, 1);
+        me.set_temp("ht_p" + i + "_g", sub.id);
+        var gms = H.growMsG(seed, soil, sub);
+        var tot = H.careTotal(seed, sub);
+        me.notify("<hig>你剖开" + seed.name + "的根皮，把" + sub.name + "的芽片嵌进去，拿草茎缠紧。两根的气一交，叶尖抖了一下——接活了。</hig>");
+        me.notify("<wht>此后这一株的熟时要到 " + H.fmtSpan(gms) + "（原 " + H.growMins(seed, soil) + " 分 ＋ 接穗 " + H.growMins(sub, soil) + " 分的一半），照料共 " + tot + " 回（砧木 " + seed.care + " 回 ＋ 接穗 " + sub.care + " 回）。收成时两味并收——砧木的按砧木的照料算，接穗的按接穗自己的照料算。</wht>");
         return true;
     };
 
@@ -477,28 +595,79 @@
             me.notify("<hik>第 " + (i + 1) + " 块地的" + seed.name + "过了时辰，枯在地里了，只收得一把碎叶。地倒是腾出来了。</hik>");
             return true;
         }
-        /* 熟透待收 */
-        var ctx = { neighborRipe: false, soil: st.soil, i: i };
-        if (seed.id === "qianji") {
-            for (var k = 0; k < 2; k++) {
-                var j = k === 0 ? i - 1 : i + 1;
-                if (j < 0 || j >= plots) continue;
-                var ns = H.stateOf(me, j, now);
-                if (ns && ns.st === "ripe") { ctx.neighborRipe = true; break; }
+        /* 熟透待收：无接穗者走 v1.3 单株原路，一字不动 */
+        var sub = st.g;
+        if (!sub) {
+            var ctx = { neighborRipe: false, soil: st.soil, i: i };
+            if (seed.id === "qianji") {
+                for (var k = 0; k < 2; k++) {
+                    var j = k === 0 ? i - 1 : i + 1;
+                    if (j < 0 || j >= plots) continue;
+                    var ns = H.stateOf(me, j, now);
+                    if (ns && ns.st === "ripe") { ctx.neighborRipe = true; break; }
+                }
+            }
+            var out = seed.yield(me, st.c, ctx) || {};
+            var diqi = 0;
+            if (H.todayId() === seed.id) { diqi = H.DIQI; out.xj = (out.xj || 0) + diqi; }
+            var parts = [];
+            if (out.xj) { me.add_obj("st/xuanjing", out.xj); parts.push("玄晶 ×" + out.xj); }
+            if (out.ws) { me.add_obj("st/wudaoshi", out.ws); parts.push("悟道石 ×" + out.ws); }
+            if (out.yj) { me.add_obj("st/yuanjing", out.yj); parts.push("元晶 ×" + out.yj); }
+            if (out.exp) { me.add_exp(out.exp, 0); parts.push("修为 " + out.exp); }
+            H.clearPlot(me, i);
+            me.set_temp("ht_harv", H.harv(me) + 1);
+            me.notify("<hig>你收了第 " + (i + 1) + " 块地的" + seed.name + "：" + (parts.length ? parts.join("、") : "空空如也") + "。" + (diqi ? "（今日地气所钟，另得玄晶 ×" + diqi + "）" : "") + "</hig>");
+            if (out.line) me.notify("<wht>" + out.line + "</wht>");
+            return true;
+        }
+        /* —— 嫁接株（v1.5）：主穗并收 —— */
+        var cMain = Math.min(st.c, seed.care);
+        var cSub = Math.max(0, st.c - seed.care);
+        if (cSub > sub.care) cSub = sub.care;
+        var gctx = { neighborRipe: false, soil: st.soil, i: i };
+        if (seed.id === "qianji" || sub.id === "qianji") {
+            for (var gk = 0; gk < 2; gk++) {
+                var gj = gk === 0 ? i - 1 : i + 1;
+                if (gj < 0 || gj >= plots) continue;
+                var gns = H.stateOf(me, gj, now);
+                if (gns && gns.st === "ripe") { gctx.neighborRipe = true; break; }
             }
         }
-        var out = seed.yield(me, st.c, ctx) || {};
-        var diqi = 0;
-        if (H.todayId() === seed.id) { diqi = H.DIQI; out.xj = (out.xj || 0) + diqi; }
-        var parts = [];
-        if (out.xj) { me.add_obj("st/xuanjing", out.xj); parts.push("玄晶 ×" + out.xj); }
-        if (out.ws) { me.add_obj("st/wudaoshi", out.ws); parts.push("悟道石 ×" + out.ws); }
-        if (out.yj) { me.add_obj("st/yuanjing", out.yj); parts.push("元晶 ×" + out.yj); }
-        if (out.exp) { me.add_exp(out.exp, 0); parts.push("修为 " + out.exp); }
+        var o1 = seed.yield(me, cMain, gctx) || {};
+        var o2 = sub.yield(me, cSub, gctx) || {};
+        var gxj = (o1.xj || 0) + (o2.xj || 0);
+        var gws = (o1.ws || 0) + (o2.ws || 0);
+        var gyj = (o1.yj || 0) + (o2.yj || 0);
+        var gexp = (o1.exp || 0) + (o2.exp || 0);
+        var twin = st.c >= st.care;
+        if (twin) gxj += H.TWIN_XJ;
+        var gdiqi = 0;
+        if (H.todayId() === seed.id || H.todayId() === sub.id) { gdiqi = H.DIQI; gxj += gdiqi; }
+        var gparts = [];
+        if (gxj) { me.add_obj("st/xuanjing", gxj); gparts.push("玄晶 ×" + gxj); }
+        if (gws) { me.add_obj("st/wudaoshi", gws); gparts.push("悟道石 ×" + gws); }
+        if (gyj) { me.add_obj("st/yuanjing", gyj); gparts.push("元晶 ×" + gyj); }
+        if (gexp) { me.add_exp(gexp, 0); gparts.push("修为 " + gexp); }
         H.clearPlot(me, i);
         me.set_temp("ht_harv", H.harv(me) + 1);
-        me.notify("<hig>你收了第 " + (i + 1) + " 块地的" + seed.name + "：" + (parts.length ? parts.join("、") : "空空如也") + "。" + (diqi ? "（今日地气所钟，另得玄晶 ×" + diqi + "）" : "") + "</hig>");
-        if (out.line) me.notify("<wht>" + out.line + "</wht>");
+        me.set_temp("ht_graft", H.graftCnt(me) + 1);
+        me.notify("<hig>你收了第 " + (i + 1) + " 块地的嫁接株（砧木" + seed.name + " ⊕ 接穗" + sub.name + "）：" + (gparts.length ? gparts.join("、") : "空空如也") + "。"
+            + (twin ? "（双全：两套照料都做足了，另得玄晶 ×" + H.TWIN_XJ + "）" : "") + (gdiqi ? "（今日地气所钟，另得玄晶 ×" + gdiqi + "）" : "") + "</hig>");
+        if (o1.line) me.notify("<wht>" + o1.line + "</wht>");
+        if (o2.line) me.notify("<wht>" + o2.line + "</wht>");
+        if (twin) {
+            me.set_temp("ht_twin", H.twinCnt(me) + 1);
+            me.notify("<hiy>并蒂同收：一根根上开出两样的花，两套工夫都做到了家——田录上添一笔「双全」。</hiy>");
+        }
+        if (H.graftCnt(me) === 1) {
+            me.add_title(H.TITLE_GRAFT, H.TITLE_GRAFT_TYPE);
+            me.notify("<hiy>田录上添了头一笔：收成嫁接株。壶天赐号「" + H.TITLE_GRAFT + "」。</hiy>");
+        }
+        if (twin && H.twinCnt(me) === H.TWIN_TITLE_AT) {
+            me.add_title(H.TITLE_TWIN, H.TITLE_TWIN_TYPE);
+            me.notify("<hiy>双全已满 " + H.TWIN_TITLE_AT + " 度：肯把两套照料回回做足的，方当得起壶天一句「" + H.TITLE_TWIN + "」。</hiy>");
+        }
         return true;
     };
 

@@ -545,7 +545,7 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzh
         err("开垦价码表不符: " + JSON.stringify(pc));
     if (hm.indexOf("query_prop") >= 0 || hm.indexOf("COMBAT") >= 0) err("壶天不得碰战斗 / 属性乘区（只把时间换成地里长出来的东西）");
     if (/set_temp\([^)]*,\s*\{/.test(hm)) err("壶天 set_temp 存了对象——format_temp 存不下，须扁平数值 / 字符串");
-    if (/return H\.(kai|pei|buy|plant|care|harvest|clear)\(/.test(hc)) err("hutian 指令 enter 不得直接返回 H.* 的布尔值（引擎会把 false 当「没这个指令」再吐一句什么？）");
+    if (/return H\.(kai|pei|buy|plant|care|harvest|clear|jia)\(/.test(hc)) err("hutian 指令 enter 不得直接返回 H.* 的布尔值（引擎会把 false 当「没这个指令」再吐一句什么？）");
     if (!/this\.command\s*=\s*"hutian"/.test(hc)) err("指令名不符: extend/hutian.js");
     if (!/this\.allow_fight\s*=\s*false/.test(hc)) err("hutian 指令须 allow_fight = false（农活不在战阵里干）");
     if (hi.indexOf("WORLD.HUTIAN") < 0) err("info.js 未接壶天一行");
@@ -623,6 +623,62 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzh
         seenC.add(m[1]);
     }
     console.log("[10.8] 壶天: 7 味灵植 × (来历 / 性情 / 照料手段 / 收成档) + 7 片种子物件，壤力 0..4 每档俱有可种，照料合计 " + careTotal + " 回");
+}
+
+/* ---------- 10.8b 壶天·嫁接（v1.5）：砧木 ↔ 接穗 ↔ 双全 ↔ 田录 四向一致 ---------- */
+{
+    const hm = read(W("world/extends/hutian.js"));
+    const hc = read(W("world/cmd/extend/hutian.js"));
+    const grab = (src, name) => {
+        const i = src.indexOf(name);
+        return i < 0 ? "" : src.slice(i, i + 3600);
+    };
+    const need = [
+        [/H\.GRAFT_TIME\s*=\s*0\.5/, "嫁接耗时应为 0.5"],
+        [/H\.GRAFT_AT\s*=\s*0\.25/, "砧木抽节门槛应为 0.25"],
+        [/H\.TWIN_XJ\s*=\s*2/, "双全彩头应为玄晶 2"],
+        [/H\.TWIN_TITLE_AT\s*=\s*5/, "并蒂翁门槛应为 5 次"],
+        [/H\.TITLE_GRAFT\s*=\s*"接木手"/, "接木手称号名不符"],
+        [/H\.TITLE_GRAFT_TYPE\s*=\s*"hutian_graft"/, "接木手称号类型不符"],
+        [/H\.TITLE_TWIN\s*=\s*"并蒂翁"/, "并蒂翁称号名不符"],
+        [/H\.TITLE_TWIN_TYPE\s*=\s*"hutian_twin"/, "并蒂翁称号类型不符"],
+        [/H\.graftAt\s*=\s*function/, "缺 H.graftAt"],
+        [/H\.growMsG\s*=\s*function/, "缺 H.growMsG"],
+        [/H\.growMinsG\s*=\s*function/, "缺 H.growMinsG"],
+        [/H\.careTotal\s*=\s*function/, "缺 H.careTotal"],
+        [/H\.careAtG\s*=\s*function/, "缺 H.careAtG"],
+        [/H\.careStep\s*=\s*function/, "缺 H.careStep"],
+        [/H\.graftCnt\s*=\s*function/, "缺 H.graftCnt"],
+        [/H\.twinCnt\s*=\s*function/, "缺 H.twinCnt"],
+        [/H\.jia\s*=\s*function/, "缺 H.jia"],
+    ];
+    for (const [re, msg] of need) if (!re.test(hm)) err("壶天嫁接: " + msg);
+    if (!/g: sub,\s*\n\s*care: H\.careTotal\(p\.seed, sub\)/.test(hm)) err("stateOf 未回 g / care 两字段");
+    if (!/H\.growMsG\(p\.seed, soil, sub\)/.test(hm)) err("stateOf 熟时未走 growMsG");
+    const cp = grab(hm, "H.clearPlot = function");
+    if (cp.indexOf('_g"') < 0) err("clearPlot 未清 ht_p{i}_g（拔除 / 枯收 / 收成后接穗会残留）");
+    const pl = grab(hm, "H.plant = function");
+    if (pl.indexOf('_g"') < 0) err("plant 未清 ht_p{i}_g（重播应清掉上一季的接穗位）");
+    // 接穗位只落种 id 字符串（format_temp 存得下）
+    if (!/set_temp\("ht_p" \+ i \+ "_g",\s*sub\.id\)/.test(hm)) err("接穗位应只写 sub.id 字符串");
+    // 嫁接手艺不发骰子（不掷随机、不设成功率）
+    const jb = grab(hm, "H.jia = function");
+    if (/Math\.random|random\(/.test(jb)) err("嫁接是门槛手艺活，不得掷随机");
+    if (jb.indexOf("Math.round(H.growMs(seed, soil) * H.GRAFT_AT)") < 0) err("嫁接未按 GRAFT_AT 校验砧木抽节");
+    if (jb.indexOf("sub.id === seed.id") < 0) err("嫁接未拦同一味");
+    if (jb.indexOf("一株只接一穗") < 0) err("嫁接未拦二接");
+    // 单株旧路不动：熟时与照料在无接穗时退化成旧值
+    if (!/if \(!sub\) return base;/.test(hm)) err("growMsG 无接穗时应原样返回主株熟时");
+    if (!/H\.careTotal = function \(seed, sub\) \{ return seed\.care \+ \(sub \? sub\.care : 0\); \}/.test(hm)) err("careTotal 无接穗时应等于主株回数");
+    // 嫁接文案（手写，且不得与壶天旧文案重样）
+    for (const t of ["砧木还嫩", "接活了", "并蒂同收", "双全", "一株只接一穗", "同一味接不成"]) {
+        if (hm.indexOf(t) < 0 && hc.indexOf(t) < 0) err("壶天嫁接缺文案: " + t);
+    }
+    // 指令：接 / 嫁接 别名齐，怪子令提示里带 jia
+    if (!/op === "jia" \|\| op === "jie" \|\| op === "接" \|\| op === "嫁" \|\| op === "嫁接"/.test(hc)) err("hutian 指令缺 jia 子令（及 jie / 接 / 嫁 / 嫁接 别名）");
+    if (hc.indexOf("jia 嫁接") < 0) err("hutian 子令提示里没有 jia 嫁接");
+    if (hc.indexOf("H.graftCnt(me)") < 0 || hc.indexOf("H.twinCnt(me)") < 0) err("hutian 面板未显示田录计数");
+    console.log("[10.8b] 壶天·嫁接: 砧木抽节 1/4 · 熟时 = 主 + 穗×0.5 · 照料 = 主回 + 穗回（两套手段各用各的文案）· 双全 +" + 2 + " 玄晶 · 田录两计 · 称号 接木手 / 并蒂翁；无接穗时熟时与照料退化回 v1.3 原值");
 }
 
 /* 骨铭要用的属性键，须在 os/ 或 world/ 里真有 query_prop('key') 的消费者（死键会静默无效） */

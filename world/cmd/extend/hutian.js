@@ -7,7 +7,8 @@
      hutian zhong <地块> <灵种>     播种
      hutian shui <地块>             照料（要应时：第 k 回在生长期 k/(care+1) 之后）
      hutian shou <地块>             收获（熟后至过熟宽限之内）
-     hutian qing <地块>             拔除（腾地，不返种子） */
+     hutian qing <地块>             拔除（腾地，不返种子）
+     hutian jia <地块> <接穗>       嫁接（v1.5）：把另一味芽片嵌进正在长的砧木，一株两味、主穗并收 */
 this.inherits(COMMAND);
 this.command = "hutian";
 this.allow_state = true;
@@ -45,27 +46,36 @@ this.enter = function (me, arg) {
         if (!parts[1]) { me.notify("<hik>拔哪一块？例：hutian qing 1。</hik>"); return; }
         H.clear(me, parts[1]); return;
     }
-    me.notify("<hik>壶天不识「" + op + "」。可用的子令：kai 开垦 · pei 培土 · mai 买种 · zhong 播种 · shui 照料 · shou 收获 · qing 拔除。</hik>");
+    if (op === "jia" || op === "jie" || op === "接" || op === "嫁" || op === "嫁接") {
+        if (!parts[1] || !parts[2]) { me.notify("<hik>用法：hutian jia <地块> <接穗>，例：hutian jia 1 石乳芝（把石乳芝的芽片接到第 1 块的砧木上，耗 1 粒石乳芝籽）。</hik>"); return; }
+        H.jia(me, parts[1], parts[2]); return;
+    }
+    me.notify("<hik>壶天不识「" + op + "」。可用的子令：kai 开垦 · pei 培土 · mai 买种 · zhong 播种 · shui 照料 · shou 收获 · qing 拔除 · jia 嫁接。</hik>");
 };
 
 this.plotLine = function (me, H, i, now, soil) {
     var st = H.stateOf(me, i, now);
     if (!st) return "<wht>〔第 " + (i + 1) + " 块〕空</wht>";
     var seed = st.seed;
-    var caret = seed.care ? "（照料 " + st.c + "/" + seed.care + "）" : "（不必照料）";
+    var nm = st.g ? (seed.name + " ⊕ " + st.g.name) : seed.name;
+    var caret = st.care ? "（照料 " + st.c + "/" + st.care + "）" : "（不必照料）";
     if (st.st === "grow") {
         var tip = "";
-        if (seed.care && st.c < seed.care) {
-            var dueAt = H.careAt(seed, st.soil, st.c + 1);
+        if (st.care && st.c < st.care) {
+            var dueAt = H.careAtG(seed, st.soil, st.g, st.c + 1);
             if (now - st.t >= dueAt) tip = "　<hig>──该照料了（hutian shui " + (i + 1) + "）</hig>";
             else tip = "　<wht>下回照料在播种后 " + H.fmtSpan(dueAt) + "</wht>";
         }
-        return "<wht>〔第 " + (i + 1) + " 块〕" + seed.name + " · 生长中 · 还差 " + H.fmtSpan(st.left) + "</wht>" + caret + tip;
+        var ghint = "";
+        if (!st.g && now - st.t >= Math.round(H.growMs(seed, st.soil) * H.GRAFT_AT)) {
+            ghint = "　<hiy>可嫁接（hutian jia " + (i + 1) + " <接穗>）</hiy>";
+        }
+        return "<wht>〔第 " + (i + 1) + " 块〕" + nm + " · 生长中 · 还差 " + H.fmtSpan(st.left) + "</wht>" + caret + tip + ghint;
     }
     if (st.st === "ripe") {
-        return "<hig>〔第 " + (i + 1) + " 块〕" + seed.name + " · 已熟可收（已过 " + H.fmtSpan(st.over) + "，再过 " + H.fmtSpan(st.grace) + " 就老了）</hig>" + caret;
+        return "<hig>〔第 " + (i + 1) + " 块〕" + nm + " · 已熟可收（已过 " + H.fmtSpan(st.over) + "，再过 " + H.fmtSpan(st.grace) + " 就老了）</hig>" + caret;
     }
-    return "<hik>〔第 " + (i + 1) + " 块〕" + seed.name + " · 已枯（过熟 " + H.fmtSpan(st.over - seed.keep * 60000) + "）——hutian qing " + (i + 1) + " 拔了</hik>";
+    return "<hik>〔第 " + (i + 1) + " 块〕" + nm + " · 已枯（过熟 " + H.fmtSpan(st.over - seed.keep * 60000) + "）——hutian qing " + (i + 1) + " 拔了</hik>";
 };
 
 this.show = function (me) {
@@ -106,7 +116,10 @@ this.show = function (me) {
     /* 培土 */
     if (soil >= H.SOIL_NAMES.length - 1) lines.push("<wht>培土：已是仙壤，无以复加。</wht>");
     else lines.push("<wht>培土：下一阶「" + H.SOIL_NAMES[soil + 1] + "」要 玄晶 " + H.SOIL_COST[soil] + " ＋ 累计收成 " + H.SOIL_HARV[soil] + " 次（现 " + harv + " 次）</wht>");
-    lines.push("<wht>用法：</wht>hutian kai 开垦｜pei 培土｜mai <灵种> [数量]｜zhong <地块> <灵种>｜shui <地块> 照料｜shou <地块> 收获｜qing <地块> 拔除");
+    lines.push("<wht>嫁接：</wht>hutian jia <地块> <接穗>　砧木须在生长中、熟时过了四分之一（砧木抽节），耗 1 粒接穗籽（须壤力足、不能与砧木同一味），一株只接一穗。");
+    lines.push("<wht>　　　</wht>接活之后：熟时 = 砧木熟时 ＋ 接穗熟时的一半；照料 = 砧木回 ＋ 接穗回（两套工夫各做各的）；收成时两味并收（各按自己那一份照料算）。");
+    lines.push("<wht>双全：</wht>嫁接株的砧木、接穗两套照料都做足 → 另得玄晶 ×" + H.TWIN_XJ + "。　<wht>田录：</wht>嫁接收成 " + H.graftCnt(me) + " 次 · 双全 " + H.twinCnt(me) + " 次");
+    lines.push("<wht>用法：</wht>hutian kai 开垦｜pei 培土｜mai <灵种> [数量]｜zhong <地块> <灵种>｜shui <地块> 照料｜shou <地块> 收获｜qing <地块> 拔除｜jia <地块> <接穗> 嫁接");
     lines.push("<hik>壶天里的时辰按真实时刻走：退出去再回来，该熟的自熟，该老的也自老。熟透忘了收，过熟宽限一过就枯了。</hik>");
     for (var q = 0; q < lines.length; q++) me.notify(lines[q]);
 };
