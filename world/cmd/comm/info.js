@@ -51,5 +51,12 @@ this.enter = function (me, tid) {
             str.push("香火：未入山门（xianghuo 查看四家法旨）\n");
         }
     }
+    if (WORLD.HUTIAN) {
+        if (WORLD.HUTIAN.opened(me)) {
+            str.push("壶天：", WORLD.HUTIAN.SOIL_NAMES[WORLD.HUTIAN.soil(me)], "　地 ", WORLD.HUTIAN.plots(me), "/", WORLD.HUTIAN.MAX_PLOT, " 块（hutian 查看）\n");
+        } else {
+            str.push("壶天：未启（道行满 ", WORLD.HUTIAN.MIN_LEVEL, " 级可开，hutian 查看）\n");
+        }
+    }
     notifier.send(str.join(""));
 };

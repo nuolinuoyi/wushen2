@@ -278,11 +278,12 @@ for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world
     "world/npc/shidao/buzhou.js", "world/npc/shidao/changye.js", "world/npc/shidao/zhouliu.js",
     "world/cmd/extend/lianzhu.js", "world/extends/lianzhu.js",
     "world/cmd/extend/qiwen.js", "world/extends/qiwen.js",
-    "world/cmd/extend/xianghuo.js", "world/extends/xianghuo.js"]) {
+    "world/cmd/extend/xianghuo.js", "world/extends/xianghuo.js",
+    "world/cmd/extend/hutian.js", "world/extends/hutian.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo", "hutian"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
@@ -524,6 +525,103 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzh
     // 命令里的文案亦不得自我重复
     for (const m of xc.matchAll(/"([^"\n]{10,})"/g)) if (/[\u4e00-\u9fff]/.test(m[1])) dupText(m[1], "xianghuo.cmd");
     console.log("[10.7] 香火: 4 家 × (5 阶名 / 3 贡物 / 2 宿敌 / 1 法旨)，贡物 12 样不重、宿敌 8 位不重，出处与等级带逐一对上");
+}
+
+/* ---------- 10.8 壶天（v1.3）：七味灵植 ↔ 种子物件 ↔ 指令面板 三向一致 ---------- */
+{
+    const hm = read(W("world/extends/hutian.js"));
+    const hc = read(W("world/cmd/extend/hutian.js"));
+    const hi = read(W("world/cmd/comm/info.js"));
+    if (!/H\.MAX_PLOT\s*=\s*6/.test(hm)) err("壶天地块上限应为 6");
+    if (!/H\.MIN_LEVEL\s*=\s*100/.test(hm)) err("壶天开口等级应为 100");
+    if (!/H\.DIQI\s*=\s*2/.test(hm)) err("地气加玄晶应为 2");
+    if (!/H\.SOIL_TIME\s*=\s*6/.test(hm)) err("每级壤力熟时折扣应为 6%");
+    if (!/H\.SOIL_NAMES\s*=\s*\["薄壤",\s*"松壤",\s*"灵壤",\s*"宝壤",\s*"玉壤",\s*"仙壤"\]/.test(hm)) err("壤力六阶名不符");
+    if (!/H\.SOIL_COST\s*=\s*\[200,\s*600,\s*1800,\s*5000,\s*12000\]/.test(hm)) err("培土玄晶代价不符");
+    if (!/H\.SOIL_HARV\s*=\s*\[6,\s*18,\s*40,\s*80,\s*150\]/.test(hm)) err("培土收成门槛不符");
+    const pc = [...hm.matchAll(/\{ money: (\d+), xj: (\d+), soil: (\d+) \}/g)].map((m) => [+m[1], +m[2], +m[3]]);
+    if (JSON.stringify(pc) !== JSON.stringify([[1500, 0, 0], [4000, 80, 1], [9000, 240, 2], [20000, 600, 3], [40000, 1500, 4]]))
+        err("开垦价码表不符: " + JSON.stringify(pc));
+    if (hm.indexOf("query_prop") >= 0 || hm.indexOf("COMBAT") >= 0) err("壶天不得碰战斗 / 属性乘区（只把时间换成地里长出来的东西）");
+    if (/set_temp\([^)]*,\s*\{/.test(hm)) err("壶天 set_temp 存了对象——format_temp 存不下，须扁平数值 / 字符串");
+    if (/return H\.(kai|pei|buy|plant|care|harvest|clear)\(/.test(hc)) err("hutian 指令 enter 不得直接返回 H.* 的布尔值（引擎会把 false 当「没这个指令」再吐一句什么？）");
+    if (!/this\.command\s*=\s*"hutian"/.test(hc)) err("指令名不符: extend/hutian.js");
+    if (!/this\.allow_fight\s*=\s*false/.test(hc)) err("hutian 指令须 allow_fight = false（农活不在战阵里干）");
+    if (hi.indexOf("WORLD.HUTIAN") < 0) err("info.js 未接壶天一行");
+
+    const i0 = hm.indexOf("H.SEEDS = [");
+    const i1 = hm.indexOf("H.byId = function");
+    if (i0 < 0 || i1 < 0) err("hutian.js 缺 H.SEEDS 或 H.byId");
+    const sb = hm.slice(i0, i1);
+    const rows = [...sb.matchAll(/id: "(\w+)", name: "([^"]+)", grade: "([^"]+)",\s*\n\s*mins: (\d+), soil: (\d+), care: (\d+), keep: (\d+), price: (\d+),\s*\n\s*brief: "([^"]+)",\s*\n\s*lore: "([^"]+)"/g)];
+    if (rows.length !== 7) err("壶天灵植应为 7 味（逐条手写字段），实为 " + rows.length);
+    const seen = { id: new Set(), name: new Set(), brief: new Set(), lore: new Set(), ytext: new Set(), line: new Set(), word: new Set() };
+    const soilCnt = [0, 0, 0, 0, 0];
+    let careTotal = 0, priceBySoil = [[], [], [], [], []];
+    const ids = [];
+    for (const m of rows) {
+        const [, id, name, grade, mins, soil, care, keep, price, brief, lore] = m;
+        ids.push(id);
+        const M = +mins, S = +soil, C = +care, K = +keep, P = +price;
+        if (seen.id.has(id)) err("壶天灵植 id 重复: " + id); seen.id.add(id);
+        if (seen.name.has(name)) err("壶天灵植名重复: " + name); seen.name.add(name);
+        if (M < 1 || M > 240) err(id + " 熟时越界: " + M);
+        if (S < 0 || S > 4) err(id + " 须壤力应在 0..4（最高仙壤为 5）: " + S);
+        if (C < 0 || C > 3) err(id + " 照料次数应在 0..3: " + C);
+        if (K < 4) err(id + " 过熟宽限过短: " + K);
+        if (P < 100) err(id + " 种价过低: " + P);
+        if (brief.length < 8 || brief.length > 40) err(id + " 性情一句字数不当: " + brief);
+        if (lore.length < 60) err(id + " 来历过短（须手写一段）");
+        if (!/^[凡灵玄宝]品$/.test(grade)) err(id + " 品名不合: " + grade);
+        if (seen.brief.has(brief)) err("壶天灵植性情句重复: " + brief); seen.brief.add(brief);
+        if (seen.lore.has(lore)) err("壶天灵植来历重复: " + lore.slice(0, 12)); seen.lore.add(lore);
+        soilCnt[S]++; priceBySoil[S].push(P); careTotal += C;
+        // 该味整段
+        const at = sb.indexOf('id: "' + id + '"');
+        const nxt = sb.indexOf('id: "', at + 5);
+        const blk = sb.slice(at, nxt < 0 ? sb.length : nxt);
+        const yt = (blk.match(/yieldText: "([^"]+)"/) || [])[1];
+        if (!yt || yt.length < 4) err(id + " 缺收成说明 yieldText");
+        else { if (seen.ytext.has(yt)) err("收成说明重复: " + yt); seen.ytext.add(yt); }
+        if (blk.indexOf("yield: function (me, c, ctx)") < 0) err(id + " 缺 yield(me, c, ctx)");
+        const wm = blk.match(/careWords: \[([^\]]*)\]/);
+        const wArr = wm ? [...wm[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+        if (wArr.length !== C) err(id + " 照料手段名应有 " + C + " 个，实为 " + wArr.length);
+        for (const w of wArr) { if (w.length < 2) err(id + " 照料手段名过短: " + w); if (seen.word.has(w)) err("照料手段名重复: " + w); seen.word.add(w); }
+        const lm = blk.match(/careLines: \[([\s\S]*?)\],\s*\n\s*yieldText/);
+        const lArr = lm ? [...lm[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]) : [];
+        if (lArr.length !== C) err(id + " 照料文案应有 " + C + " 条，实为 " + lArr.length);
+        for (const l of lArr) { if (l.length < 20) err(id + " 照料文案过短: " + l.slice(0, 12)); if (seen.line.has(l)) err("照料文案重复: " + l.slice(0, 12)); seen.line.add(l); }
+        // 种子物件
+        const sp = W("world/obj/seed/" + id + ".js");
+        if (!fs.existsSync(sp)) { err("缺种子物件: world/obj/seed/" + id + ".js"); continue; }
+        const ss = read(sp);
+        if (ss.indexOf("value: " + P + ",") < 0) err(id + " 种子物件 value 应为种价 " + P);
+        if (ss.indexOf('this.seed = "' + id + '"') < 0) err(id + " 种子物件缺 this.seed = <id>");
+        if (ss.indexOf("combined: true") < 0 || ss.indexOf("transable: true") < 0) err(id + " 种子物件须可堆叠可交易");
+        if (ss.indexOf(name) < 0) err(id + " 种子物件名未含灵植名 " + name);
+        if (!/grade: [1-4] \}/.test(ss)) err(id + " 种子物件品阶缺失");
+        const sd0 = (ss.match(/name: "([^"]+)"/) || [])[1] || "";
+        if (!/籽|种|核|节|藕|苗/.test(sd0)) err(id + " 种子物件名不像种子: " + sd0);
+    }
+    if (ids.length !== 7) err("壶天灵植 id 数应为 7");
+    const dirFiles = fs.readdirSync(W("world/obj/seed")).filter((f) => f.endsWith(".js")).map((f) => f.replace(/\.js$/, "")).sort();
+    if (JSON.stringify(dirFiles) !== JSON.stringify([...ids].sort())) err("world/obj/seed 物件与 H.SEEDS 不一一对应: " + dirFiles.join(","));
+    if (soilCnt.some((n) => n < 1)) err("须壤力 0..4 每档都应有灵植，实为 " + soilCnt.join("/"));
+    if (careTotal < 8) err("照料次数合计过少（照料要有分量）: " + careTotal);
+    for (const arr of priceBySoil) arr.sort((a, b) => a - b);
+    const floorPrice = [0, 0, 0, 0, 0];
+    for (let s = 1; s < 5; s++) {
+        // 高壤阶的种价不得低于低壤阶的最低价（贵的才好倚仗好地）
+        if (priceBySoil[s].length && priceBySoil[s - 1].length && priceBySoil[s][0] < priceBySoil[s - 1][priceBySoil[s - 1].length - 1]) err("壤力 " + s + " 的灵植种价不应低于壤力 " + (s - 1));
+    }
+    // 指令文件里的长文案不得自我重复
+    const seenC = new Set();
+    for (const m of hc.matchAll(/"([^"\n]{10,})"/g)) if (/[\u4e00-\u9fff]/.test(m[1])) {
+        if (seenC.has(m[1])) err("壶天指令文案重复（疑似套模板）: " + m[1].slice(0, 16));
+        seenC.add(m[1]);
+    }
+    console.log("[10.8] 壶天: 7 味灵植 × (来历 / 性情 / 照料手段 / 收成档) + 7 片种子物件，壤力 0..4 每档俱有可种，照料合计 " + careTotal + " 回");
 }
 
 /* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */

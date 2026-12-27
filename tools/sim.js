@@ -1782,6 +1782,383 @@ class FakeSocket {
         for (const k of ["xh_zhi_cd", "xh_zhi_day"]) me.remove_temp(k);
         me.hp = me.max_hp; me.mp = me.max_mp;
     }
+    /* ---------- 23. v1.3 壶天·芥子洞府灵田（横向：真实时间的栽种循环；不增等级、不增武学、不增副本） ---------- */
+    const HT = WORLD.HUTIAN;
+    {
+        /* —— 23.1 载入结构 / 种子物件 —— */
+        check("v1.3 壶天载入：7 味灵植 / 6 阶壤名 / 6 块地上限 / 开口 100 级 / 壤力与开垦牌价表 / 灵种按名、带籽、带藕皆认",
+            HT.SEEDS.length === 7 && HT.SOIL_NAMES.join("/") === "薄壤/松壤/灵壤/宝壤/玉壤/仙壤" && HT.MAX_PLOT === 6 && HT.MIN_LEVEL === 100 &&
+            HT.SOIL_COST.join(",") === "200,600,1800,5000,12000" && HT.SOIL_HARV.join(",") === "6,18,40,80,150" &&
+            HT.PLOT_COST.map(c => c.money + "/" + c.xj + "/" + c.soil).join(" ") === "1500/0/0 4000/80/1 9000/240/2 20000/600/3 40000/1500/4" &&
+            HT.SEEDS.map(s => s.id).join(",") === "wangyou,yusui,zhuguo,qianji,shiru,taiyin,wenxin" &&
+            HT.SEEDS.map(s => s.mins).join(",") === "4,12,25,40,55,90,150" &&
+            HT.SEEDS.map(s => s.soil).join(",") === "0,0,0,1,2,3,4" &&
+            HT.SEEDS.map(s => s.care).join(",") === "0,0,1,1,2,2,3" &&
+            HT.SEEDS.map(s => s.price).join(",") === "200,500,1500,3000,8000,20000,50000" &&
+            HT.DIQI === 2 && HT.SOIL_TIME === 6 && HT.TITLE === "壶中主人" &&
+            HT.find("忘忧草籽").id === "wangyou" && HT.find("草籽").id === "wangyou" && HT.find("问心莲藕").id === "wenxin" &&
+            HT.find("牵机藤").id === "qianji" && HT.find("没有这味") === null,
+            "seeds=" + HT.SEEDS.length + " care=" + HT.SEEDS.map(s => s.care).join(""));
+
+        let sObjOK = 0, sErr = "";
+        try {
+            for (const s of HT.SEEDS) {
+                const o = OBJ.CREATE("seed/" + s.id);
+                if (o && o.seed === s.id && o.value === s.price && o.combined && o.transable && o.name.indexOf(s.name) >= 0) sObjOK++;
+                else sErr += s.id + " ";
+            }
+        } catch (e) { sErr = e.message; }
+        check("7 片种子物件都能实例化（seed 字段 / 种价 / 可堆叠可交易 / 名字里带灵植名）", sObjOK === 7, sErr || (sObjOK + "/7"));
+
+        /* —— 23.2 未到百级：壶天未启 —— */
+        try { me.end_fight(); } catch (e) { }
+        me.fight_type = 0; me.enemy = []; me.state = null; me.release_time = 0;
+        if (me.attack_handler) { try { clearTimeout(me.attack_handler); } catch (e) { } me.attack_handler = null; }
+        for (const k of ["ht_plots", "ht_soil", "ht_harv"]) me.remove_temp(k);
+        for (let i = 0; i < 6; i++) HT.clearPlot(me, i);
+        const lvSave = me.level;
+        me.level = 50;
+        let htOut = await cmd("hutian");
+        const htGateBuy = await cmd("hutian mai 忘忧草");
+        const htGateKai = await cmd("hutian kai");
+        const info50 = await cmd("info");
+        check("未到 100 级：hutian 面板只给种玉人来历与门槛（壶天未启），mai / kai 皆拒，info 显示「壶天：未启」",
+            /壶天 · 芥子洞府/.test(htOut) && htOut.indexOf("种玉人") >= 0 && /壶天未启/.test(htOut) && /须道行满 100 级/.test(htOut) &&
+            htGateBuy.indexOf("壶天未启") >= 0 && htGateKai.indexOf("壶天未启") >= 0 && /壶天：未启/.test(info50),
+            (htOut.match(/壶天未启[^<]*/) || [""])[0].slice(0, 36));
+        me.level = lvSave;
+
+        /* 备料：这一段的灵石 / 玄晶都从宽，只验机制与账目 */
+        if ((me.money || 0) < 400000) me.add_money(400000 - (me.money || 0));
+        me.add_obj("st/xuanjing", 50000);
+        const seedCnt = (id) => { const o = me.find_obj_bypath("seed/" + id); return o ? o.count : 0; };
+        const xjCnt = () => { const o = me.find_obj_bypath("st/xuanjing"); return o ? o.count : 0; };
+        const wsCnt = () => { const o = me.find_obj_bypath("st/wudaoshi"); return o ? o.count : 0; };
+        const yjCnt = () => { const o = me.find_obj_bypath("st/yuanjing"); return o ? o.count : 0; };
+        const todayId = () => HT.todayId();
+
+        /* —— 23.3 开局面板 —— */
+        htOut = await cmd("hutian");
+        const todaySeed = HT.byId(todayId());
+        const htUnknown = await cmd("hutian hehe");
+        check("hutian 面板（薄壤 · 1 块地 · 0 收成）：壤力 / 今日地气 / 第 1 块空地 / 七味种市（品 · 熟时 · 须壤 · 种价 · 照料 · 收成）/ 开垦与培土下一档；怪子令给用法",
+            /壤力：薄壤（0 阶，熟时 −0%）/.test(htOut) && /地：1\/6 块/.test(htOut) && /累计收成：0 次/.test(htOut) &&
+            htOut.indexOf("今日地气：" + todaySeed.name) >= 0 && /〔第 1 块〕空/.test(htOut) && htOut.indexOf("〔第 2 块〕") < 0 &&
+            HT.SEEDS.every(s => htOut.indexOf(s.name + " " + s.grade) >= 0) &&
+            htOut.indexOf("须薄壤　种价 200 灵石　照料 0 回") >= 0 && htOut.indexOf("须玉壤　种价 50000 灵石　照料 3 回") >= 0 &&
+            /开垦：下块（第 2 块）要 1500 灵石/.test(htOut) && /培土：下一阶「松壤」要 玄晶 200 ＋ 累计收成 6 次/.test(htOut) &&
+            htUnknown.indexOf("壶天不识") >= 0,
+            "today=" + todayId());
+
+        /* —— 23.4 买种：灵石不足被拒 / 扣灵石进背包 / 不认的种被拒 —— */
+        const moneySave = me.money;
+        me.money = 100;
+        const htPoor = await cmd("hutian mai 忘忧草 1");
+        me.money = moneySave;
+        check("灵石不足买种被拒（身上 100 灵石，忘忧草籽要 200）：一分不扣、种子不进包",
+            htPoor.indexOf("灵石不足") >= 0 && me.money === moneySave && seedCnt("wangyou") === 0, htPoor.slice(0, 50));
+        const mB = me.money, wB = seedCnt("wangyou");
+        htOut = await cmd("hutian mai 忘忧草 3");
+        check("hutian mai 忘忧草 3：扣 600 灵石，忘忧草籽 +3（可堆叠的真物品）",
+            me.money === mB - 600 && seedCnt("wangyou") === wB + 3 && /买了 忘忧草籽 ×3，花了 600 灵石/.test(htOut),
+            "moneyΔ=" + (me.money - mB) + " seed=" + seedCnt("wangyou"));
+        const htBadSeed = await cmd("hutian mai 龙肝凤髓 1");
+        await cmd("hutian mai 忘忧草籽 1");
+        check("种市不认的灵种被拒（龙肝凤髓）且不扣钱；带「籽」的写法照认（再买 1 粒 → 身上 4 粒、又扣 200 灵石）",
+            htBadSeed.indexOf("种市上没有") >= 0 && seedCnt("wangyou") === wB + 4 && me.money === mB - 800,
+            "seed=" + seedCnt("wangyou") + " moneyΔ=" + (me.money - mB));
+
+        /* —— 23.5 播种：扁平 temp —— */
+        htOut = await cmd("hutian zhong 1 忘忧草");
+        const t0 = me.query_temp("ht_p0_t", 0);
+        check("hutian zhong 1 忘忧草：ht_p0_s（种 id）/ ht_p0_t（毫秒数，format_temp 存得下）/ 照料 0，种子 −1",
+            me.query_temp("ht_p0_s", null) === "wangyou" && typeof me.temp["ht_p0_s"] === "string" && typeof t0 === "number" &&
+            typeof me.temp["ht_p0_t"] === "number" && Math.abs(Date.now() - t0) < 5000 && !me.query_temp("ht_p0_c", 0) &&
+            seedCnt("wangyou") === 3 && /约 4 分钟后可收/.test(htOut),
+            "t0=" + (Date.now() - t0) + "ms ago");
+        const htOcc = await cmd("hutian zhong 1 忘忧草");
+        const htNoPlot = await cmd("hutian zhong 2 忘忧草");
+        check("地块占用再种被拒（还长着忘忧草）；未开垦的第 2 块被拒（你只有 1 块地）；种子不白扣",
+            htOcc.indexOf("还长着忘忧草") >= 0 && htNoPlot.indexOf("你只有 1 块地") >= 0 && seedCnt("wangyou") === 3,
+            htOcc.slice(0, 24) + " | " + htNoPlot.slice(0, 24));
+
+        /* —— 23.6 未熟不可收；拨时刻后熟了可收 —— */
+        const htEarly = await cmd("hutian shou 1");
+        const htGrowPanel = await cmd("hutian");
+        check("未熟收不得（还没熟 · 还差三分钟左右被拒，地里的苗不动）；面板写「忘忧草 · 生长中 · 还差 …」",
+            htEarly.indexOf("还没熟") >= 0 && me.query_temp("ht_p0_s", null) === "wangyou" &&
+            /〔第 1 块〕忘忧草 · 生长中 · 还差/.test(htGrowPanel) && htGrowPanel.indexOf("〔第 1 块〕忘忧草 · 生长中 · 还差") >= 0,
+            htEarly.slice(0, 40));
+        me.set_temp("ht_p0_t", Date.now() - (4 * 60000 + 5000));
+        const htRipePanel = await cmd("hutian");
+        const xj0 = xjCnt(), h0 = HT.harv(me);
+        htOut = await cmd("hutian shou 1");
+        const dqW = todayId() === "wangyou" ? HT.DIQI : 0;
+        check("播种时刻拨回 4 分 05 秒：面板变「已熟可收（已过 …，再过 … 就老了）」，收得玄晶 ×" + (1 + dqW) + "（含地气），清地、累计收成 +1",
+            /〔第 1 块〕忘忧草 · 已熟可收（已过/.test(htRipePanel) && /再过 .* 就老了/.test(htRipePanel) &&
+            xjCnt() === xj0 + 1 + dqW && HT.harv(me) === h0 + 1 && !me.query_temp("ht_p0_s", null) &&
+            htOut.indexOf("玄晶 ×" + (1 + dqW)) >= 0 && htOut.indexOf("忘忧草") >= 0,
+            "xj+" + (xjCnt() - xj0) + " harv=" + HT.harv(me) + " today=" + todayId());
+        const htNoSeed2 = await cmd("hutian zhong 1 玉髓稻");
+        check("空地上种身上没有的灵种被拒（没有玉髓稻籽）", htNoSeed2.indexOf("没有玉髓稻籽") >= 0, htNoSeed2.slice(0, 36));
+
+        /* —— 23.7 过熟即老：忘忧草宽限只 10 分钟 —— */
+        await cmd("hutian zhong 1 忘忧草");
+        const htNoCare = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - (4 + 10 + 1) * 60000);
+        const htWitherPanel = await cmd("hutian");
+        const xjW = xjCnt(), hW = HT.harv(me);
+        htOut = await cmd("hutian shou 1");
+        check("忘忧草不必照料（shui 被拒「不用人操心」）；过熟 11 分钟（宽限 10 分已过）面板写「已枯」，shou 只收得一把碎叶：玄晶不涨、收成不计、地腾空",
+            htNoCare.indexOf("不用人操心") >= 0 && /〔第 1 块〕忘忧草 · 已枯/.test(htWitherPanel) && htOut.indexOf("枯在地里") >= 0 &&
+            xjCnt() === xjW && HT.harv(me) === hW && !me.query_temp("ht_p0_s", null),
+            htOut.slice(0, 40));
+
+        /* —— 23.8 拔除：未熟拔了，不返种子 —— */
+        await cmd("hutian zhong 1 忘忧草");
+        const sBefore = seedCnt("wangyou");
+        htOut = await cmd("hutian qing 1");
+        const htQing2 = await cmd("hutian qing 1");
+        check("hutian qing 1：未熟忘忧草连根拔了（不返种子、不计收成），再拔空地被拒（本来就是空的）",
+            htOut.indexOf("连根拔了") >= 0 && !me.query_temp("ht_p0_s", null) && seedCnt("wangyou") === sBefore && HT.harv(me) === hW &&
+            htQing2.indexOf("本来就是空的") >= 0, htOut.slice(0, 40));
+
+        /* —— 23.9 照料要应时：九转朱果（25 分 · 照料 1 回 · 疏果） —— */
+        await cmd("hutian mai 九转朱果 3");
+        htOut = await cmd("hutian zhong 1 九转朱果");
+        const htCareEarly = await cmd("hutian shui 1");
+        check("九转朱果种下即照料被拒：第 1 回应在播种后 12 分 30 秒（还差 …）",
+            htCareEarly.indexOf("还不到时候") >= 0 && htCareEarly.indexOf("12 分 30 秒") >= 0 && !me.query_temp("ht_p0_c", 0),
+            htCareEarly.slice(0, 56));
+        me.set_temp("ht_p0_t", Date.now() - 13 * 60000);
+        const htDuePanel = await cmd("hutian");
+        htOut = await cmd("hutian shui 1");
+        const htCareFull = await cmd("hutian shui 1");
+        check("拨回 13 分钟（未熟）：面板提示「该照料了」，shui 疏果成功（照料 1/1），再 shui 被拒「照料足了」",
+            htDuePanel.indexOf("该照料了") >= 0 && htOut.indexOf("疏果") >= 0 && htOut.indexOf("照料 1/1") >= 0 &&
+            me.query_temp("ht_p0_c", 0) === 1 && htCareFull.indexOf("照料足了") >= 0, htOut.slice(0, 56));
+        me.set_temp("ht_p0_t", Date.now() - (25 * 60000 + 3000));
+        const xjZ = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        const dqZ = todayId() === "zhuguo" ? HT.DIQI : 0;
+        check("熟透收疏过果的朱果：玄晶 ×" + (8 + dqZ) + "（8 ＋ 地气 " + dqZ + "）",
+            xjCnt() === xjZ + 8 + dqZ && htOut.indexOf("玄晶 ×" + (8 + dqZ)) >= 0, "xj+" + (xjCnt() - xjZ));
+        await cmd("hutian zhong 1 九转朱果");
+        me.set_temp("ht_p0_t", Date.now() - (25 * 60000 + 3000));
+        const xjZ0 = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        check("未疏果的朱果只结一把青蒂子：玄晶 ×" + (3 + dqZ) + "——照料与否差出两倍半",
+            xjCnt() === xjZ0 + 3 + dqZ && htOut.indexOf("玄晶 ×" + (3 + dqZ)) >= 0, "xj+" + (xjCnt() - xjZ0));
+
+        /* —— 23.10 壤力门槛：牵机藤须松壤（壤力 1） —— */
+        await cmd("hutian mai 牵机藤 1");
+        htOut = await cmd("hutian zhong 1 牵机藤");
+        check("牵机藤只肯长在松壤以上：薄壤时种不下被拒（须壤力 1），种子不扣",
+            htOut.indexOf("只肯长在松壤以上") >= 0 && !me.query_temp("ht_p0_s", null) && seedCnt("qianji") === 1, htOut.slice(0, 46));
+
+        /* —— 23.11 培土：收成 / 玄晶 双门槛 —— */
+        me.set_temp("ht_harv", 3);
+        const htPeiShort = await cmd("hutian pei");
+        me.set_temp("ht_harv", 6);
+        const xjItem = me.find_obj_bypath("st/xuanjing");
+        const xjHave = xjItem ? xjItem.count : 0;
+        if (xjItem) me.remove_obj(xjItem, xjHave);
+        const htPeiPoor = await cmd("hutian pei");
+        me.add_obj("st/xuanjing", xjHave);
+        check("培土双门槛：累计收成 3 次（须 6）被拒；收成够而玄晶 0 枚时被拒（须 200 枚）——壤力仍是薄壤",
+            htPeiShort.indexOf("累计收成 6 次") >= 0 && htPeiShort.indexOf("只收了 3 次") >= 0 &&
+            htPeiPoor.indexOf("玄晶不足") >= 0 && htPeiPoor.indexOf("要 200 枚") >= 0 && HT.soil(me) === 0,
+            htPeiShort.slice(0, 34) + " | " + htPeiPoor.slice(0, 34));
+        const xjP = xjCnt();
+        htOut = await cmd("hutian pei");
+        const htPanel2 = await cmd("hutian");
+        check("培土（收成 6 次 + 玄晶 200）：壤力 0 → 1「松壤」，扣 200 玄晶；面板改「松壤（1 阶，熟时 −6%）」，玉髓稻 12 分→此地 11 分",
+            HT.soil(me) === 1 && xjCnt() === xjP - 200 && /壤力升到了「松壤」/.test(htOut) &&
+            /壤力：松壤（1 阶，熟时 −6%）/.test(htPanel2) && htPanel2.indexOf("熟时 12 分（此地 11 分）") >= 0 && htPanel2.indexOf("须松壤　种价 3000 灵石") >= 0,
+            "soil=" + HT.soil(me) + " xjΔ=" + (xjCnt() - xjP));
+
+        /* —— 23.12 开垦：三门槛 —— */
+        const mK = me.money, xjK = xjCnt();
+        htOut = await cmd("hutian kai");
+        check("hutian kai 拓第 2 块地：1500 灵石、玄晶 0——地 1 → 2，账目对得上",
+            HT.plots(me) === 2 && me.money === mK - 1500 && xjCnt() === xjK && /拓出第 2 块地（共 2 块）/.test(htOut),
+            "plots=" + HT.plots(me));
+        htOut = await cmd("hutian kai");
+        check("hutian kai 拓第 3 块地：4000 灵石 + 80 玄晶（须壤力 1，松壤正够）——地 2 → 3",
+            HT.plots(me) === 3 && me.money === mK - 5500 && xjCnt() === xjK - 80 && /拓出第 3 块地（共 3 块）/.test(htOut),
+            "plots=" + HT.plots(me) + " xjΔ=" + (xjCnt() - xjK));
+        const htKai4 = await cmd("hutian kai");
+        check("拓第 4 块要壤力 ≥ 2（灵壤）：松壤时被拒，灵石与玄晶一分不动、地仍 3 块",
+            htKai4.indexOf("须壤力 ≥ 2") >= 0 && htKai4.indexOf("灵壤") >= 0 && HT.plots(me) === 3 && me.money === mK - 5500 && xjCnt() === xjK - 80,
+            htKai4.slice(0, 50));
+
+        /* —— 23.13 牵机藤 · 借邻 —— */
+        await cmd("hutian mai 牵机藤 1");
+        await cmd("hutian mai 忘忧草 1");
+        await cmd("hutian zhong 1 牵机藤");
+        await cmd("hutian zhong 2 忘忧草");
+        me.set_temp("ht_p1_t", Date.now() - (4 * 60000 + 60000));
+        me.set_temp("ht_p0_t", Date.now() - 20 * 60000);
+        const htQjCare = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - (38 * 60000 + 3000));
+        const xjQ = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        const dqQ = todayId() === "qianji" ? HT.DIQI : 0;
+        check("牵机藤（松壤 38 分）引藤后，借邻株（第 2 块已熟待收的忘忧草）一线生气：玄晶 ×" + (16 + dqQ) + "，附借邻文案，清地",
+            htQjCare.indexOf("引藤") >= 0 && htQjCare.indexOf("照料 1/1") >= 0 && xjCnt() === xjQ + 16 + dqQ &&
+            htOut.indexOf("玄晶 ×" + (16 + dqQ)) >= 0 && htOut.indexOf("借来一线生气") >= 0 && !me.query_temp("ht_p0_s", null),
+            "xj+" + (xjCnt() - xjQ) + " dq=" + dqQ);
+        const xjW2 = xjCnt();
+        await cmd("hutian shou 2");
+        const dqWy = todayId() === "wangyou" ? HT.DIQI : 0;
+        check("第 2 块忘忧草过了 1 分才收（宽限剩 9 分）照样收得玄晶 ×" + (1 + dqWy) + "——宽限之内都不算老",
+            xjCnt() - xjW2 === 1 + dqWy, "xj+" + (xjCnt() - xjW2));
+        await cmd("hutian zhong 1 牵机藤");
+        me.set_temp("ht_p0_t", Date.now() - 20 * 60000);
+        await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - (38 * 60000 + 3000));
+        const xjQ2 = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        check("牵机藤无邻可借（邻地空着）：只结玄晶 ×" + (10 + dqQ) + "，不出借邻文案",
+            xjCnt() - xjQ2 === 10 + dqQ && htOut.indexOf("借来一线生气") < 0 && htOut.indexOf("玄晶 ×" + (10 + dqQ)) >= 0,
+            "xj+" + (xjCnt() - xjQ2));
+
+        /* —— 23.14 培土到灵壤 → 石乳芝两回照料 —— */
+        me.set_temp("ht_harv", 17);
+        const htPei17 = await cmd("hutian pei");
+        me.set_temp("ht_harv", 18);
+        const xjS2 = xjCnt();
+        htOut = await cmd("hutian pei");
+        check("培土再验双门槛：收成 17 次（须 18）被拒；补到 18 次后壤力 1 → 2「灵壤」，扣 600 玄晶",
+            htPei17.indexOf("累计收成 18 次") >= 0 && HT.soil(me) === 2 && xjCnt() === xjS2 - 600 && /「灵壤」/.test(htOut),
+            "soil=" + HT.soil(me) + " xjΔ=" + (xjCnt() - xjS2));
+        await cmd("hutian mai 石乳芝 2");
+        htOut = await cmd("hutian zhong 1 石乳芝");
+        const htS1Early = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - (16 * 60000 + 2000));
+        const htS1 = await cmd("hutian shui 1");
+        const htS2Early = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - 33 * 60000);
+        const htS2 = await cmd("hutian shui 1");
+        check("石乳芝（灵壤 48 分）两回照料各有其时：立刻照被拒（须 16 分）→ 16 分后「拭石」（1/2）→ 再照被拒（第 2 回须 32 分）→ 33 分后「覆苔」（2/2）",
+            htS1Early.indexOf("还不到时候") >= 0 && htS1.indexOf("拭石") >= 0 && htS1.indexOf("照料 1/2") >= 0 &&
+            htS2Early.indexOf("还不到时候") >= 0 && htS2.indexOf("覆苔") >= 0 && htS2.indexOf("照料 2/2") >= 0 && me.query_temp("ht_p0_c", 0) === 2,
+            htS1.slice(0, 26) + " | " + htS2Early.slice(0, 26));
+        me.set_temp("ht_p0_t", Date.now() - (48 * 60000 + 3000));
+        const wsS = wsCnt(), xjS = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        const dqS = todayId() === "shiru" ? HT.DIQI : 0;
+        check("石乳芝照料满两回收得悟道石 ×1（今日地气若轮到石乳芝另 +2 玄晶）",
+            wsCnt() === wsS + 1 && xjCnt() === xjS + dqS && htOut.indexOf("悟道石 ×1") >= 0, "ws+" + (wsCnt() - wsS) + " xj+" + (xjCnt() - xjS));
+        await cmd("hutian zhong 1 石乳芝");
+        me.set_temp("ht_p0_t", Date.now() - (16 * 60000 + 2000));
+        await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - (48 * 60000 + 3000));
+        const xjS3 = xjCnt(), wsS3 = wsCnt();
+        htOut = await cmd("hutian shou 1");
+        check("石乳芝只照料一回收玄晶 ×" + (12 + dqS) + "（不给悟道石）",
+            wsCnt() === wsS3 && xjCnt() === xjS3 + 12 + dqS && htOut.indexOf("玄晶 ×" + (12 + dqS)) >= 0, "xj+" + (xjCnt() - xjS3));
+
+        /* —— 23.15 培土到宝壤 / 玉壤 / 仙壤（含称号） —— */
+        me.set_temp("ht_harv", 40); const p3 = await cmd("hutian pei");
+        const ok3 = HT.soil(me) === 3 && /「宝壤」/.test(p3);
+        me.set_temp("ht_harv", 80); const p4 = await cmd("hutian pei");
+        const ok4 = HT.soil(me) === 4 && /「玉壤」/.test(p4);
+        me.set_temp("ht_harv", 150); const xj5 = xjCnt(); const p5 = await cmd("hutian pei");
+        const ok5 = HT.soil(me) === 5 && /「仙壤」/.test(p5) && me.query_title("hutian") === "壶中主人" && xjCnt() === xj5 - 12000;
+        const p6 = await cmd("hutian pei");
+        check("培土一路到仙壤（宝壤 1800 / 玉壤 5000 / 仙壤 12000 玄晶）：壤力 5、得称号「壶中主人」，再培被拒（已是仙壤）",
+            ok3 && ok4 && ok5 && p6.indexOf("已是仙壤") >= 0, "soil=" + HT.soil(me) + " title=" + me.query_title("hutian"));
+
+        /* —— 23.16 太阴昙：两回照料换元晶 ×1 —— */
+        await cmd("hutian mai 太阴昙 1");
+        await cmd("hutian zhong 1 太阴昙");
+        me.set_temp("ht_p0_t", Date.now() - 22 * 60000);
+        await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - 43 * 60000);
+        const htTai2 = await cmd("hutian shui 1");
+        check("太阴昙（仙壤 63 分）两回照料：22 分「敛露」（1/2）、43 分「遮灯」（2/2）", htTai2.indexOf("遮灯") >= 0 && htTai2.indexOf("照料 2/2") >= 0, htTai2.slice(0, 30));
+        me.set_temp("ht_p0_t", Date.now() - (63 * 60000 + 3000));
+        const yjT = yjCnt(), xjT = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        const dqT = todayId() === "taiyin" ? HT.DIQI : 0;
+        check("太阴昙照料满两回收得元晶 ×1（今日地气若轮到太阴昙另 +2 玄晶）",
+            yjCnt() === yjT + 1 && xjCnt() === xjT + dqT && htOut.indexOf("元晶 ×1") >= 0, "yj+" + (yjCnt() - yjT));
+
+        /* —— 23.17 问心莲：三回洗心（换水 / 洗心 / 叩莲） —— */
+        await cmd("hutian mai 问心莲 2");
+        await cmd("hutian zhong 1 问心莲");
+        const htWEarly = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - 27 * 60000);
+        const htW1 = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - 53 * 60000);
+        const htW2 = await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - 79 * 60000);
+        const htW3 = await cmd("hutian shui 1");
+        check("问心莲（仙壤 105 分）三回洗心各有其时：立刻照被拒（须 26 分 15 秒），换水（1/3）→ 洗心（2/3）→ 叩莲（3/3）",
+            htWEarly.indexOf("还不到时候") >= 0 && htWEarly.indexOf("26 分 15 秒") >= 0 &&
+            htW1.indexOf("换水") >= 0 && htW1.indexOf("照料 1/3") >= 0 && htW2.indexOf("洗心") >= 0 && htW2.indexOf("照料 2/3") >= 0 &&
+            htW3.indexOf("叩莲") >= 0 && htW3.indexOf("照料 3/3") >= 0 && me.query_temp("ht_p0_c", 0) === 3,
+            htW1.slice(0, 22) + " | " + htW2.slice(0, 22) + " | " + htW3.slice(0, 22));
+        me.set_temp("ht_p0_t", Date.now() - (105 * 60000 + 3000));
+        const wsW = wsCnt(), xjW3 = xjCnt();
+        htOut = await cmd("hutian shou 1");
+        const dqN = todayId() === "wenxin" ? HT.DIQI : 0;
+        check("问心莲三回全：收得悟道石 ×2（今日地气若轮到问心莲另 +2 玄晶）",
+            wsCnt() === wsW + 2 && xjCnt() === xjW3 + dqN && htOut.indexOf("悟道石 ×2") >= 0, "ws+" + (wsCnt() - wsW));
+        await cmd("hutian zhong 1 问心莲");
+        me.set_temp("ht_p0_t", Date.now() - 27 * 60000); await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - 53 * 60000); await cmd("hutian shui 1");
+        me.set_temp("ht_p0_t", Date.now() - (105 * 60000 + 3000));
+        const wsW2 = wsCnt();
+        htOut = await cmd("hutian shou 1");
+        check("问心莲只洗两回心：得悟道石 ×1——差的那一回，换不回第二粒白子",
+            wsCnt() === wsW2 + 1 && htOut.indexOf("悟道石 ×1") >= 0 && htOut.indexOf("悟道石 ×2") < 0, "ws+" + (wsCnt() - wsW2));
+
+        /* —— 23.18 玉髓稻：玄晶 + 修为（升一级所需的 2%） —— */
+        await cmd("hutian mai 玉髓稻 1");
+        const expYield = Math.round(WORLD.BAL.expNeed(me.level || 0) * 0.02);
+        const xjY = xjCnt();
+        htOut = await cmd("hutian zhong 1 玉髓稻");
+        me.set_temp("ht_p0_t", Date.now() - (8 * 60000 + 3000));
+        const htY = await cmd("hutian shou 1");
+        const dqY = todayId() === "yusui" ? HT.DIQI : 0;
+        check("玉髓稻（仙壤 8 分）：玄晶 ×" + (2 + dqY) + " ＋ 修为 " + expYield + "（升一级所需的 2%，按 expNeed(level)×0.02 取整）",
+            xjCnt() - xjY === 2 + dqY && htY.indexOf("修为 " + expYield) >= 0 && htY.indexOf("你获得了" + expYield + "点修为") >= 0,
+            "exp=" + expYield + " xj+" + (xjCnt() - xjY));
+
+        /* —— 23.19 连开第 4 / 5 / 6 块地，六块满 —— */
+        const mK2 = me.money, xjK2 = xjCnt();
+        const k4 = await cmd("hutian kai"), k5 = await cmd("hutian kai"), k6 = await cmd("hutian kai");
+        const k7 = await cmd("hutian kai");
+        check("壤力够后连开第 4 / 5 / 6 块（9000+240、20000+600、40000+1500）：共耗 69000 灵石 + 2340 玄晶，地 6/6；再开被拒（撑破葫芦）",
+            HT.plots(me) === 6 && me.money === mK2 - 69000 && xjCnt() === xjK2 - 2340 &&
+            k4.indexOf("共 4 块") >= 0 && k5.indexOf("共 5 块") >= 0 && k6.indexOf("共 6 块") >= 0 && k7.indexOf("撑破") >= 0,
+            "plots=" + HT.plots(me) + " moneyΔ=" + (me.money - mK2) + " xjΔ=" + (xjCnt() - xjK2));
+
+        /* —— 23.20 终局面板 / info / temp 扁平口径 —— */
+        const htFinal = await cmd("hutian");
+        const infoEnd = await cmd("info");
+        check("终局面板：壤力 仙壤（熟时 −30%）· 地 6/6 · 第 6 块在列 · 六块地已满 / 已是仙壤；info 一行「壶天：仙壤　地 6/6 块」",
+            /壤力：仙壤（5 阶，熟时 −30%）/.test(htFinal) && /地：6\/6 块/.test(htFinal) && /〔第 6 块〕空/.test(htFinal) &&
+            htFinal.indexOf("六块地已满") >= 0 && htFinal.indexOf("已是仙壤") >= 0 && infoEnd.indexOf("壶天：仙壤　地 6/6 块") >= 0,
+            (infoEnd.match(/壶天：[^（<\n]*/) || [""])[0].slice(0, 30));
+        const htPlainTemps = Object.keys(me.temp || {}).filter(k => k.indexOf("ht_") === 0).every(k => {
+            const v = me.temp[k];
+            return v === null || typeof v === "number" || typeof v === "string";
+        });
+        check("壶天的 temp 全是扁平数值 / 字符串（format_temp 存得下，无对象、无数组）", htPlainTemps,
+            Object.keys(me.temp || {}).filter(k => k.indexOf("ht_") === 0).join(","));
+
+        /* —— 23.21 被拒的子令不得多吐一句引擎的「什么？」 —— */
+        const htNoise = [htPoor, htOcc, htNoPlot, htEarly, htKai4, htPeiShort, htPeiPoor, htCareEarly, htNoSeed2, htBadSeed];
+        check("被拒的壶天子令只回自家一句理，不夹带引擎的「什么？」（enter 不把 H.* 的 false 往外传）",
+            htNoise.every(t => t.indexOf("什么？") < 0), htNoise.filter(t => t.indexOf("什么？") >= 0).length + "/" + htNoise.length + " 带噪声");
+
+        /* 收尾：把这一段的地腾干净 */
+        for (let i = 0; i < 6; i++) HT.clearPlot(me, i);
+        me.hp = me.max_hp; me.mp = me.max_mp;
+    }
     /* 收尾：出本、散桩 */
     if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
     try { me.end_fight(); } catch (e) { }
@@ -1792,7 +2169,7 @@ class FakeSocket {
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.2 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹与师门香火）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.3 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火与壶天灵田）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;
