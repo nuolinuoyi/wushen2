@@ -279,11 +279,12 @@ for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world
     "world/cmd/extend/lianzhu.js", "world/extends/lianzhu.js",
     "world/cmd/extend/qiwen.js", "world/extends/qiwen.js",
     "world/cmd/extend/xianghuo.js", "world/extends/xianghuo.js",
-    "world/cmd/extend/hutian.js", "world/extends/hutian.js"]) {
+    "world/cmd/extend/hutian.js", "world/extends/hutian.js",
+    "world/cmd/extend/guming.js", "world/extends/guming.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo", "hutian"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo", "hutian", "guming"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
@@ -622,6 +623,96 @@ for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzh
         seenC.add(m[1]);
     }
     console.log("[10.8] 壶天: 7 味灵植 × (来历 / 性情 / 照料手段 / 收成档) + 7 片种子物件，壤力 0..4 每档俱有可种，照料合计 " + careTotal + " 回");
+}
+
+/* 骨铭要用的属性键，须在 os/ 或 world/ 里真有 query_prop('key') 的消费者（死键会静默无效） */
+const keyConsumers = (() => {
+    const set = new Set();
+    const all = [...walk(W("os")), ...worldFiles];
+    for (const f of all) {
+        const src = read(f);
+        for (const m of src.matchAll(/query_prop\(\s*['"](\w+)['"]\s*\)/g)) set.add(m[1]);
+    }
+    return set;
+})();
+
+/* ---------- 10.9 骨铭（v1.4）：二十三铭 ↔ 属性键（须有真消费者） ↔ 指令面板 三向一致 ---------- */
+{
+    const gm = read(W("world/extends/guming.js"));
+    const gc = read(W("world/cmd/extend/guming.js"));
+    const gi = read(W("world/cmd/comm/info.js"));
+    if (!/G\.MIN_GRADE\s*=\s*2/.test(gm)) err("骨铭门槛品阶应为 2（蓝品起）");
+    if (!/G\.SLOT\s*=\s*\{\s*1:\s*0,\s*2:\s*1,\s*3:\s*1,\s*4:\s*2,\s*5:\s*2,\s*6:\s*3\s*\}/.test(gm)) err("骨铭槽位表不符（应 0/1/1/2/2/3）");
+    if (!/G\.REFINE_LV\s*=\s*6/.test(gm)) err("精炼加槽线应为 6");
+    if (!/G\.MAX_SLOT\s*=\s*4/.test(gm)) err("铭槽上限应为 4");
+    if (!/G\.LOCK_MAX\s*=\s*3/.test(gm)) err("洗骨锁槽上限应为 3");
+    if (!/G\.BASE\s*=\s*\{\s*2:\s*80,\s*3:\s*200,\s*4:\s*400,\s*5:\s*800,\s*6:\s*1500\s*\}/.test(gm)) err("洗骨价目表不符");
+    if (!/G\.DING_MUL\s*=\s*5/.test(gm)) err("定铭倍率应为 5");
+    if (!/G\.MUL\s*=\s*\{\s*2:\s*1\.2,\s*3:\s*1\.5,\s*4:\s*1\.8\s*\}/.test(gm)) err("铭意共鸣系数表不符");
+    if (/key:\s*"(?:mp_per|pfm_per)"/.test(gm)) err("骨铭用了引擎里的死键（mp_per / pfm_per 无人读）");
+    if (/obj\.prop\s*=/.test(gm)) err("骨铭不得写 obj.prop（精炼 level_up 会整块重写 prop，词条只能挂 temp.gm 走 query_prop）");
+    if (!/CHARACTER\.prototype\.query_prop\s*=/.test(gm)) err("骨铭未包装 CHARACTER.prototype.query_prop");
+    if (!/EQUIPMENT\.prototype\.get_desc\s*=/.test(gm)) err("骨铭未包装 EQUIPMENT.prototype.get_desc");
+    if (!/WORLD\.on_resource_loaded\s*=/.test(gm)) err("骨铭钩子须在 on_resource_loaded 里链式安装");
+    if (/WORLD\.COMBAT/.test(gm)) err("骨铭只加已有百分比键，不进战斗钩子");
+    if (!/this\.command\s*=\s*"guming"/.test(gc)) err("指令名不符: extend/guming.js");
+    if (!/this\.allow_fight\s*=\s*false/.test(gc)) err("guming 指令须 allow_fight = false（刻铭不在战阵里干）");
+    if (/return G\.(xi|ding)\(/.test(gc)) err("guming 指令 enter 不得直接返回 G.xi/G.ding 的布尔值（引擎会把 false 当「没这个指令」再吐一句什么？）");
+    if (gi.indexOf("WORLD.GUMING") < 0) err("info.js 未接骨铭一行");
+
+    const km0 = gm.indexOf("G.KEY_NAME = {");
+    const km1 = gm.indexOf("};", km0);
+    if (km0 < 0 || km1 < 0) err("guming.js 缺 G.KEY_NAME");
+    const keyBlock = gm.slice(km0, km1);
+    const keyNames = new Set([...keyBlock.matchAll(/(\w+):\s*"[^"]+"/g)].map((m) => m[1]));
+    const km0b = gm.indexOf("G.KEY_MINUS = {");
+    const km1b = gm.indexOf("};", km0b);
+    const minusKeys = new Set([...gm.slice(km0b, km1b).matchAll(/(\w+):\s*1/g)].map((m) => m[1]));
+    if (keyNames.size !== 23) err("G.KEY_NAME 应为 23 键，实为 " + keyNames.size);
+
+    const a0 = gm.indexOf("G.AFFIX = [");
+    const a1 = gm.indexOf("G.BY_ID = {}");
+    if (a0 < 0 || a1 < 0) err("guming.js 缺 G.AFFIX / G.BY_ID");
+    const ab = gm.slice(a0, a1);
+    const rows = [...ab.matchAll(/\{ id: "(\w+)", name: "([^"]+)", cls: "(\w+)", key: "(\w+)", vals: \[([^\]]+)\],\s*\n\s*line: "([^"]+)" \}/g)];
+    if (rows.length !== 23) err("骨铭词条应为 23 条（逐条手写字段），实为 " + rows.length);
+    const seenId = new Set(), seenName = new Set(), seenLine = new Set(), keyUsed = {};
+    const clsCnt = { gong: 0, shou: 0, xing: 0 };
+    let lineTotal = 0;
+    for (const m of rows) {
+        const [, id, name, cls, key, valsStr, line] = m;
+        if (seenId.has(id)) err("骨铭 id 重复: " + id); seenId.add(id);
+        if (seenName.has(name)) err("骨铭名重复: " + name); seenName.add(name);
+        if (!/^[a-z]+$/.test(id)) err("骨铭 id 须纯小写字母: " + id);
+        if (name.length < 2 || name.length > 2) warn("骨铭名为两字，此条: " + name);
+        if (seenLine.has(line)) err("铭辞重复: " + line.slice(0, 12)); seenLine.add(line);
+        if (line.length < 24) err(id + " 铭辞过短（须手写一句，有来历）: " + line.length);
+        lineTotal += line.length;
+        if (!clsCnt.hasOwnProperty(cls)) err(id + " 脉属不明: " + cls);
+        else clsCnt[cls]++;
+        if (!keyNames.has(key)) err(id + " 的属性键未在 G.KEY_NAME 里登记: " + key);
+        if (keyUsed[key]) err("两个词条用了同一个属性键（同质）: " + key + " ← " + id + " / " + keyUsed[key]);
+        keyUsed[key] = id;
+        const vals = valsStr.split(",").map((x) => Number(x.trim()));
+        if (vals.length !== 5) err(id + " 数值档应为 5 档（蓝→红）");
+        for (let k = 1; k < vals.length; k++) if (!(vals[k] > vals[k - 1])) err(id + " 数值档不递增: " + valsStr);
+        if (!(vals[0] >= 2) || !(vals[4] <= 30)) err(id + " 数值越界（首档 ≥2，末档 ≤30）: " + valsStr);
+        // 属性键须有真消费者：os/ world/ 里有人 query_prop('key')
+        if (!keyConsumers.has(key)) err(id + " 的属性键在引擎与世界里无人消费（死键）: " + key);
+        // 减类词条须在 KEY_MINUS 里
+        if ((/releasetime|distime|expend_mp|downside|busy/.test(key)) && !minusKeys.has(key)) err(id + " 是「减」类，须在 KEY_MINUS 里");
+    }
+    if (clsCnt.gong !== 9 || clsCnt.shou !== 9 || clsCnt.xing !== 5) err("三脉条数应 9/9/5，实为 " + JSON.stringify(clsCnt));
+    if (Object.keys(keyUsed).length !== 23) err("二十三铭用了 " + Object.keys(keyUsed).length + " 个不同的属性键，应 23 个各不相同");
+    // 二十三铭的数值都要从蓝品起可洗出：指令面板列全 23 条
+    for (const id of seenId) if (gc.indexOf(id) < 0 && gc.indexOf("G.AFFIX") < 0) err("指令面板未列词条 " + id);
+    // 指令文件里的长文案不得自我重复
+    const seenC = new Set();
+    for (const m of gc.matchAll(/"([^"\n]{10,})"/g)) if (/[\u4e00-\u9fff]/.test(m[1])) {
+        if (seenC.has(m[1])) err("骨铭指令文案重复（疑似套模板）: " + m[1].slice(0, 16));
+        seenC.add(m[1]);
+    }
+    console.log("[10.9] 骨铭: 23 铭 × (攻 9 / 守 9 / 行 5) ↔ 23 个真消费者属性键一一对应，数值 5 档递增，铭辞 " + lineTotal + " 字无重，槽 0/1/1/2/2/3 + 精炼 6 加一，价 80→1500，共鸣 1.2/1.5/1.8");
 }
 
 /* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */

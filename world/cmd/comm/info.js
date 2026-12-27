@@ -58,5 +58,13 @@ this.enter = function (me, tid) {
             str.push("壶天：未启（道行满 ", WORLD.HUTIAN.MIN_LEVEL, " 级可开，hutian 查看）\n");
         }
     }
+    if (WORLD.GUMING) {
+        var gmSt = WORLD.GUMING.equippedStats(me);
+        if (gmSt.slots) {
+            str.push("骨铭：已刻 ", gmSt.filled, "/", gmSt.slots, " 槽　共鸣 ", gmSt.res, " 处（guming 查看）\n");
+        } else {
+            str.push("骨铭：未刻（guming 查看）\n");
+        }
+    }
     notifier.send(str.join(""));
 };

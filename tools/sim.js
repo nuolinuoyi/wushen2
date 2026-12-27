@@ -2159,6 +2159,311 @@ class FakeSocket {
         for (let i = 0; i < 6; i++) HT.clearPlot(me, i);
         me.hp = me.max_hp; me.mp = me.max_mp;
     }
+    /* ---------- 24. v1.4 骨铭·装备词条（横向：铭槽 / 洗骨 / 定铭 / 铭意共鸣；不增等级、不增武学、不增副本） ---------- */
+    const GM = WORLD.GUMING;
+    {
+        const gmXj = () => { const o = me.find_obj_bypath("st/xuanjing"); return o ? o.count : 0; };
+        const gmOldW = me.equipment ? me.equipment[EQUIP_TYPE.WEAPON] : null;
+        me.add_obj("st/xuanjing", 200000);
+
+        /* —— 24.1 载入结构 —— */
+        check("v1.4 骨铭载入：23 铭（攻 9 / 守 9 / 行 5）· 23 个互不相同的属性键 · 槽 0/1/1/2/2/3 · 精炼 6 加一 · 上限 4 · 价 80→1500 · 定铭 ×5 · 共鸣 1.2/1.5/1.8；认全名 / 不认瞎编",
+            GM.AFFIX.length === 23 &&
+            GM.AFFIX.filter(a => a.cls === "gong").length === 9 && GM.AFFIX.filter(a => a.cls === "shou").length === 9 && GM.AFFIX.filter(a => a.cls === "xing").length === 5 &&
+            new Set(GM.AFFIX.map(a => a.key)).size === 23 &&
+            GM.slots({ is_equipment: true, grade: 1, level: 0 }) === 0 && GM.slots({ is_equipment: true, grade: 2, level: 0 }) === 1 &&
+            GM.slots({ is_equipment: true, grade: 6, level: 5 }) === 3 && GM.slots({ is_equipment: true, grade: 6, level: 6 }) === 4 &&
+            GM.slots({ is_equipment: true, grade: 3, level: 12 }) === 2 &&
+            GM.cost({ grade: 2 }, 0) === 80 && GM.cost({ grade: 6 }, 3) === 6000 && GM.dingCost({ grade: 6 }) === 7500 &&
+            GM.MUL[2] === 1.2 && GM.MUL[3] === 1.5 && GM.MUL[4] === 1.8 &&
+            GM.find("破锋").id === "pofeng" && GM.find("穿杨").id === "chuanyang" && GM.find("摧坚").id === "cuijian" && GM.find("没有这条") === null,
+            "affix=" + GM.AFFIX.length);
+
+        /* —— 24.2 品阶门槛：绿品不承铭 —— */
+        const gmGreen = OBJ.CREATE("eq/chenzhou/dao");
+        me.add_obj(gmGreen);
+        const gmGreenXi = await cmd("guming xi 沉舟刀");
+        const gmGreenD = await cmd("guming 沉舟刀");
+        check("绿品凡器（沉舟刀）无铭槽：guming xi 被拒「绿品凡器骨头太软」，guming 看它只回「不承骨铭」，不落任何铭",
+            GM.slots(gmGreen) === 0 && gmGreenXi.indexOf("骨头太软") >= 0 && gmGreenD.indexOf("不承骨铭") >= 0 && !(gmGreen.temp && gmGreen.temp.gm),
+            gmGreenXi.slice(0, 40));
+
+        /* —— 24.3 全谱面板 —— */
+        let gmOut = await cmd("guming");
+        check("guming 面板：由头 / 铭槽与精炼口径 / 洗骨价（80/200/400/800/1500）/ 定铭价（×5）/ 共鸣三档 / 三脉二十三铭逐条（名 · id · 蓝→红五档）",
+            gmOut.indexOf("器物骨上的一句") >= 0 && gmOut.indexOf("〔攻脉〕") >= 0 && gmOut.indexOf("〔守脉〕") >= 0 && gmOut.indexOf("〔行脉〕") >= 0 &&
+            GM.AFFIX.every(a => gmOut.indexOf(a.name + "</wht>（" + a.id + "）") >= 0 && gmOut.indexOf(a.vals.join("/")) >= 0) &&
+            gmOut.indexOf("精炼 ≥ 6 再 +1 槽") >= 0 && gmOut.indexOf("80（蓝）/ 200（金）/ 400（紫）/ 800（橙）/ 1500（红）") >= 0 &&
+            gmOut.indexOf("蓝 400 / 金 1000 / 紫 2000 / 橙 4000 / 红 7500") >= 0 && gmOut.indexOf("×1.2 / ×1.5 / ×1.8") >= 0,
+            (gmOut.match(/〔[^〕]+〕/g) || []).join(""));
+
+        /* —— 24.4 蓝品（狐尾索，1 槽）：穿上看、立基线 —— */
+        const gmBlue = OBJ.CREATE("eq/huci/suo");
+        me.add_obj(gmBlue);
+        me.equip(gmBlue);
+        me.recount();
+        const gmBase = {};
+        for (const a of GM.AFFIX) gmBase[a.key] = me.query_prop(a.key);
+        const gmD0 = await cmd("guming 狐尾索");
+        check("蓝品 1 槽（狐尾索）：guming 看它 0/1 槽 · 槽一未刻 · 洗骨 80 玄晶（锁 1 槽 160 · 锁 2 槽 240 · 锁 3 槽 320）· 定铭 400 玄晶",
+            GM.slots(gmBlue) === 1 && me.equipment[EQUIP_TYPE.WEAPON] === gmBlue &&
+            gmD0.indexOf("铭槽：0/1") >= 0 && gmD0.indexOf("未刻") >= 0 &&
+            gmD0.indexOf("洗骨 80 玄晶（锁 1 槽 160 · 锁 2 槽 240 · 锁 3 槽 320）　定铭 400 玄晶") >= 0,
+            gmD0.slice(0, 60));
+
+        /* —— 24.5 洗骨（全洗，随机一铭）：扣 80 玄晶，当刻生效 —— */
+        let gx = gmXj();
+        gmOut = await cmd("guming xi 狐尾索");
+        const gmId1 = gmBlue.temp && gmBlue.temp.gm;
+        const gmA1 = GM.BY_ID[gmId1];
+        const gmExp1 = gmA1 ? Math.round(GM.val(gmA1, 2)) : -1;
+        me.recount();
+        check("洗骨（狐尾索，全洗）：扣 80 玄晶、耗材账对；槽一落一句新铭，输出给名字与实数；temp.gm 是单 id 字符串",
+            gmXj() === gx - 80 && !!gmA1 && gmBlue.temp.gm === gmId1 && !/,/.test(gmId1) &&
+            gmOut.indexOf(gmA1.name) >= 0 && gmOut.indexOf("耗玄晶 80 枚") >= 0 && gmOut.indexOf("—— 骨铭 ——") < 0,
+            "gm=" + gmId1 + " xjΔ=" + (gmXj() - gx));
+        check("新铭即刻生效：" + (gmA1 ? gmA1.name + " → " + gmA1.key + " 基线上浮 +" + gmExp1 : "?") + "（query_prop 叠加，与悟道 / 玄枢盘同层相加）",
+            !!gmA1 && Math.abs(me.query_prop(gmA1.key) - gmBase[gmA1.key] - gmExp1) < 0.01,
+            "key=" + (gmA1 && gmA1.key) + " qp=" + (gmA1 && me.query_prop(gmA1.key)) + " base=" + (gmA1 && gmBase[gmA1.key]));
+
+        /* —— 24.6 锁槽洗骨：锁住的槽原样保留，耗 ×(1+锁数) —— */
+        gx = gmXj();
+        gmOut = await cmd("guming xi 狐尾索 1");
+        check("锁槽洗骨（锁槽一）：耗 80 × (1+1) = 160 玄晶，锁住的槽原样保留（仍是「" + (gmA1 ? gmA1.name : "?") + "」）",
+            gmXj() === gx - 160 && gmBlue.temp.gm === gmId1 && gmOut.indexOf("耗玄晶 160 枚") >= 0 && gmOut.indexOf("锁 1 槽") >= 0,
+            "xjΔ=" + (gmXj() - gx) + " gm=" + gmBlue.temp.gm);
+        const gmLockBad = await cmd("guming xi 狐尾索 2");
+        check("槽号越界（狐尾索只 1 槽，却要锁第 2 槽）被拒：不扣玄晶、铭不动",
+            gmLockBad.indexOf("只有 1 个铭槽") >= 0 && gmBlue.temp.gm === gmId1 && gmXj() === gx - 160, gmLockBad.slice(0, 40));
+
+        /* 摆成确定态：槽一刻「见隙」（bj_per +3） */
+        GM.write(gmBlue, ["jianxi"]);
+        me.recount();
+
+        /* —— 24.7 定铭：指哪刻哪，扣 400（80×5）；recount 已跑 —— */
+        gx = gmXj();
+        gmOut = await cmd("guming ding 狐尾索 1 破锋");
+        const expGj = parseInt(me.str + (me.query_prop("gj") + me.query_prop("str") * me.str / 10) * (100 + me.query_prop("gj_per")) / 100);
+        check("定铭（狐尾索 1 破锋）：扣 400 玄晶（80×5），槽一刻成破锋 +4%（蓝档）；recount 已跑，gj 与公式严丝合缝；铭辞随铭同出",
+            gmBlue.temp.gm === "pofeng" && gmXj() === gx - 400 &&
+            Math.abs(me.query_prop("gj_per") - gmBase.gj_per - 4) < 0.01 && me.gj === expGj &&
+            gmOut.indexOf("攻击 +4%") >= 0 && gmOut.indexOf("铸剑的人临收手") >= 0,
+            "gj_per=" + me.query_prop("gj_per") + " base=" + gmBase.gj_per + " xjΔ=" + (gmXj() - gx));
+        const gmDup = await cmd("guming ding 狐尾索 1 破锋");
+        check("同槽已刻着同一条（再定破锋）被拒：不扣玄晶", gmDup.indexOf("已经刻着") >= 0 && gmXj() === gx - 400, gmDup.slice(0, 30));
+        const gmUnknown = await cmd("guming ding 狐尾索 1 天马行空");
+        check("定铭不认的词条（天马行空）被拒：不扣玄晶、铭不动",
+            gmUnknown.indexOf("骨铭里没有") >= 0 && gmBlue.temp.gm === "pofeng" && gmXj() === gx - 400, gmUnknown.slice(0, 30));
+        const gmNoSlot = await cmd("guming ding 狐尾索 3 见隙");
+        check("定铭槽号越界（狐尾索 3 号槽）被拒", gmNoSlot.indexOf("只有 1 个铭槽") >= 0 && gmXj() === gx - 400, gmNoSlot.slice(0, 30));
+
+        /* —— 24.8 玄晶不足：洗骨 / 定铭都拦住，账与铭一分不动 —— */
+        const gmXjObj = me.find_obj_bypath("st/xuanjing");
+        const gmXjHave = gmXjObj ? gmXjObj.count : 0;
+        if (gmXjObj) me.remove_obj(gmXjObj, gmXjHave);
+        const gmPoorXi = await cmd("guming xi 狐尾索");
+        const gmPoorDing = await cmd("guming ding 狐尾索 1 摧坚");
+        me.add_obj("st/xuanjing", gmXjHave);
+        check("玄晶 0 枚：洗骨被拒（要 80 枚）、定铭被拒（要 400 枚），铭仍是破锋，玄晶补回后分毫不差",
+            gmPoorXi.indexOf("玄晶不足") >= 0 && gmPoorDing.indexOf("玄晶不足") >= 0 &&
+            gmBlue.temp.gm === "pofeng" && gmXj() === gmHave0(gmXjHave),
+            gmPoorXi.slice(0, 30));
+        function gmHave0(v) { return v; }
+
+        /* —— 24.9 紫品（霜骸刀，2 槽）：一条无共鸣，两条同脉 ×1.2 —— */
+        const gmPurple = OBJ.CREATE("eq/shuanghaigu/dao");
+        me.add_obj(gmPurple);
+        me.equip(gmPurple);
+        me.recount();
+        const gmP0 = { gj_per: me.query_prop("gj_per"), bj_per: me.query_prop("bj_per") };
+        const gmPD = await cmd("guming 霜骸刀");
+        gx = gmXj();
+        gmOut = await cmd("guming ding 霜骸刀 1 破锋");
+        const qpP1 = me.query_prop("gj_per");
+        gmOut = await cmd("guming ding 霜骸刀 2 见隙");
+        me.recount();
+        check("紫品 2 槽（霜骸刀）：定铭各扣 2000；一条攻脉时破锋 +9%（不共鸣），补上见隙成同脉两条 → 破锋 9×1.2=10.8→11、见隙 6×1.2=7.2→7；面板见「共鸣 ×1.2」",
+            GM.slots(gmPurple) === 2 && gmXj() === gx - 4000 && gmPurple.temp.gm === "pofeng,jianxi" &&
+            Math.abs(qpP1 - gmP0.gj_per - 9) < 0.01 &&
+            Math.abs(me.query_prop("gj_per") - gmP0.gj_per - 11) < 0.01 && Math.abs(me.query_prop("bj_per") - gmP0.bj_per - 7) < 0.01 &&
+            gmOut.indexOf("共鸣 ×1.2") >= 0 && gmOut.indexOf("〈铭意共鸣·攻脉 2 条〉同脉各 ×1.2") >= 0,
+            "gj_perΔ=" + (me.query_prop("gj_per") - gmP0.gj_per) + " bj_perΔ=" + (me.query_prop("bj_per") - gmP0.bj_per));
+        check("紫品详情：洗骨 400 玄晶（锁 1 槽 800 · 锁 2 槽 1200 · 锁 3 槽 1600）　定铭 2000 玄晶",
+            gmPD.indexOf("洗骨 400 玄晶（锁 1 槽 800 · 锁 2 槽 1200 · 锁 3 槽 1600）　定铭 2000 玄晶") >= 0 && gmPD.indexOf("铭槽：0/2") >= 0,
+            (gmPD.match(/洗骨[^　]*/) || [""])[0]);
+
+        /* —— 24.10 橙品（定潮棍，2 槽）价目在面板上 —— */
+        const gmOrange = OBJ.CREATE("eq/bishui/gun");
+        me.add_obj(gmOrange);
+        const gmOD = await cmd("guming 定潮棍");
+        check("橙品 2 槽（定潮棍）：面板价目洗骨 800 玄晶（锁 1 槽 1600 · 锁 2 槽 2400 · 锁 3 槽 3200）　定铭 4000 玄晶",
+            GM.slots(gmOrange) === 2 && gmOD.indexOf("洗骨 800 玄晶（锁 1 槽 1600 · 锁 2 槽 2400 · 锁 3 槽 3200）　定铭 4000 玄晶") >= 0,
+            (gmOD.match(/洗骨[^　]*/) || [""])[0]);
+
+        /* —— 24.11 红品（白露薄刀，精炼 6）→ 4 槽；四铭同脉 → ×1.8 —— */
+        const gmRed = OBJ.CREATE("eq/bailu/dao");
+        gmRed.level_up(6);
+        me.add_obj(gmRed);
+        me.equip(gmRed);
+        me.recount();
+        const gmR0 = {};
+        for (const k of ["gj_per", "bj_per", "add_bjsh_per", "diff_fy_per"]) gmR0[k] = me.query_prop(k);
+        gx = gmXj();
+        const gmD1 = await cmd("guming ding 白露薄刀 1 破锋");
+        await cmd("guming ding 白露薄刀 2 见隙");
+        const gmD3 = await cmd("guming ding 白露薄刀 3 摧坚");
+        const gmD4 = await cmd("guming ding 白露薄刀 4 贯甲");
+        me.recount();
+        const gmRD = await cmd("guming 白露薄刀");
+        const gmProps4 = GM.propsOf(gmRed);
+        check("红品 + 精炼 6 → 4 槽（白露薄刀）：四次定铭共扣 30000 玄晶（7500×4）；四铭同属攻脉 → 共鸣 ×1.8：破锋 16×1.8→29、见隙 18、摧坚 24×1.8→43、贯甲 12×1.8→22",
+            GM.slots(gmRed) === 4 && gmXj() === gx - 30000 && gmRed.temp.gm === "pofeng,jianxi,cuijian,guanjia" &&
+            gmProps4.gj_per === 29 && gmProps4.bj_per === 18 && gmProps4.add_bjsh_per === 43 && gmProps4.diff_fy_per === 22 &&
+            Math.abs(me.query_prop("gj_per") - gmR0.gj_per - 29) < 0.01 && Math.abs(me.query_prop("bj_per") - gmR0.bj_per - 18) < 0.01 &&
+            Math.abs(me.query_prop("add_bjsh_per") - gmR0.add_bjsh_per - 43) < 0.01 && Math.abs(me.query_prop("diff_fy_per") - gmR0.diff_fy_per - 22) < 0.01 &&
+            gmD3.indexOf("〈铭意共鸣·攻脉 3 条〉同脉各 ×1.5") >= 0 && gmD4.indexOf("〈铭意共鸣·攻脉 4 条〉同脉各 ×1.8") >= 0,
+            "props=" + JSON.stringify(gmProps4));
+        check("红品面板：4/4 槽 · 四槽逐条（名字 / 脉属 / 实数 / 铭辞）· 洗骨 1500 玄晶（锁 1 槽 3000 · 锁 2 槽 4500 · 锁 3 槽 6000）　定铭 7500 玄晶",
+            gmRD.indexOf("铭槽：4/4") >= 0 && gmRD.indexOf("洗骨 1500 玄晶（锁 1 槽 3000 · 锁 2 槽 4500 · 锁 3 槽 6000）　定铭 7500 玄晶") >= 0 &&
+            ["破锋", "见隙", "摧坚", "贯甲"].every(n => gmRD.indexOf("<hig>" + n + "</hig>（攻脉）") >= 0) &&
+            gmRD.indexOf("攻击 +29%") >= 0 && gmRD.indexOf("暴击 +18%") >= 0 && gmRD.indexOf("暴击伤害 +43%") >= 0 && gmRD.indexOf("忽视防御 +22%") >= 0 &&
+            gmRD.indexOf("铸剑的人临收手") >= 0 && gmRD.indexOf("披甲的怕的不是重刃") >= 0,
+            (gmRD.match(/铭槽：[0-9]+\/[0-9]+/) || [""])[0]);
+        check("定铭输出带铭辞：定破锋时实算 +16% 并出「铸剑的人临收手」；定贯甲（第 4 条攻脉）实算 +22%（12×1.8）并出它自己的铭辞",
+            gmD1.indexOf("攻击 +16%") >= 0 && gmD1.indexOf("铸剑的人临收手") >= 0 &&
+            gmD4.indexOf("忽视防御 +22%") >= 0 && gmD4.indexOf("披甲的怕的不是重刃") >= 0,
+            (gmD4.match(/忽视防御[^　]*/) || [""])[0]);
+
+        /* —— 24.12 精炼退回：4 槽 → 3 槽，第 4 槽暂不生效、共鸣降档；temp.gm 四个 id 仍留着 —— */
+        gmRed.level_up(3); me.recount();
+        const gmArrL = (gmRed.temp.gm || "").split(",");
+        check("精炼退回 6→3：铭槽 4→3，第 4 槽（贯甲）暂不生效，共鸣 ×1.8 → ×1.5（破锋 24 / 见隙 15 / 摧坚 36，忽视防御归零）；temp.gm 四个 id 原封留着",
+            GM.slots(gmRed) === 3 && gmArrL.length === 4 && gmArrL[3] === "guanjia" &&
+            Math.abs(me.query_prop("gj_per") - gmR0.gj_per - 24) < 0.01 &&
+            Math.abs(me.query_prop("bj_per") - gmR0.bj_per - 15) < 0.01 &&
+            Math.abs(me.query_prop("add_bjsh_per") - gmR0.add_bjsh_per - 36) < 0.01 &&
+            Math.abs(me.query_prop("diff_fy_per") - gmR0.diff_fy_per) < 0.01,
+            "gj_perΔ=" + (me.query_prop("gj_per") - gmR0.gj_per) + " fyΔ=" + (me.query_prop("diff_fy_per") - gmR0.diff_fy_per));
+        gmRed.level_up(6); me.recount();
+        check("精炼复回 6：第 4 槽的贯甲回来、共鸣回 ×1.8（破锋 +29 / 贯甲 +22）",
+            GM.slots(gmRed) === 4 && Math.abs(me.query_prop("gj_per") - gmR0.gj_per - 29) < 0.01 && Math.abs(me.query_prop("diff_fy_per") - gmR0.diff_fy_per - 22) < 0.01,
+            "gj_perΔ=" + (me.query_prop("gj_per") - gmR0.gj_per));
+
+        /* —— 24.13 锁槽上限：4 槽全锁被拒 —— */
+        gx = gmXj();
+        const gmLock4 = await cmd("guming xi 白露薄刀 1 2 3 4");
+        check("一次锁 4 槽被拒「一次至多锁 3 槽」：不扣玄晶、铭不动",
+            gmLock4.indexOf("至多锁 3 槽") >= 0 && gmXj() === gx && gmRed.temp.gm === "pofeng,jianxi,cuijian,guanjia", gmLock4.slice(0, 40));
+
+        /* —— 24.14 全洗：六连洗，每次四槽互不重复，且都各扣 1500 —— */
+        gx = gmXj();
+        let gmDupBad = 0, gmSixOK = 0, gmSixSample = "";
+        for (let i = 0; i < 6; i++) {
+            const before = gmRed.temp.gm;
+            const o = await cmd("guming xi 白露薄刀");
+            const arr = (gmRed.temp.gm || "").split(",");
+            const set = new Set(arr);
+            if (arr.length === 4 && set.size === 4 && arr.every(x => GM.BY_ID[x]) && gmRed.temp.gm !== before) gmSixOK++;
+            else gmDupBad++;
+            gmSixSample = gmRed.temp.gm;
+        }
+        check("六连全洗：每次 4 槽、槽槽不重、四 id 都是真词条、每次都与上一次不同（无保底纯随机）；共扣 6×1500=9000 玄晶",
+            gmDupBad === 0 && gmSixOK === 6 && gmXj() === gx - 9000, gmSixOK + "/6 " + gmSixSample);
+
+        /* —— 24.15 带锁洗：锁 1、2 槽，后两槽重掷且不撞锁住的 —— */
+        const gmKeep = gmRed.temp.gm.split(",");
+        gx = gmXj();
+        gmOut = await cmd("guming xi 白露薄刀 1 2");
+        const gmArr3 = gmRed.temp.gm.split(",");
+        check("锁 1、2 槽洗骨：耗 1500 × 3 = 4500 玄晶；槽一、槽二原样不动，槽三、槽四重掷且与锁住的两条各不重复",
+            gmXj() === gx - 4500 && gmArr3.length === 4 && gmArr3[0] === gmKeep[0] && gmArr3[1] === gmKeep[1] &&
+            new Set(gmArr3).size === 4 && gmArr3.every(x => GM.BY_ID[x]) && gmOut.indexOf("耗玄晶 4500 枚") >= 0,
+            gmArr3.join(","));
+
+        /* —— 24.16 精炼退着洗：按当下 3 槽写回，第 4 槽截掉 —— */
+        const gmK1 = gmRed.temp.gm.split(",")[0];
+        gmRed.level_up(3); me.recount();
+        gx = gmXj();
+        gmOut = await cmd("guming xi 白露薄刀 1");
+        const gmArrCut = gmRed.temp.gm.split(",");
+        check("精炼 3 级时洗骨（锁槽一）：耗 1500 × 2 = 3000；只按当下 3 槽写回，第 4 槽截掉（temp.gm 只剩 3 个），槽一保留",
+            GM.slots(gmRed) === 3 && gmRed.temp.gm.split(",").length === 3 && gmArrCut[0] === gmK1 &&
+            new Set(gmArrCut).size === 3 && gmXj() === gx - 3000 && gmOut.indexOf("耗玄晶 3000 枚") >= 0,
+            gmRed.temp.gm);
+        gmRed.level_up(6); me.recount();
+        check("精炼复回 6 后第 4 槽空着（按 3 槽写回时截掉的，回来是「未刻」）；再定铭第 4 槽就位并即刻生效",
+            GM.slots(gmRed) === 4 && GM.list(gmRed)[3] === null, GM.ids(gmRed).join(","));
+
+        /* —— 24.17 定铭补第 4 槽：挑一条当下没有的，按真实共鸣算实数 —— */
+        const gmUsed = gmRed.temp.gm.split(",");
+        const gmFree = GM.AFFIX.filter(a => gmUsed.indexOf(a.id) < 0)[0];
+        const gmPreKey = me.query_prop(gmFree.key);
+        gx = gmXj();
+        gmOut = await cmd("guming ding 白露薄刀 4 " + gmFree.name);
+        me.recount();
+        const gmArrF = GM.list(gmRed), gmCntF = GM.clsCount(gmArrF);
+        const gmMulF = GM.MUL[gmCntF[gmFree.cls]] || 1;
+        const gmExpF = Math.round(GM.val(gmFree, 6) * gmMulF);
+        check("定铭补第 4 槽（" + gmFree.name + "，耗 7500）：slot4 落位；其 " + gmFree.key + " 按同脉条数（" + gmCntF[gmFree.cls] + " 条 → ×" + gmMulF + "）实算 +" + gmExpF + "%",
+            gmRed.temp.gm.split(",")[3] === gmFree.id && gmXj() === gx - 7500 &&
+            Math.abs(me.query_prop(gmFree.key) - gmPreKey - gmExpF) < 0.01 && gmOut.indexOf(gmFree.line) >= 0,
+            "Δ=" + (me.query_prop(gmFree.key) - gmPreKey) + " exp=" + gmExpF);
+
+        /* —— 24.18 装备描述 / info / 未穿不计 —— */
+        const gmDesc = gmRed.get_desc(me);
+        const gmRS = GM.resLines(gmRed);
+        check("装备描述追加「—— 骨铭 ——」段：四槽逐行 + 共鸣行（4 槽 3 脉必有同脉两条 → 至少一行共鸣）",
+            gmDesc.indexOf("—— 骨铭 ——") >= 0 && gmDesc.indexOf("槽四") >= 0 && gmDesc.indexOf(gmFree.name) >= 0 &&
+            gmRS.length >= 1 && gmDesc.indexOf(gmRS[0]) >= 0,
+            gmRS.join(" "));
+        const gmInfo = await cmd("info");
+        check("info 接骨铭一行：「骨铭：已刻 4/… 槽　共鸣 … 处」",
+            /骨铭：已刻 4\/\d+ 槽　共鸣 \d+ 处/.test(gmInfo), (gmInfo.match(/骨铭：[^（<\n]*/) || [""])[0]);
+        const gmEqGj = me.query_prop("gj_per");
+        const gmHasGj = (GM.propsOf(gmRed) || {}).gj_per || 0;
+        me.unequip(gmRed); me.recount();
+        const gmOffGj = me.query_prop("gj_per");
+        me.equip(gmRed); me.recount();
+        check("骨铭只认穿在身上的：脱下白露薄刀，攻击加成立刻少掉 " + gmHasGj + "%（归零），穿回即刻复原",
+            Math.abs((gmEqGj - gmOffGj) - gmHasGj) < 0.01 && Math.abs(me.query_prop("gj_per") - gmEqGj) < 0.01,
+            "Δ=" + (gmEqGj - gmOffGj) + " 铭=" + gmHasGj);
+
+        /* —— 24.19 与器纹各占各的 temp 键；洗骨不动器纹；clone 随行 —— */
+        if (!gmRed.temp) gmRed.temp = {};
+        gmRed.temp.qiwen = "huixiang";
+        await cmd("guming xi 白露薄刀");
+        const gmQwKeep = gmRed.temp.qiwen === "huixiang";
+        const gmClone = gmRed.clone(me);
+        const gmCloneOK = !!gmClone && gmClone.temp && gmClone.temp.gm === gmRed.temp.gm && GM.slots(gmClone) === 4 &&
+            JSON.stringify(GM.propsOf(gmClone)) === JSON.stringify(GM.propsOf(gmRed));
+        delete gmRed.temp.qiwen;
+        if (gmClone && gmClone.temp) delete gmClone.temp.qiwen;
+        check("与器纹并存：洗骨只写 temp.gm，不碰 temp.qiwen（回响纹还在）；clone 出的新件连同骨铭与实数一并带着走",
+            gmQwKeep && gmCloneOK, "qw=" + gmQwKeep + " clone=" + gmCloneOK);
+
+        /* —— 24.20 被拒的子令不得多吐一句引擎的「什么？」 —— */
+        const gmNoArgXi = await cmd("guming xi");
+        const gmNoArgDing = await cmd("guming ding");
+        const gmBadSub = await cmd("guming hehe");
+        const gmNotHave = await cmd("guming xi 根本没有的刀");
+        const gmNoise = [gmGreenXi, gmLockBad, gmDup, gmUnknown, gmNoSlot, gmPoorXi, gmPoorDing, gmLock4, gmNoArgXi, gmNoArgDing, gmBadSub, gmNotHave];
+        check("被拒 / 缺参的子令只回自家一句，不夹带引擎的「什么？」（enter 不把 G.xi / G.ding 的 false 往外传）",
+            gmNoise.every(t => t.indexOf("什么？") < 0) && gmNoArgXi.indexOf("要洗哪件装备") >= 0 && gmNoArgDing.indexOf("要定哪件装备") >= 0 &&
+            gmBadSub.indexOf("骨铭只认子令") >= 0 && gmNotHave.indexOf("洗骨找不着") >= 0,
+            gmNoise.filter(t => t.indexOf("什么？") >= 0).length + "/" + gmNoise.length + " 带噪声");
+
+        /* —— 24.21 存档口径：temp.gm 是「逗号串的 id / -」，无对象 —— */
+        const gmStr = gmRed.temp.gm || "";
+        const gmPlain = typeof gmStr === "string" && gmStr.split(",").every(x => x === "-" || !!GM.BY_ID[x]) && gmStr.indexOf("{") < 0;
+        check("存档口径：temp.gm 是逗号串的 id 或「-」（format_temp 存得下，无对象无数组），整串可原样还原成四槽",
+            gmPlain && gmStr.split(",").length === 4, gmStr);
+
+        /* 收尾：摘掉测试装备、原武器复位 */
+        try { me.unequip(gmRed); } catch (e) { }
+        try { if (gmOldW) me.equip(gmOldW); } catch (e) { }
+        me.recount();
+        me.hp = me.max_hp; me.mp = me.max_mp;
+    }
     /* 收尾：出本、散桩 */
     if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
     try { me.end_fight(); } catch (e) { }
@@ -2169,7 +2474,7 @@ class FakeSocket {
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.3 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火与壶天灵田）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.4 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火、壶天灵田与骨铭词条）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;
