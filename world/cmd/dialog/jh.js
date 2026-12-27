@@ -64,7 +64,7 @@ this.enter = function (me, type, arg, isstart) {
             }
             return me.send_commands('cr ' + fb.id + " 1 0", "进入副本");
         } else if (isstart == "start3") {
-            if (!fb.is_multi) return me.notify(fb.name + "没有组队模式。");
+            if (!fb.can_team()) return me.notify(fb.name + "没有组队模式。");
             if (!me.team) return me.notify("你目前没有在队伍当中，无法进入组队副本。");
             if (me.team[0] !== me) return me.notify("只有队长可以开启组队副本。");
             return me.send_commands('cr ' + fb.id + " 2 0", "进入副本");
@@ -157,7 +157,12 @@ this.return_fbdesc = function (me, index) {
     obj.status = this.fb_status(fb);
     var exp = fb.query_exp();
     obj.reward = "获得" + exp + "点修为，" + exp + "点潜能\n掉落或解谜奖励：\n" + this.fb_drops(fb);
-    obj.diffs = [1, fb.is_diffi ? 1 : 0, fb.is_multi ? 1 : 0];
+    obj.diffs = [1, fb.is_diffi ? 1 : 0, fb.can_team() ? 1 : 0];
+    if (fb.multi_opt && WORLD.TONGXING) {
+        var TT = WORLD.TONGXING;
+        obj.reward += "\n同行通道（组队进入）：每人修为 ×1.2；首通同契 玄晶 ×" + TT.bonus(fb) + " ＋ 悟道石 ×" + TT.FIRST_WS
+            + "（你：" + (TT.got(me, fb) ? "已领" : "未领") + "）；累计同行 " + TT.cnt(me) + " 次";
+    }
     fb.json = JSON.stringify(obj);
     me.send(fb.json);
 };
@@ -187,7 +192,7 @@ this.fb_status = function (fb) {
         ss_0 = WORLD.DATA.query_temp(fb_key);
         status[1] = ss_0 ? [1, ss_0] : [0, fb.ss_title ?? ""];
     } else status[1] = null;
-    if (fb.is_multi) {
+    if (fb.can_team()) {
         fb_key = "fb_first_" + fblock + "_2";
         ss_0 = WORLD.DATA.query_temp(fb_key);
         status[2] = ss_0 ? [1, ss_0] : [0, ""];

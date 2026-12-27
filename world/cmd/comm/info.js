@@ -66,5 +66,13 @@ this.enter = function (me, tid) {
             str.push("骨铭：未刻（guming 查看）\n");
         }
     }
+    if (WORLD.TONGXING) {
+        var txN = WORLD.TONGXING.cnt(me);
+        if (txN > 0) {
+            str.push("同行录：同行 ", txN, " 次（tongxing 查看）\n");
+        } else {
+            str.push("同行录：未同行（tongxing 查看中段九处同契）\n");
+        }
+    }
     notifier.send(str.join(""));
 };

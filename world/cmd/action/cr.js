@@ -191,7 +191,7 @@ function fb_start(me, path) {
         return me.notify(fb.name + "没有困难模式!");
     }
     if (diff_type == 2) {
-        if (!fb.is_multi)
+        if (!fb.can_team())
             return me.notify(fb.name + "没有组队模式!");
         if (!me.team || !me.team.length)
             return me.notify("你没有组队无法进入组队模式!");
@@ -347,7 +347,9 @@ function fb_over(me) {
                 }
             }
 
-            if (is_first_k)
+            /* v1.6 同行：组队通道的 100% 通关每一次都过一遍首杀登记（fb_first_check 自身幂等）——
+               中段可选组队副本早已解锁，is_first_k 不会亮，靠这一句才记得上 fb_first_<序号>_2 */
+            if (is_first_k || diff === 2)
                 fb_first_check(me, fb, area, diff);
 
 
@@ -357,6 +359,10 @@ function fb_over(me) {
         if (diff === 1) { exp = Math.round(exp * 1.6); pot = Math.round(pot * 1.6); }
         else if (diff === 2) { exp = Math.round(exp * 1.2); pot = Math.round(pot * 1.2); }
         me.add_exp(exp, pot);
+        /* v1.6 同行录：可选组队副本 · 同行通道 · 100% · 队里真人 ≥2 才计一笔 */
+        if (diff === 2 && p >= 100 && fb.parent.multi_opt && WORLD.TONGXING) {
+            WORLD.TONGXING.onClear(me, fb.parent, WORLD.TONGXING.teamPlayers(me.team));
+        }
         if ((!me.team || me.team[0] === me) && me.query_temp('fbbs', 0) === 1) {
             me.remove_temp('fbbs');
         }
@@ -407,7 +413,10 @@ function fb_first_check(me, fb, area, diff) {
     var fb_key2 = "fb_first_" + fblock;
     var ss_users = WORLD.DATA.query_temp(fb_key2);
     var teams = me.team || [me];
-    if (ss_users) {
+    /* v1.6 同行：组队通道(diff 2)的首杀是「本模式的记录」，以 fb_first_<序号>_2 自身是否已被取走为准（上面那一道已挡）；
+       不再拿「不限模式的首通名单」去挡——否则中段可选组队副本里先单人通了的人，永远记不上组队首杀。
+       普通 / 困难两路（diff 0/1）照旧按这份名单去重。 */
+    if (diff !== 2 && ss_users) {
         for (var i = 0; i < teams.length; i++) {
             if (ss_users.indexOf(teams[i].id) !== -1) {
                 return;//存在任意一个位置就算重复

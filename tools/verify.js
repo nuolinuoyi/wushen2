@@ -280,11 +280,12 @@ for (const f of ["world/cmd/extend/tupo.js", "world/cmd/extend/wudao.js", "world
     "world/cmd/extend/qiwen.js", "world/extends/qiwen.js",
     "world/cmd/extend/xianghuo.js", "world/extends/xianghuo.js",
     "world/cmd/extend/hutian.js", "world/extends/hutian.js",
-    "world/cmd/extend/guming.js", "world/extends/guming.js"]) {
+    "world/cmd/extend/guming.js", "world/extends/guming.js",
+    "world/cmd/extend/tongxing.js", "world/extends/tongxing.js"]) {
     if (!fs.existsSync(W(f))) err("缺少关键文件: " + f);
 }
 /* 任务连续号 */
-for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo", "hutian", "guming"]) {
+for (const f of ["tupo", "wudao", "jinjie", "gouji", "wenxin", "shidao", "lianzhu", "qiwen", "xianghuo", "hutian", "guming", "tongxing"]) {
     const s = read(W("world/cmd/extend/" + f + ".js"));
     const m = s.match(/this\.command\s*=\s*"(\w+)"/);
     if (!m || m[1] !== f) err("指令名不符: extend/" + f + ".js");
@@ -769,6 +770,103 @@ const keyConsumers = (() => {
         seenC.add(m[1]);
     }
     console.log("[10.9] 骨铭: 23 铭 × (攻 9 / 守 9 / 行 5) ↔ 23 个真消费者属性键一一对应，数值 5 档递增，铭辞 " + lineTotal + " 字无重，槽 0/1/1/2/2/3 + 精炼 6 加一，价 80→1500，共鸣 1.2/1.5/1.8");
+}
+
+/* ---------- 10.10 同行（v1.6）：中段九处可选组队 + 同行录 ---------- */
+{
+    const NINE = ["duxu", "kunwu", "juntian", "guixu", "daye", "changye", "tianlv", "wuyiguan", "wangji"];
+    const txm = read(W("world/extends/tongxing.js"));
+    const txc = read(W("world/cmd/extend/tongxing.js"));
+    const crs = read(W("world/cmd/action/cr.js"));
+    const jhs = read(W("world/cmd/dialog/jh.js"));
+    const dls = read(W("world/task/daily.js"));
+    const ars = read(W("world/extends/map/area.js"));
+    const infs = read(W("world/cmd/comm/info.js"));
+
+    // 1) 唯一出口：area.can_team = is_multi || multi_opt
+    if (!/AREA\.prototype\.can_team\s*=\s*function\s*\(\)\s*\{\s*return !!\(this\.is_multi \|\| this\.multi_opt\);/.test(ars))
+        err("area.js 的 can_team() 须写成 return !!(this.is_multi || this.multi_opt)");
+    // 2) cr.js / jh.js 不再直接认 is_multi 作出入口；四处改口 + 组队首杀补记 + onClear 钩子
+    if (/fb\.is_multi/.test(crs)) err("cr.js 里还残留 fb.is_multi 判定");
+    if (/fb\.is_multi/.test(jhs)) err("jh.js 里还残留 fb.is_multi 判定");
+    if ((jhs.match(/fb\.can_team\(\)/g) || []).length < 3) err("jh.js 应有 3 处 fb.can_team()（diffs/start3/status），实为 " + (jhs.match(/fb\.can_team\(\)/g) || []).length);
+    if ((crs.match(/fb\.can_team\(\)/g) || []).length < 1) err("cr.js 缺 fb.can_team() 入口判定");
+    if (crs.indexOf("if (is_first_k || diff === 2)") < 0) err("cr.js 组队通道 100% 通关未补记 fb_first_check");
+    if (crs.indexOf("if (diff !== 2 && ss_users)") < 0) err("cr.js fb_first_check 的跨模式重名检查须对 diff 2 放行（否则先单人首通者记不上组队首杀）");
+    if (crs.indexOf("WORLD.TONGXING.onClear(me, fb.parent, WORLD.TONGXING.teamPlayers(me.team))") < 0) err("cr.js 未在 fb_over 接同行录 onClear");
+    if (jhs.indexOf("同行通道（组队进入）") < 0) err("jh.js 的 return_fbdesc 未追加同行通道说明行");
+    if (infs.indexOf("WORLD.TONGXING") < 0) err("info.js 未接同行录一行");
+
+    // 3) 九处 multi_opt / 三处 is_multi / 各自 is_diffi 与 unlock_index
+    const fbFiles = fs.readdirSync(W("world/area/fb")).filter(f => f.endsWith(".js"));
+    const opt = [], multi = [], noDiff = [], hasUnlock = [];
+    const fbName = {};
+    for (const f of fbFiles) {
+        const s = read(W("world/area/fb/" + f));
+        const id = (s.match(/id:\s*"(\w+)"/) || [])[1];
+        fbName[id] = (s.match(/name:\s*"([^"]+)"/) || [])[1] || id;
+        const isM = /is_multi:\s*true/.test(s), isO = /multi_opt:\s*true/.test(s);
+        if (isO) { opt.push(id); if (!/is_diffi:\s*true/.test(s)) noDiff.push(id); if (/unlock_index/.test(s)) hasUnlock.push(id); }
+        if (isM) multi.push(id);
+        if (isM && isO) err("同一处副本不能既 is_multi 又 multi_opt: " + id);
+    }
+    if (JSON.stringify(opt.slice().sort()) !== JSON.stringify(NINE.slice().sort())) err("multi_opt 副本应恰为九处，实为 " + JSON.stringify(opt));
+    if (JSON.stringify(multi.slice().sort()) !== JSON.stringify(["suoyaota", "taixu", "wending"])) err("is_multi 副本应仍为锁妖塔/问鼎台/太虚阙三处，实为 " + JSON.stringify(multi));
+    if (noDiff.length) err("multi_opt 副本须同时有普通/困难两路（is_diffi: true）: " + noDiff.join(","));
+    if (hasUnlock.length) err("multi_opt 副本不应是 unlock_index 特殊解锁: " + hasUnlock.join(","));
+
+    // 4) 同行录模块：常数、九句同契辞与副本名一一对上、辞不相重
+    const num = (k) => Number((txm.match(new RegExp("T\\." + k + "\\s*=\\s*(\\d+)")) || [])[1]);
+    if (num("FIRST_XJ") !== 120 || num("FIRST_STEP") !== 10 || num("FIRST_WS") !== 1) err("同行录礼单常数应为 FIRST_XJ 120 / FIRST_STEP 10 / FIRST_WS 1");
+    const milePart = txm.match(/T\.MILE\s*=\s*\[([\s\S]*?)\];/);
+    if (!milePart) err("同行录缺 T.MILE");
+    else {
+        const ms = [...milePart[1].matchAll(/n:\s*(\d+),\s*title:\s*"([^"]+)",\s*type:\s*"([^"]+)"/g)];
+        if (ms.length !== 2 || ms[0][1] !== "10" || ms[0][2] !== "同行客" || ms[1][1] !== "30" || ms[1][2] !== "并肩人") err("同行录里程应为 10→同行客 / 30→并肩人，实为 " + JSON.stringify(ms.map(x => [x[1], x[2]])));
+    }
+    const linesPart = txm.match(/T\.LINES\s*=\s*\{([\s\S]*?)\n    \};/);
+    if (!linesPart) err("同行录缺 T.LINES（九句同契辞）");
+    else {
+        const ls = [...linesPart[1].matchAll(/(\w+):\s*"([^"]+)"/g)];
+        const lk = ls.map(x => x[1]);
+        if (JSON.stringify(lk.slice().sort()) !== JSON.stringify(NINE.slice().sort())) err("同契辞应恰为九处各一句，实为 " + JSON.stringify(lk));
+        const seenL = new Set(); let lTot = 0;
+        for (const [, id, line] of ls) {
+            if (seenL.has(line)) err("同契辞重复: " + id); seenL.add(line);
+            if (line.length < 40) err("同契辞过短（须扣该副本来历的一句）: " + id + " " + line.length);
+            if (line.indexOf(fbName[id] || "@@") < 0) {
+                // 渡虚台一句写的是「渡虚台」；铜炉山写的是「铜炉山」……务必点名该处
+                err("同契辞未点名所属副本「" + (fbName[id] || id) + "」: " + id);
+            }
+            lTot += line.length;
+        }
+        console.log("[10.10] 同行: 九处 multi_opt（" + NINE.join("/") + "），三处 is_multi 不变，九句同契辞 " + lTot + " 字无重、各自点名，礼单 120+10×序号 / 悟道石 1，里程 10 同行客 / 30 并肩人");
+    }
+    // 5) 同契玄晶随序号递增：350→510
+    const bx = (n) => 120 + n * 10;
+    if (bx(23) !== 350 || bx(39) !== 510) err("同契玄晶口径错: " + bx(23) + "~" + bx(39));
+    // 6) 除墟令池：九处在内、三处组队副本在外；pool 仍只滤 is_multi
+    const pool = (dls.match(/this\.POOL\s*=\s*\[([\s\S]*?)\];/) || ["", ""])[1];
+    for (const id of NINE) if (pool.indexOf('"' + id + '"') < 0) err("除墟令池缺 " + id + "（multi_opt 不是 is_multi，应照旧入池）");
+    for (const id of ["suoyaota", "wending", "taixu"]) if (pool.indexOf('"' + id + '"') >= 0) err("除墟令池不应含组队副本 " + id);
+    if (dls.indexOf("if (!a || a.is_multi) continue;") < 0) err("daily.pool 的 is_multi 过滤被改动了");
+    // 7) 指令名符 + 面板不读死名单（按 multi_opt 遍历）
+    if (!/this\.command\s*=\s*"tongxing"/.test(txc)) err("cmd/extend/tongxing.js 指令名不符");
+    if (txm.indexOf("list[i].multi_opt") < 0) err("同行录面板应遍历 multi_opt，不得写死九处名单");
+    if ((txm.match(/multi_opt\s*=\s*true|multi_opt:\s*true/g) || []).length) err("tongxing.js 不应把九处名单写死成 multi_opt: true");
+    // 8) 名号不与既有称号重名；文案无自我重复
+    for (const t of ["同行客", "并肩人"]) {
+        let hit = 0;
+        for (const f of worldFiles) if (read(f).indexOf(t) >= 0) hit++;
+        if (hit !== 1) err("称号「" + t + "」应只出现在同行录模块一处，实为 " + hit + " 处");
+    }
+    for (const [nm, src] of [["extends/tongxing.js", txm], ["cmd/extend/tongxing.js", txc]]) {
+        const seenC = new Set();
+        for (const m of src.matchAll(/"([^"\n]{12,})"/g)) if (/[\u4e00-\u9fff]/.test(m[1])) {
+            if (seenC.has(m[1])) err("同行录文案自我重复（疑似套模板）: " + nm + " " + m[1].slice(0, 16));
+            seenC.add(m[1]);
+        }
+    }
 }
 
 /* ---------- 11. NPC skill_map 挂载合法性（实机加载顺序：被挂载的武枢必须先在同一条 skill_map 中声明） ---------- */

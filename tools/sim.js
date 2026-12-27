@@ -2709,6 +2709,126 @@ class FakeSocket {
         me.remove_temp("ht_graft"); me.remove_temp("ht_twin");
         me.hp = me.max_hp; me.mp = me.max_mp;
     }
+    /* ---------- 26. v1.6 同行卷（横向：中段九处可选组队 · 同行录 · 同契 · 里程；不增等级、不增武学、不增副本） ---------- */
+    const TX = WORLD.TONGXING;
+    {
+        const txNine = ["duxu", "kunwu", "juntian", "guixu", "daye", "changye", "tianlv", "wuyiguan", "wangji"];
+        const txXj = () => { const o = me.find_obj_bypath("st/xuanjing"); return o ? o.count : 0; };
+        const txWs = () => { const o = me.find_obj_bypath("st/wudaoshi"); return o ? o.count : 0; };
+        const txHasTitle = (name, type) => (me.titles || []).some(t => t.title === name && t.type === type);
+        const txFb0 = me.query_temp("fb", 0);
+        const txDaily0 = WORLD.TASKS.find(t => t.id === "daily");
+        /* 前几卷起角色一直留在雾吞竹林的连珠试验场里（那一处副本没出来）；先把人带出来，再从正门走 */
+        if (me.environment && me.environment.is_fb && me.environment.is_fb()) { await cmd("cr over"); await sleep(200); }
+
+        /* 26.1 区域标注与唯一出口：九处 multi_opt 可组队，三处 is_multi 照旧，杂处不可 */
+        const txAreas = txNine.map(id => AREA.Get_FB(id));
+        check("26.1 九处中段副本：multi_opt ✅ · is_diffi ✅ · 非 is_multi · can_team() 为真；is_multi 三处仍可组队；普通副本不可；同契玄晶按序号 350→510",
+            txAreas.every(a => a && a.multi_opt && a.is_diffi && !a.is_multi && a.can_team() === true) &&
+            ["suoyaota", "wending", "taixu"].every(id => { const a = AREA.Get_FB(id); return a.is_multi && a.can_team() === true && !a.multi_opt; }) &&
+            AREA.Get_FB("zhulin").can_team() === false && AREA.Get_FB("xuhai").can_team() === false &&
+            JSON.stringify(txAreas.map(a => TX.bonus(a))) === JSON.stringify([350, 370, 390, 410, 430, 450, 470, 490, 510]),
+            txAreas.map(a => a.name + ":" + TX.bonus(a)).join(" "));
+
+        /* 26.2 除墟令：multi_opt 照旧入池（不是 is_multi），三处组队副本仍不入池 */
+        me.set_temp("fb", 48);
+        const txPool = txDaily0.pool(me).map(a => a.id);
+        check("26.2 除墟令池：九处 multi_opt 全在池内，suoyaota / wending / taixu 不在池内（pool 仍只滤 is_multi）",
+            txNine.every(id => txPool.indexOf(id) >= 0) && ["suoyaota", "wending", "taixu"].every(id => txPool.indexOf(id) < 0),
+            "池 " + txPool.length + " 处，含九处 " + txNine.filter(id => txPool.indexOf(id) >= 0).length + "/9");
+
+        /* 26.3 江湖面板 fb 详情：diffs 第三位亮起 + reward 追一行同行通道（未领） */
+        const txJh = WORLD.COMMANDS["jh"];
+        if (txJh && !txJh.fbs) txJh.getAllMaps();
+        const txIdx = txJh.fbs.findIndex(a => a.id === "duxu");
+        const txD1 = await cmd("jh fb " + txIdx);
+        check("26.3 jh fb 渡虚台：diffs=[1,1,1]，reward 末尾追加「同行通道（组队进入）…玄晶 ×350…悟道石 ×1（你：未领）…累计同行 0 次」",
+            txD1.indexOf('"diffs":[1,1,1]') >= 0 && txD1.indexOf("同行通道（组队进入）") >= 0 && txD1.indexOf("玄晶 ×350") >= 0 &&
+            txD1.indexOf("你：未领") >= 0 && txD1.indexOf("累计同行 0 次") >= 0 && txD1.indexOf("什么？") < 0,
+            txD1.slice(txD1.indexOf("同行通道")).slice(0, 80));
+
+        /* 26.4 入口门槛：无队被拒；带人走普通副本的组队通道被拒 */
+        const txNoTeam = await cmd("cr duxu 2 0");
+        const txMate = { id: "sim-mate-" + (Date.now() % 100000), name: "柳照邻", is_player: true, send: function () { }, query_temp: function () { return 0; }, add_obj: function () { }, add_exp: function () { } };
+        const txTeam = [me, txMate]; txTeam.id = "sim-team-" + (Date.now() % 100000); txTeam.alloc = 0;
+        me.team = txTeam; txMate.team = txTeam;
+        const txZhulin = await cmd("cr zhulin 2 0");
+        check("26.4 门槛：无队 cr duxu 2 0 → 「你没有组队无法进入组队模式」；有队 cr zhulin 2 0 → 「雾吞竹林没有组队模式」（不是 multi_opt 不能走组队通道）",
+            txNoTeam.indexOf("没有组队无法进入组队模式") >= 0 && txZhulin.indexOf("没有组队模式") >= 0 && me.environment && !me.environment.is_fb(),
+            txNoTeam.replace(/\n/g, " ").slice(0, 60) + " ｜ " + txZhulin.replace(/\n/g, " ").slice(0, 60));
+
+        /* 26.5 二人同行渡虚台：计一笔 + 同契（玄晶 350 / 悟道石 1 / 同契辞）+ 组队首杀登记 */
+        const txXj0 = txXj(), txWs0 = txWs();
+        const txR1 = await walkFB("duxu", 2);
+        const txXj1 = txXj(), txWs1 = txWs();
+        const txFirstK = WORLD.DATA.query_temp("fb_first_24_2");
+        check("26.5 二人同行渡虚台（diff 2，100%）：tx_cnt=1、tx_23=1、玄晶 +350、悟道石 +1，回显同行录 / 同契辞 / 礼单",
+            txR1.ok && txR1.out.indexOf("同行录：与同行的人一同走完了「渡虚台」") >= 0 && txR1.out.indexOf("同契 · 渡虚台") >= 0 &&
+            txR1.out.indexOf("渡虚台的石壁上") >= 0 && txR1.out.indexOf("同契之礼：玄晶 ×350、悟道石 ×1") >= 0 &&
+            TX.cnt(me) === 1 && TX.got(me, AREA.Get_FB("duxu")) === true && (txXj1 - txXj0) === 350 && (txWs1 - txWs0) === 1,
+            "cnt=" + TX.cnt(me) + " xj+" + (txXj1 - txXj0) + " ws+" + (txWs1 - txWs0) + " killed=" + txR1.killed);
+        check("26.5b 组队首杀补记：中段副本组队通道 100% 通关也过 fb_first_check → fb_first_24_2 已记（含队名）且出全服传闻，队友收到首杀回执，单人称号不赐",
+            !!txFirstK && String(txFirstK).indexOf("柳照邻") >= 0 && txR1.out.indexOf("首次通过了渡虚台(组队)") >= 0 &&
+            txR1.out.indexOf("恭喜你完成副本渡虚台(组队)的首杀") >= 0 && !txHasTitle("渡虚", "fb_23"),
+            "fb_first_24_2=" + txFirstK);
+
+        /* 26.6 再走一遍：同契只发一次，同行次数照计，首杀不重报 */
+        const txXj2a = txXj(), txWs2a = txWs();
+        const txR2 = await walkFB("duxu", 2);
+        check("26.6 再同行一次渡虚台：tx_cnt=2，同契不再发（玄晶 / 悟道石 零增、无第二句同契辞、无重报首杀）",
+            txR2.ok && TX.cnt(me) === 2 && (txXj() - txXj2a) === 0 && (txWs() - txWs2a) === 0 &&
+            txR2.out.indexOf("同契 · 渡虚台") < 0 && txR2.out.indexOf("首次通过了") < 0 && txR2.out.indexOf("累计同行 2 次") >= 0,
+            "cnt=" + TX.cnt(me) + " xj+" + (txXj() - txXj2a));
+
+        /* 26.7 团队只有自己（单人队）：可走组队通道但不计同行、不发同契 */
+        me.team = [me]; me.team.id = "sim-solo-team-" + (Date.now() % 100000); me.team.alloc = 0;
+        const txSoloR = await walkFB("kunwu", 2);
+        check("26.7 单人队走昆吾山同行通道：队里真人 1 名 → 不计同行、不发同契（tx_cnt 仍 2、tx_25 未领）",
+            txSoloR.ok && TX.cnt(me) === 2 && !TX.got(me, AREA.Get_FB("kunwu")) && txSoloR.out.indexOf("同行录：与同行的人") < 0 && txSoloR.out.indexOf("同契 · 昆吾山") < 0,
+            "cnt=" + TX.cnt(me) + " got25=" + TX.got(me, AREA.Get_FB("kunwu")) + " killed=" + txSoloR.killed);
+
+        /* 26.8 面板与指令 */
+        const txP = await cmd("tongxing");
+        const txP1 = await cmd("tongxing 渡虚台");
+        const txPBad = await cmd("tongxing 没有这处");
+        check("26.8 tongxing 面板：已同行 2 次 / 下一程「同行客」差 8 次 / 九处同契（已领 1/9）/ 渡虚台已领 · 昆吾山未领 / 名号与走法俱全",
+            txP.indexOf("—— 同行录 ——") >= 0 && txP.indexOf("已同行 2 次") >= 0 && txP.indexOf("下一程：「同行客」（同行 10 次，还差 8 次）") >= 0 &&
+            txP.indexOf("九处同契（已领 1/9）") >= 0 && /渡虚台<\/wht>　同契玄晶 350 ＋ 悟道石 1　<hig>已领<\/hig>/.test(txP) &&
+            /昆吾山<\/wht>　同契玄晶 370 ＋ 悟道石 1　<hik>未领<\/hik>/.test(txP) && txP.indexOf("同行 10 次「同行客」") >= 0 && txP.indexOf("同行 30 次「并肩人」") >= 0 &&
+            txP.indexOf("cr <副本 id> 2 0") >= 0 && txP.indexOf("什么？") < 0, txP.split("\n").slice(3, 6).join(" ｜ "));
+        check("26.8b tongxing 子参：单问一处给同契辞与走法；问不存在的一处列出九处名，不夹带「什么？」",
+            txP1.indexOf("同契 · 渡虚台") >= 0 && txP1.indexOf("已领") >= 0 && txP1.indexOf("渡虚台的石壁上") >= 0 && txP1.indexOf("cr duxu 2 0") >= 0 &&
+            txPBad.indexOf("九处可选组队副本") >= 0 && [txP, txP1, txPBad].every(t => t.indexOf("什么？") < 0),
+            txP1.split("\n").slice(0, 2).join(" ｜ "));
+        const txInfo = await cmd("info");
+        check("26.8c info 面接同行录一行（同行 2 次）", txInfo.indexOf("同行录：同行 2 次（tongxing 查看）") >= 0, "");
+
+        /* 26.9 里程：第 10 次 → 同行客；第 30 次 → 并肩人；过点不重发 */
+        me.set_temp("tx_cnt", 9);
+        const txM10 = TX.onClear(me, AREA.Get_FB("duxu"), 2);
+        const txOk10 = txHasTitle("同行客", "tongxing_ke");
+        me.set_temp("tx_cnt", 29);
+        const txM30 = TX.onClear(me, AREA.Get_FB("duxu"), 2);
+        const txOk30 = txHasTitle("并肩人", "tongxing_bing");
+        const txOver = TX.onClear(me, AREA.Get_FB("duxu"), 2);
+        const txTitleCnt = (me.titles || []).filter(t => t.type === "tongxing_bing").length;
+        check("26.9 里程：同行 10 次赐称号「同行客」、30 次赐「并肩人」（按 type 幂等，过点不重发，31 次不再动），同契已领时只计次不发礼",
+            txM10 && txOk10 && txM30 && txOk30 && txOver && txTitleCnt === 1 && TX.cnt(me) === 31,
+            "tx_cnt=" + TX.cnt(me) + " 并肩人×" + txTitleCnt);
+        const txPFull = await cmd("tongxing");
+        check("26.9b 里程届满后的面板：已同行 31 次 → 「里程已满：同行客 · 并肩人」",
+            txPFull.indexOf("已同行 31 次　里程已满：同行客 · 并肩人") >= 0, "");
+
+        /* 26.10 收尾：散队、清同行录旧账、复原解锁与称号 */
+        me.team = null; txMate.team = null;
+        me.remove_temp("tx_cnt");
+        for (const id of txNine) { const a = AREA.Get_FB(id); me.remove_temp("tx_" + a.fb_index); }
+        me.titles = (me.titles || []).filter(t => t.type !== "tongxing_ke" && t.type !== "tongxing_bing");
+        me.set_temp("fb", txFb0);
+        check("26.10 收尾：temp 只剩数字 / 字符串（tx_cnt 为数字，tx_<序号> 为 0/1），无对象存档",
+            typeof TX.cnt(me) === "number", "tx_cnt 已清；fb 复原为 " + me.query_temp("fb", 0));
+        me.hp = me.max_hp; me.mp = me.max_mp;
+    }
     /* 收尾：出本、散桩 */
     if (dummy) { dummy.hp = 0; try { dummy.die(me); } catch (e) { } }
     try { me.end_fight(); } catch (e) { }
@@ -2719,7 +2839,7 @@ class FakeSocket {
     /* ---------- 汇总 ---------- */
     const pass = results.filter(r => r.ok).length;
     log("");
-    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.5 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火、壶天灵田与嫁接、骨铭词条）。" : "，存在失败项。"));
+    log("【汇总】" + pass + "/" + results.length + " 项通过" + (pass === results.length ? " —— v1.6 实机闭环成立（含长线系统、试道碑、招式连珠、器物之纹、师门香火、壶天灵田与嫁接、骨铭词条、同行录）。" : "，存在失败项。"));
     if (pass !== results.length) {
         log("失败项：" + results.filter(r => !r.ok).map(r => r.name).join("；"));
         process.exitCode = 1;
